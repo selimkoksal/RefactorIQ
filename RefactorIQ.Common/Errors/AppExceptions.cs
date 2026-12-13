@@ -47,3 +47,7 @@ public sealed class AnalysisTimeoutException(int seconds)
 /// <summary>The source is nested too deeply or is otherwise too complex to analyse safely (HTTP 422).</summary>
 public sealed class SourceTooComplexException()
     : AppException(ErrorCodes.SourceTooComplex, "The source code is too complex to analyse safely.");
+
+/// <summary>All analysis slots are in use; the caller should retry shortly (HTTP 429).</summary>
+public sealed class AnalysisBusyException()
+    : AppException(ErrorCodes.AnalysisBusy, "The server is busy analysing other requests. Please try again in a moment.");

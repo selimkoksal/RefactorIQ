@@ -87,8 +87,9 @@ Also DRY, KISS, YAGNI. Do not add an interface, layer, pattern or package withou
 ## 9. Security standards
 
 - Treat submitted source code as untrusted data: size limit, analysis timeout with cancellation, concurrency limit, syntax-depth/complexity limit, fixed-point pass limit. Failures return controlled errors, never crash the process.
+- Roslyn's parser can overflow the stack on deeply nested input and cannot be cancelled there. Never call Roslyn outside `LargeStackRunner`, never parse before `SourceNestingGuard`, and run every analyzer/refactorer/validator call through `IAnalysisRunner` (concurrency slots + time limit; a slot is released only when the work really ends). Do not replace the runner with a middleware rate limiter.
 - Passwords: `PasswordHasher<User>` only. JWT: validate issuer, audience, lifetime and signing key.
-- Authorization: roles `User`/`Admin`; resource ownership is enforced in Business (a foreign id returns 404 and is audited). Frontend route guards are not security.
+- Authorization: roles `User`/`Admin`; every endpoint requires authentication unless marked `[AllowAnonymous]` (fallback policy); resource ownership is enforced in Business by `OwnedAnalysisReader` (a foreign id returns 404 and is audited). Frontend route guards are not security.
 - Secrets (connection strings, JWT key, seed passwords) live only in .NET User Secrets or environment variables. Never in source, `appsettings*.json`, docs, commits, logs or chat.
 - Never log or return: passwords, password hashes, tokens, keys, connection strings, full user source code.
 - File upload: `.cs` only, sanitise the file name, never write user files to arbitrary paths, never render user code as HTML.

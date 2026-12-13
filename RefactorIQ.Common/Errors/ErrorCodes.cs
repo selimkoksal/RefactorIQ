@@ -31,6 +31,7 @@ public static class ErrorCodes
     public const string StalePreview = "refactoring.stale_preview";
 
     public const string ConcurrencyConflict = "concurrency.conflict";
+    public const string RouteNotFound = "server.not_found";
     public const string Unexpected = "server.unexpected";
 }
 

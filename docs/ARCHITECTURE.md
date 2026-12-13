@@ -76,6 +76,15 @@ The runtime call flow is `Presentation → WebApi → Business → DataAccess �
 | D15 | JWT creation in WebApi (`JwtTokenService : ITokenService`), auth use case in Business, user storage in DataAccess | Each concern in the layer that owns it. |
 | D16 | Demo mode serves the built SPA from Kestrel on one port; dev mode uses Vite with a proxy | Reliable one-command demo without CORS surprises. |
 | D17 | Entities in the API never; hand-written mappers, no AutoMapper | Explicit and explainable. |
+| D18 | Two-layer protection against parser stack overflow: `SourceNestingGuard` (plain character count of bracket / angle nesting, limit `MaxBracketNesting = 500`) before parsing, and `LargeStackRunner` (every Roslyn entry point runs on a dedicated 256 MB-stack thread) | Measured: Roslyn's lexer/parser recurse without a guard for nested parentheses, generics, tuples, `not not …` patterns and nested interpolated strings; the resulting `StackOverflowException` cannot be caught and kills the process. A large stack alone was not enough (99 000 parentheses still crashed), and a limit of 2 000 allowed ~9 s parses per bracket kind, so the limit is 500. Post-parse `MaxSyntaxDepth = 250` stays as a third check. |
+| D19 | Concurrency and time limits live in `AnalysisRunner` (Business, Singleton) instead of the ASP.NET Core rate limiter | Measured: these parser loops ignore cancellation (a cancel after 1 s still took ~9 s). A middleware limiter would free its slot when the request times out while the work keeps a CPU core. The runner releases a slot only when the work has really ended, so abandoned work cannot pile up. Busy → 429 `analysis.busy`, time limit → 408 `analysis.timeout`. |
+| D20 | `Passes` = number of passes that applied at least one fix (0 when nothing changed) | The number shown to the user means "how many rounds changed the code", not "how often the engine looked". |
+| D21 | The ownership rule lives in one class, `OwnedAnalysisReader` | History and refactoring services cannot forget the check; a foreign id gives 404 and an `UnauthorizedAccess` audit entry. |
+| D22 | Authorization fallback policy = authenticated user | Secure by default: a new endpoint is protected unless it explicitly allows anonymous access (`register`, `login`, `/health`, the SPA shell). |
+| D23 | `--migrate` start-up mode uses the migrator role and exits; the normal start-up only checks for pending migrations and refuses to run on an outdated schema | The running application never holds DDL rights. |
+| D24 | Central package management with transitive pinning; `Microsoft.Bcl.Cryptography` pinned to 10.0.16 | The version pulled in by JwtBearer 10.0.16 (10.0.2) has a published advisory (GHSA-jhxf-6qff-p2jg). |
+| D25 | DataAccess uses only provider-neutral EF Core APIs (`EF.Functions.Like` + `ToLower`, no `ILike`) | Keeps the "DataAccess does not reference Npgsql" rule true. |
+| D26 | The local superuser password of the dedicated cluster is stored DPAPI-encrypted outside the repository; `Setup.ps1` passes role passwords to `psql` through environment variables | No password in a file, command line, log or commit. |
 
 ## 4. SOLID in the code
 
