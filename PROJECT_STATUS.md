@@ -40,7 +40,7 @@ Single source of truth for where the project stands. Updated at the end of every
 ## Remaining tasks
 
 - For the student: add name and student number to the cover slide; rehearse with `Documentation/00_START_HERE.md`.
-- Six throw-away accounts created during manual verification are still in the main database (`smoke_*`, `other_*`, `uitest_*`; 8 analyses). They are harmless; deleting them needs the user's confirmation because it removes rows permanently.
+- Six throw-away accounts created during manual verification are still in the main database (`smoke_*`, `other_*`, `uitest_*`; 8 analyses). They are harmless; the user was asked on 2026-12-13 and decided to keep them.
 
 ## Architectural decisions
 
