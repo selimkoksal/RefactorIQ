@@ -1,0 +1,148 @@
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5081
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: C:\Users\selim\Desktop\RefactorIQ\RefactorIQ.WebApi
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=owner_49ecded4a3 entity=User/3 trace=00-89854501925a9ea200c207aa14a5e774-d685eb0783927873-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisStarted success=True user=owner_49ecded4a3 entity=Analysis/(null) trace=00-b28f7155c027839953366d1ee0c385f6-74f71e4a2ebc83ef-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisCompleted success=True user=owner_49ecded4a3 entity=Analysis/1 trace=00-b28f7155c027839953366d1ee0c385f6-74f71e4a2ebc83ef-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=other_85150bca64 entity=User/4 trace=00-bf821ea98b6a6435fe01d7b527c97d2a-aa3889384814a55a-00
+warn: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UnauthorizedAccess success=False user=other_85150bca64 entity=Analysis/1 trace=00-133e8a7afc988971e49a3fce76eb4d8d-ed8057bb5cdd22d2-00
+warn: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UnauthorizedAccess success=False user=other_85150bca64 entity=Analysis/1 trace=00-0c855e6e5dde01526a1c776e452822b0-b27c6911c163516f-00
+warn: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UnauthorizedAccess success=False user=other_85150bca64 entity=Analysis/1 trace=00-5515aa076da79b72a9096e1e3ab57ba4-22c696ac8d877a7b-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_766edd2228 entity=User/5 trace=00-12116ca569e33281ce9fc3d703fd9547-9b8ba54535ff52be-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=next_07c5058d76 entity=User/6 trace=00-40bc5c50bf8fac731c2342800eacbbec-8eec4ec9afa82749-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=owner_4645a21e41 entity=User/7 trace=00-660afba8bcdd68d943545756a6226fc4-fe6e3e78085d9586-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisStarted success=True user=owner_4645a21e41 entity=Analysis/(null) trace=00-b41b980404082cd17501ac7352d1a7b1-edcfce48be897156-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisCompleted success=True user=owner_4645a21e41 entity=Analysis/2 trace=00-b41b980404082cd17501ac7352d1a7b1-edcfce48be897156-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit LoginSucceeded success=True user=next_07c5058d76 entity=(null)/(null) trace=00-e371c40a460d68ff4b95a51b13b4db6f-807da3097979aebb-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit LoginSucceeded success=True user=next_07c5058d76 entity=(null)/(null) trace=00-79443826c44cf14661006229be0e5b3d-8435a11ce4d9484c-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=victim_1a7575d2e1 entity=User/8 trace=00-81fcd2086845407833bd8a746b7bb1f6-8127adb138980b3e-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisStarted success=True user=victim_1a7575d2e1 entity=Analysis/(null) trace=00-76d5d00806a6a3d02ce79871835ac547-37b9050ff22e6d97-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisCompleted success=True user=victim_1a7575d2e1 entity=Analysis/3 trace=00-76d5d00806a6a3d02ce79871835ac547-37b9050ff22e6d97-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=intruder_d92f67e8ea entity=User/9 trace=00-91a2c16be6a4b902102380e91df17283-03b3c96373f68acd-00
+warn: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UnauthorizedAccess success=False user=intruder_d92f67e8ea entity=Analysis/3 trace=00-0f1a54a70bdb6b9a5b87375bc6b5b10f-6065ec933993ca97-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit LoginSucceeded success=True user=admin entity=(null)/(null) trace=00-282f7d360889437a681b161f78b36277-2f6351871a38cc99-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_e2ffec1928 entity=User/10 trace=00-b651075b9aa8474ac64f4b0bcc037a39-ec7c509d752d829e-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_1017c76475 entity=User/11 trace=00-a537a624cc9073901e2455b9667a80a9-09354abecb0c2114-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_e22af4e413 entity=User/12 trace=00-c0b9bd216bf5ef2f03c39320e62f1087-fc7d892dabaf9f2a-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisStarted success=True user=e2e_e22af4e413 entity=Analysis/(null) trace=00-30596dd37824afa9f63423bfe08eb6e2-bb7350d348852a26-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisCompleted success=True user=e2e_e22af4e413 entity=Analysis/4 trace=00-30596dd37824afa9f63423bfe08eb6e2-bb7350d348852a26-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_e12058dc65 entity=User/13 trace=00-60e27788177877109e07001142a794a7-4eef2120af9bc67f-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisStarted success=True user=e2e_e12058dc65 entity=Analysis/(null) trace=00-9ceff2c68e36c88d0ce3c8b07cf8fd20-b0e5c3869dc97fe1-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisCompleted success=True user=e2e_e12058dc65 entity=Analysis/5 trace=00-9ceff2c68e36c88d0ce3c8b07cf8fd20-b0e5c3869dc97fe1-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_cf0eee2d72 entity=User/14 trace=00-dc716e7e8ec808d49aa5e16c5a9795c6-9d7a3cd7b29614ed-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisStarted success=True user=e2e_cf0eee2d72 entity=Analysis/(null) trace=00-e7c6b8301bc81b1398d7f1a5752f383c-ade0984b784ddd24-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisCompleted success=True user=e2e_cf0eee2d72 entity=Analysis/6 trace=00-e7c6b8301bc81b1398d7f1a5752f383c-ade0984b784ddd24-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_2d9701bfa0 entity=User/15 trace=00-ab53073c9a1fc8f40f1a58caca10db93-897483567d500d00-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisStarted success=True user=e2e_2d9701bfa0 entity=Analysis/(null) trace=00-dc17ea129828227f7526b1023f2329ed-51881761304259b2-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisCompleted success=True user=e2e_2d9701bfa0 entity=Analysis/7 trace=00-dc17ea129828227f7526b1023f2329ed-51881761304259b2-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit RefactoringRequested success=True user=e2e_2d9701bfa0 entity=Analysis/7 trace=00-0c3b63095180bdcfec1125945f0cebb5-e1c8587175421896-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit RefactoringApplied success=True user=e2e_2d9701bfa0 entity=Analysis/7 trace=00-0c3b63095180bdcfec1125945f0cebb5-e1c8587175421896-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit RefactoringRequested success=True user=e2e_2d9701bfa0 entity=Analysis/7 trace=00-691866cf4eaa68a723c3bad4e9bc642b-5343d633f42c4562-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_106dcbd99b entity=User/16 trace=00-2e25dcf1a45dfa19de4bc8368e9b1b1d-af65f556df5f24ba-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisStarted success=True user=e2e_106dcbd99b entity=Analysis/(null) trace=00-1f8c00adb5b24e9772c3a5c2c3bc1c9f-d20dfb43a9579b18-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisCompleted success=True user=e2e_106dcbd99b entity=Analysis/8 trace=00-1f8c00adb5b24e9772c3a5c2c3bc1c9f-d20dfb43a9579b18-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit RefactoringRequested success=True user=e2e_106dcbd99b entity=Analysis/8 trace=00-a04899a4be7abe078b6a131c9ffc31f0-c5eb1dc224bec9ab-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit RefactoringApplied success=True user=e2e_106dcbd99b entity=Analysis/8 trace=00-a04899a4be7abe078b6a131c9ffc31f0-c5eb1dc224bec9ab-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_83bdcf0025 entity=User/17 trace=00-7ce766ae54b8eb28adb2526884f9c00e-e13edfe57cf03a02-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisStarted success=True user=e2e_83bdcf0025 entity=Analysis/(null) trace=00-6dc17d2c6429642d1583c28f767a3a68-554459d988937416-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisCompleted success=True user=e2e_83bdcf0025 entity=Analysis/9 trace=00-6dc17d2c6429642d1583c28f767a3a68-554459d988937416-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit RefactoringRequested success=True user=e2e_83bdcf0025 entity=Analysis/9 trace=00-684070f95739e438da114cd0887eb3d8-e541a95976fdb99e-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit RefactoringApplied success=True user=e2e_83bdcf0025 entity=Analysis/9 trace=00-684070f95739e438da114cd0887eb3d8-e541a95976fdb99e-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_79725ed3a7 entity=User/18 trace=00-2e0cf55d750a5e383f9b0aa70308e1b5-8683b4bde2f9e501-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisStarted success=True user=e2e_79725ed3a7 entity=Analysis/(null) trace=00-0a02e623a9f6f05de5d24a4616c1b806-3b3761ba0d9ce28a-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisCompleted success=True user=e2e_79725ed3a7 entity=Analysis/10 trace=00-0a02e623a9f6f05de5d24a4616c1b806-3b3761ba0d9ce28a-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit RefactoringRequested success=True user=e2e_79725ed3a7 entity=Analysis/10 trace=00-7f18b537390b8ab88b87afbe59bdf71c-aad42245318bb685-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit RefactoringApplied success=True user=e2e_79725ed3a7 entity=Analysis/10 trace=00-7f18b537390b8ab88b87afbe59bdf71c-aad42245318bb685-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit RefactoringUndone success=True user=e2e_79725ed3a7 entity=Analysis/10 trace=00-cf5da31cf489538a2dce78a2c30faa11-ae88ce5b1df4799c-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_c1cf3b769f entity=User/19 trace=00-7baf009f5b066752a563d7949590be76-fef6df48b5c561da-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisStarted success=True user=e2e_c1cf3b769f entity=Analysis/(null) trace=00-93eecf8cf1ed690b7a1be3cc4f8d292c-ffee9bad8129c133-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisCompleted success=True user=e2e_c1cf3b769f entity=Analysis/11 trace=00-93eecf8cf1ed690b7a1be3cc4f8d292c-ffee9bad8129c133-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit RefactoringRequested success=True user=e2e_c1cf3b769f entity=Analysis/11 trace=00-b03dd9a5b1724e3f24ee655072dfa9b0-e87977950b4d7ebe-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit RefactoringApplied success=True user=e2e_c1cf3b769f entity=Analysis/11 trace=00-b03dd9a5b1724e3f24ee655072dfa9b0-e87977950b4d7ebe-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_35aa60ec3d entity=User/20 trace=00-cfa26c3768709df9156cfa66d294942d-f2ea7cb4afe40f37-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisStarted success=True user=e2e_35aa60ec3d entity=Analysis/(null) trace=00-94a8b3c9fad5b3aed19249adfae4b6f6-9880897e2c559f61-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit AnalysisCompleted success=True user=e2e_35aa60ec3d entity=Analysis/12 trace=00-94a8b3c9fad5b3aed19249adfae4b6f6-9880897e2c559f61-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit RefactoringRequested success=True user=e2e_35aa60ec3d entity=Analysis/12 trace=00-b1f7faaf5b65a803ff3d24d59120704a-2d6915779c649006-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit RefactoringApplied success=True user=e2e_35aa60ec3d entity=Analysis/12 trace=00-b1f7faaf5b65a803ff3d24d59120704a-2d6915779c649006-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_600824569f entity=User/21 trace=00-ed144ec3211ac3a864ab9674cc4d4788-95af43a7f154121f-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_2cfcdb8fbd entity=User/22 trace=00-5004d9ddd7b115a6cf1f3eb75e400325-0f5eb0d81568a131-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_9896ca6f52 entity=User/23 trace=00-89e3ad08809931555d2c2b34006f4adc-e8d04c05723b241f-00
+warn: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit LoginFailed success=False user=e2e_9896ca6f52 entity=(null)/(null) trace=00-8c31310e9e257acc928d3ef3c86d01a2-49ce9ec83ffad59f-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit LoginSucceeded success=True user=e2e_9896ca6f52 entity=(null)/(null) trace=00-0f39ec9a2ae78779780725fc30eeb187-c8860ec2f21e32ab-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=e2e_4f640e0bc4 entity=User/24 trace=00-5fc1dadfe4159bd1e96ed54603041782-3c4fc46275b40626-00
+info: RefactorIQ.Business.Services.AuditLogService[0]
+      Audit UserRegistered success=True user=lang_accd8100b8 entity=User/25 trace=00-053613373d729cf2acc469096f6a13dc-3c39aa1e84c803ce-00

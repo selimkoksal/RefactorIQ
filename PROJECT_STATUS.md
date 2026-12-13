@@ -2,7 +2,7 @@
 
 Single source of truth for where the project stands. Updated at the end of every phase. A new session should read this file, then `CLAUDE.md`, then `docs/IMPLEMENTATION_PLAN.md`.
 
-**Last updated:** 2026-12-13 · **Current phase:** 6 Delivery (documentation, diagrams, presentation) in progress · **Deadline:** presentation in ~2 days
+**Last updated:** 2026-12-13 · **Current phase:** all phases done - the project is ready for the presentation · **Deadline:** presentation in ~2 days
 
 ## Phase overview
 
@@ -15,7 +15,7 @@ Single source of truth for where the project stands. Updated at the end of every
 | 3 | Frontend (foundation, pages, i18n) + integration and architecture tests | Done |
 | 4 | Playwright E2E, Start/Stop/Test/Reset scripts, first full evidence run | Done |
 | 5 | Independent review by nine specialised reviewers, each finding re-checked by a separate skeptic, verified fixes, re-test | Done |
-| 6 | README, Turkish documentation, diagrams, Q&A, demo script, PowerPoint, final report | In progress |
+| 6 | README, Turkish documentation, diagrams, Q&A, demo script, PowerPoint, final report | Done |
 
 ## Completed tasks
 
@@ -35,10 +35,12 @@ Single source of truth for where the project stands. Updated at the end of every
   - *Scripts:* the secret scan fails when nothing was scanned; `Start.cmd`/`Stop.cmd` keep the window open on failure; mode mix-up, stale pid record, Node version and `pg_ctl stop` exit code are checked.
   - *Tests:* the three missing cells of the RF001-RF003 safety matrix, the engine's final compilation gate, a real 500 path without internal details, corrected parser-overflow inputs, two vacuous repository assertions.
 
+- **6** Turkish `README.md`; 22 Turkish documents in `Documentation/` (`00_START_HERE` ... `21_DELIVERY_CHECKLIST`), written from the real code and then fact-checked against the source by independent agents (41 small inaccuracies corrected; the remaining reviewer remarks were simplifications, not errors); seven Mermaid diagrams with PNG/SVG exports; `Documentation/RefactorIQ_Sunum.pptx` (17 slides + 7 backup slides, Turkish speaker notes, opened in PowerPoint and inspected slide by slide; the test numbers on the slides are read from the evidence folder by the generator); 18 screenshots re-taken from the current build; `13_TEST_REPORT.md` generated from the final evidence folder.
+
 ## Remaining tasks
 
-- Phase 6: README, Turkish documentation, diagrams, Q&A, demo script, PowerPoint, final report.
-- Before delivery: remove the throw-away accounts created during manual verification from the main database (`smoke_*`, `other_*`, `uitest_*`).
+- For the student: add name and student number to the cover slide; rehearse with `Documentation/00_START_HERE.md`.
+- Six throw-away accounts created during manual verification are still in the main database (`smoke_*`, `other_*`, `uitest_*`; 8 analyses). They are harmless; deleting them needs the user's confirmation because it removes rows permanently.
 
 ## Architectural decisions
 
@@ -96,7 +98,9 @@ The same list, with explanations, is in `docs/ARCHITECTURE.md` §7.
 First E2E run had one failure and the secret scan one finding; both were wrong expectations of the new checks (the UI shows the translated label "Unauthorized access"; the scan pattern matched `wrongPassword = ...` in a test) and were corrected, not hidden.
 
 | 2026-12-13, end of phase 5 | `Scripts\Test.ps1` (everything, after the review fixes) | Build PASS · **Unit 274 · Integration 94 · Architecture 33** · lint PASS · frontend build PASS · secret scan PASS (405 files) · **E2E 21 passed, 0 failed, 0 skipped** → 422 tests (`Evidence/20261213-125739/summary.txt`) |
+| 2026-12-13, end of phase 6 (final run before delivery) | `Scripts\Test.ps1` (everything) | Build PASS · **Unit 274 · Integration 94 · Architecture 33** · lint PASS · frontend build PASS · secret scan PASS (483 files) · **E2E 21 passed, 0 failed, 0 skipped** → 422 tests (`Evidence/20261213-192110/summary.txt`) |
+| 2026-12-13, end of phase 6 | Running application checked in a browser (register, dashboard, analyse, preview, rule catalog, history) | No console message; every network request went to `http://localhost:5080` (no external host) |
 
 ## Next steps
 
-1. Phase 6: documentation, diagrams, presentation, final evidence and delivery report.
+None for the implementation. Rehearsal order: `Documentation/00_START_HERE.md`.

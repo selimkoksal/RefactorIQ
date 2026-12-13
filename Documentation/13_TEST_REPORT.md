@@ -2,14 +2,14 @@
 
 ## Bu doküman ne işe yarar?
 
-Projenin testlerinin **gerçekten çalıştırılmış** son sonucunu, neyin sınandığını ve neyin sınanmadığını gösterir. Buradaki her sayı `Evidence/20261213-125739/` klasöründeki ham çıktılardan bir betikle üretilmiştir; elle yazılmış ya da tahmin edilmiş tek bir sonuç yoktur.
+Projenin testlerinin **gerçekten çalıştırılmış** son sonucunu, neyin sınandığını ve neyin sınanmadığını gösterir. Buradaki her sayı `Evidence/20261213-192110/` klasöründeki ham çıktılardan bir betikle üretilmiştir; elle yazılmış ya da tahmin edilmiş tek bir sonuç yoktur.
 
 ## 1. Son tam çalıştırma
 
 - Komut: `Scripts\Test.ps1` (parametresiz; hiçbir adım atlanmadı)
-- Çalıştırma zamanı: 2026-12-13 12:59:11
+- Çalıştırma zamanı: 2026-12-13 19:22:54
 - Ortam: Machine culture: tr-TR | .NET SDK 10.0.405 | Node v22.19.0
-- Kanıt klasörü: `Evidence/20261213-125739/`
+- Kanıt klasörü: `Evidence/20261213-192110/`
 
 | Adım | Sonuç | Ayrıntı |
 |---|---|---|
@@ -19,7 +19,7 @@ Projenin testlerinin **gerçekten çalıştırılmış** son sonucunu, neyin sı
 | Mimari testleri | PASS | 33 geçti, 0 başarısız, 0 atlandı |
 | Arayüz lint (`npm run lint`, EN/TR anahtar eşitliği dahil) | PASS | `frontend-lint.txt` |
 | Arayüz derlemesi (`npm run build`) | PASS | `frontend-build.txt` |
-| Gizli bilgi taraması | PASS | 405 izlenen dosya tarandı, bulgu yok |
+| Gizli bilgi taraması | PASS | 483 izlenen dosya tarandı, bulgu yok |
 | Uçtan uca testler (Playwright, Chrome) | PASS | 21 geçti, 0 başarısız, 0 kararsız, 0 atlandı |
 
 **Toplam 422 test çalıştı; 0 başarısız, atlanan yok.**
@@ -122,7 +122,7 @@ Playwright, kurulu Google Chrome ile gerçek arayüzü kullanır. Testler ayrı 
 | Faz 3 sonu | Birim / bütünleşik / mimari | 259 / 89 / 33 geçti, 0 başarısız (`Evidence/phase3-integration/`) |
 | Faz 4 sonu | `Scripts\Test.ps1` (tamamı) | 259 / 89 / 33 ve 18 uçtan uca test geçti (`Evidence/20261213-080156/`) |
 | Faz 5 sonu (bağımsız inceleme düzeltmelerinden sonra) | `Scripts\Test.ps1` (tamamı) | 274 / 94 / 33 ve 21 uçtan uca test geçti (`Evidence/20261213-125739/`) |
-| Teslim öncesi son çalıştırma | `Scripts\Test.ps1` (tamamı) | Bu rapordaki sonuç (`Evidence/20261213-125739/`) |
+| Teslim öncesi son çalıştırma | `Scripts\Test.ps1` (tamamı) | Bu rapordaki sonuç (`Evidence/20261213-192110/`) |
 
 Saklanmayan iki olay: ilk uçtan uca çalıştırmada bir test başarısız oldu ve gizli bilgi taraması bir bulgu verdi. İkisi de yeni yazılan denetimlerin yanlış beklentisiydi (arayüz çevrilmiş etiketi gösteriyordu; tarama deseni bir testteki `wrongPassword = ...` satırına takılıyordu). Beklentiler düzeltildi; hiçbir test silinmedi ya da gevşetilmedi. Bağımsız incelemede doğrulanan her hata düzeltildi ve bir regresyon testiyle korundu.
 

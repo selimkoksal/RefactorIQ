@@ -1,0 +1,13 @@
+RefactorIQ - test run 2026-12-13 19:22:54
+Machine culture: tr-TR | .NET SDK 10.0.405 | Node v22.19.0
+
+PASS     Build                see build.txt
+PASS     Unit tests           passed 274, failed 0, skipped 0, total 274
+PASS     Integration tests    passed 94, failed 0, skipped 0, total 94
+PASS     Architecture tests   passed 33, failed 0, skipped 0, total 33
+PASS     Frontend lint        see frontend-lint.txt
+PASS     Frontend build       see frontend-build.txt
+PASS     Secret scan          483 tracked files, no findings
+PASS     End-to-end tests     passed 21, failed 0, flaky 0, skipped 0, total 21
+
+Overall: PASSED

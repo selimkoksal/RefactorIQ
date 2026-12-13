@@ -249,6 +249,7 @@ Dosya dosya açıklama: [Documentation/20_FILE_GUIDE.md](Documentation/20_FILE_G
 | [18_KNOWN_LIMITATIONS](Documentation/18_KNOWN_LIMITATIONS.md) | Bilinen sınırlar ve kabul edilen riskler |
 | [19_CONCEPTS](Documentation/19_CONCEPTS.md) | Temel kavramlar sözlüğü |
 | [20_FILE_GUIDE](Documentation/20_FILE_GUIDE.md) | Klasör ve dosya rehberi |
+| [21_DELIVERY_CHECKLIST](Documentation/21_DELIVERY_CHECKLIST.md) | Teslim kontrol listesi: her maddenin gerçek durumu ve kanıtı |
 | [RefactorIQ_Sunum.pptx](Documentation/RefactorIQ_Sunum.pptx) | Türkçe sunum (konuşmacı notlarıyla) |
 
 ## Mevcut sınırlar
