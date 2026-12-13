@@ -12,6 +12,7 @@ $script:AdminSecret   = Join-Path $script:AppDataRoot 'postgres-admin.secret'
 $script:RunDir        = Join-Path $script:AppDataRoot 'run'
 $script:PgPort        = 5433
 $script:ApiUrl        = 'http://localhost:5080'
+$script:E2EApiUrl     = 'http://localhost:5081'   # separate instance on the test database, used by Test.ps1 only
 $script:MainDatabase  = 'refactoriq'
 $script:TestDatabase  = 'refactoriq_test'
 $script:WebApiProject = Join-Path $script:RepoRoot 'RefactorIQ.WebApi'
@@ -116,4 +117,162 @@ function Get-PasswordFromConnectionString([string]$ConnectionString) {
 function Invoke-Native([string]$Description, [scriptblock]$Command) {
     & $Command
     if ($LASTEXITCODE -ne 0) { throw "$Description failed (exit code $LASTEXITCODE)." }
+}
+
+# ---------------------------------------------------------------- configuration
+
+function Get-ConnectionStringValue([string]$ConnectionString, [string]$Key) {
+    foreach ($part in $ConnectionString.Split(';')) {
+        $pair = $part.Split('=', 2)
+        if ($pair.Length -eq 2 -and $pair[0].Trim() -eq $Key) { return $pair[1] }
+    }
+    return $null
+}
+
+function Assert-Secrets([string[]]$Keys) {
+    $secrets = Read-Secrets
+    $missing = @($Keys | Where-Object { -not $secrets.ContainsKey($_) -or [string]::IsNullOrWhiteSpace($secrets[$_]) })
+    if ($missing.Count -gt 0) { throw "Missing configuration ($($missing -join ', ')). Run Scripts\Setup.ps1 first." }
+    return $secrets
+}
+
+function Assert-Tools {
+    if (-not (& dotnet --list-sdks | Where-Object { $_ -like '10.*' })) { throw '.NET 10 SDK not found. Run Scripts\Setup.ps1 for instructions.' }
+    if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'Node.js not found.' }
+    if (-not (Test-Path (Join-Path $script:Presentation 'node_modules'))) { throw 'npm packages are not restored. Run Scripts\Setup.ps1 first.' }
+    Assert-OwnCluster
+    if (-not (Test-Path (Join-Path $script:PgDataDir 'PG_VERSION'))) { throw 'The RefactorIQ PostgreSQL cluster does not exist. Run Scripts\Setup.ps1 first.' }
+}
+
+function Invoke-Psql([string]$ConnectionString, [string[]]$Arguments) {
+    # Always our own cluster (localhost, port 5433). The password travels in an environment variable
+    # of this process only - never on a command line.
+    $psql = Join-Path (Get-PgBin) 'psql.exe'
+    $env:PGPASSWORD = Get-ConnectionStringValue $ConnectionString 'Password'
+    try {
+        & $psql -h localhost -p $script:PgPort -U (Get-ConnectionStringValue $ConnectionString 'Username') `
+            -d (Get-ConnectionStringValue $ConnectionString 'Database') -v ON_ERROR_STOP=1 -q -X @Arguments
+        if ($LASTEXITCODE -ne 0) { throw "psql failed (exit code $LASTEXITCODE)." }
+    }
+    finally { Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue }
+}
+
+# ---------------------------------------------------------------- processes started by these scripts
+
+function Test-PortInUse([int]$Port) {
+    return [bool](Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)
+}
+
+function Get-ProcessRecordFile([string]$Name) { return Join-Path $script:RunDir "$Name.pid.json" }
+
+function Save-ProcessRecord([string]$Name, [Diagnostics.Process]$Process) {
+    $record = @{ Id = $Process.Id; StartTicks = $Process.StartTime.ToUniversalTime().Ticks } | ConvertTo-Json
+    Write-TextFileNoBom (Get-ProcessRecordFile $Name) $record
+}
+
+function Get-OwnProcess([string]$Name) {
+    # Returns the process these scripts started under this name, or $null.
+    # A process id alone is not trusted: Windows reuses ids, so the start time must match as well.
+    $file = Get-ProcessRecordFile $Name
+    if (-not (Test-Path $file)) { return $null }
+    $record = Get-Content -Raw -Path $file | ConvertFrom-Json
+    $process = Get-Process -Id $record.Id -ErrorAction SilentlyContinue
+    if ($process -and -not $process.HasExited -and $process.StartTime.ToUniversalTime().Ticks -eq [long]$record.StartTicks) { return $process }
+    Remove-Item -Force $file
+    return $null
+}
+
+function Stop-OwnProcess([string]$Name) {
+    $process = Get-OwnProcess $Name
+    if (-not $process) { return $false }
+    # /T ends the process together with the children it started (cmd -> dotnet, cmd -> npm -> node).
+    # Nothing outside that tree is touched.
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { & taskkill.exe /PID $process.Id /T /F 2>&1 | Out-Null }
+    finally { $ErrorActionPreference = $previous }
+    $process.WaitForExit(10000) | Out-Null
+    Remove-Item -Force (Get-ProcessRecordFile $Name) -ErrorAction SilentlyContinue
+    return $true
+}
+
+function Start-LoggedProcess([string]$Name, [string]$CommandLine, [string]$WorkingDirectory, [hashtable]$Environment = @{}) {
+    # The program runs hidden under cmd.exe, which writes its output to a log file with real file handles;
+    # it keeps running (and logging) after this script has ended. Returns the cmd.exe process.
+    New-Item -ItemType Directory -Force -Path $script:RunDir | Out-Null
+    $log = Join-Path $script:RunDir "$Name.log"
+    $saved = @{}
+    foreach ($key in $Environment.Keys) {
+        $saved[$key] = [Environment]::GetEnvironmentVariable($key)
+        [Environment]::SetEnvironmentVariable($key, $Environment[$key])
+    }
+    try {
+        $process = Start-Process -FilePath $env:ComSpec -ArgumentList "/d /c `"$CommandLine > `"$log`" 2>&1`"" `
+            -WorkingDirectory $WorkingDirectory -WindowStyle Hidden -PassThru
+    }
+    finally {
+        # The variables (they may hold secrets) are only inherited by the child; this process forgets them again.
+        foreach ($key in $saved.Keys) { [Environment]::SetEnvironmentVariable($key, $saved[$key]) }
+    }
+    Save-ProcessRecord $Name $process
+    return $process
+}
+
+function Wait-ForUrl([string]$Url, [Diagnostics.Process]$Process, [string]$Name, [int]$TimeoutSeconds = 90) {
+    $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+    while ((Get-Date) -lt $deadline) {
+        if ($Process.HasExited) { break }
+        try {
+            $response = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 3
+            if ($response.StatusCode -eq 200) { return }
+        }
+        catch { Start-Sleep -Milliseconds 400 }
+    }
+    $log = Join-Path $script:RunDir "$Name.log"
+    $tail = if (Test-Path $log) { (Get-Content -Path $log -Tail 20) -join [Environment]::NewLine } else { '(no log)' }
+    Stop-OwnProcess $Name | Out-Null
+    throw "$Name did not answer at $Url. Last log lines:$([Environment]::NewLine)$tail"
+}
+
+function Get-ApiAssembly([string]$Configuration) {
+    $dll = Join-Path $script:WebApiProject "bin\$Configuration\net10.0\RefactorIQ.WebApi.dll"
+    if (-not (Test-Path $dll)) { throw "$dll not found. Build the solution first." }
+    return $dll
+}
+
+function Start-Api([string]$Name, [string]$Configuration, [string]$Url, [hashtable]$Environment = @{}) {
+    # The working directory is the project folder: that is where the API finds wwwroot (the built user interface).
+    $dll = Get-ApiAssembly $Configuration
+    $process = Start-LoggedProcess $Name "dotnet `"$dll`"" $script:WebApiProject $Environment
+    Wait-ForUrl "$Url/health" $process $Name
+}
+
+function Invoke-ApiMigration([string]$Configuration, [hashtable]$Environment = @{}) {
+    # "--migrate" applies the EF Core migrations with the schema-owner connection and exits.
+    $dll = Get-ApiAssembly $Configuration
+    $saved = @{}
+    foreach ($key in $Environment.Keys) {
+        $saved[$key] = [Environment]::GetEnvironmentVariable($key)
+        [Environment]::SetEnvironmentVariable($key, $Environment[$key])
+    }
+    Push-Location $script:WebApiProject
+    try { Invoke-Native 'Database migration' { & dotnet $dll --migrate } }
+    finally {
+        Pop-Location
+        foreach ($key in $saved.Keys) { [Environment]::SetEnvironmentVariable($key, $saved[$key]) }
+    }
+}
+
+function Publish-Spa([switch]$SkipBuild) {
+    # Builds the React application and copies it into the API's wwwroot, so one process serves everything.
+    $dist = Join-Path $script:Presentation 'dist'
+    if (-not $SkipBuild -or -not (Test-Path (Join-Path $dist 'index.html'))) {
+        Push-Location $script:Presentation
+        try { Invoke-Native 'Frontend build' { & npm.cmd run build --silent | Out-Null } }
+        finally { Pop-Location }
+    }
+    # wwwroot is generated output (ignored by git): it is replaced as a whole.
+    $webRoot = Join-Path $script:WebApiProject 'wwwroot'
+    if (Test-Path $webRoot) { Remove-Item -Recurse -Force $webRoot }
+    Copy-Item -Recurse -Path $dist -Destination $webRoot
 }

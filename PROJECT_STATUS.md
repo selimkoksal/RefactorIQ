@@ -2,7 +2,7 @@
 
 Single source of truth for where the project stands. Updated at the end of every phase. A new session should read this file, then `CLAUDE.md`, then `docs/IMPLEMENTATION_PLAN.md`.
 
-**Last updated:** 2026-12-13 · **Current phase:** 4 E2E + scripts (in progress) · **Deadline:** presentation in ~2 days
+**Last updated:** 2026-12-13 · **Current phase:** 5 Independent review (in progress) · **Deadline:** presentation in ~2 days
 
 ## Phase overview
 
@@ -13,7 +13,7 @@ Single source of truth for where the project stands. Updated at the end of every
 | 1 | Analysis engine: contracts, context, validator, RF001–RF007, safety verifier, fixed-point engine, resource limits, samples, unit tests | Done |
 | 2 | Vertical slice: entities, migration, repositories + UoW + concurrency, Business services, WebApi | Done |
 | 3 | Frontend (foundation, pages, i18n) + integration and architecture tests | Done |
-| 4 | Playwright E2E, Start/Stop/Test/Reset scripts, first full evidence run | In progress |
+| 4 | Playwright E2E, Start/Stop/Test/Reset scripts, first full evidence run | Done |
 | 5 | Independent review by seven specialised reviewers, verified fixes, re-test | Not started |
 | 6 | README, Turkish documentation, diagrams, Q&A, demo script, PowerPoint, final report | Not started |
 
@@ -25,11 +25,13 @@ Single source of truth for where the project stands. Updated at the end of every
 - **2** `RefactorIQ.Data` (context, Fluent configurations, migration `InitialCreate`, migrator); `RefactorIQ.DataAccess` (7-method generic repository, specific repositories, unit of work translating concurrency / unique violations); `RefactorIQ.Business` (language registry, analysis runner, auth, analysis, refactoring preview/apply/undo, history, dashboard, rule catalogue, audit, demo seeder); `RefactorIQ.WebApi` (6 controllers, JWT, global exception handler, ProblemDetails with `code`, Swagger, `--migrate`, start-up schema check, SPA hosting).
 - **3** `RefactorIQ.Presentation` (all pages, EN/TR, Monaco bundled locally) verified in a browser against the real API (register, analyse, preview, apply, re-apply, undo, language switch; no console errors). Integration tests on real PostgreSQL (schema, constraints, repositories, unit of work, role privileges, auth/JWT, analysis, refactoring, ownership, concurrency, audit, platform) and architecture tests (assembly references, controllers, DTOs, source rules, fake language provider end to end, new rule by registration, DI lifetimes).
 
+- **4** `Scripts/Start.ps1` (presentation mode: one process on port 5080 serving the built UI; `-Dev`: API + Vite), `Stop.ps1` (only processes recorded with pid + start time, and our own cluster), `Test.ps1` (build, three test categories, lint, frontend build, secret scan, E2E; real counts into `Evidence/<timestamp>/summary.txt`), `ResetDemoData.ps1` (demo accounts' rows only, database-name guard, confirmation), `Start.cmd` / `Stop.cmd`. Playwright E2E: 18 tests covering the 13 required scenarios, run in Chrome against a separate API instance (port 5081) on the test database. Every audited event is now also written to the application log (identifiers only).
+
 ## Remaining tasks
 
-- Phase 4: Playwright E2E, `Start.ps1` / `Stop.ps1` / `Test.ps1` / `ResetDemoData.ps1`, evidence run.
 - Phase 5: seven-reviewer review with verified fixes.
 - Phase 6: README, Turkish documentation, diagrams, Q&A, demo script, PowerPoint, final report.
+- Before delivery: remove the throw-away accounts created during manual verification from the main database (`smoke_*`, `other_*`, `uitest_*`).
 
 ## Architectural decisions
 
@@ -73,10 +75,12 @@ Resolved package versions: EF Core 10.0.16 · Npgsql.EntityFrameworkCore.Postgre
 | 2026-12-13, end of phase 3 | `dotnet test` Unit / Integration / Architecture | **259 / 89 / 33 passed — 381 total, 0 failed, 0 skipped** (`Evidence/phase3-integration/summary.txt`) |
 | 2026-12-13, end of phase 3 | Browser check of the built SPA served by the API | Main flow worked in EN and TR, no console errors |
 
-Not run yet: Playwright E2E (none exist yet).
+| 2026-12-13, end of phase 4 | `Scripts\Test.ps1` (everything) | Build PASS · Unit 259 · Integration 89 · Architecture 33 · lint PASS · frontend build PASS · secret scan PASS (379 files) · **E2E 18 passed, 0 failed, 0 skipped** → 399 tests (`Evidence/20261213-080156/summary.txt`) |
+| 2026-12-13, end of phase 4 | `Start.ps1`, `Start.ps1 -Dev`, `Stop.ps1`, `ResetDemoData.ps1` (cancel path) run by hand | Worked; ports 5080/5173 free after stop |
+
+First E2E run had one failure and the secret scan one finding; both were wrong expectations of the new checks (the UI shows the translated label "Unauthorized access"; the scan pattern matched `wrongPassword = ...` in a test) and were corrected, not hidden.
 
 ## Next steps
 
-1. `Start.ps1`, `Stop.ps1`, `Test.ps1`, `ResetDemoData.ps1`.
-2. Playwright E2E (13 scenarios) against the started application.
-3. Phase 5 review, then phase 6 documentation and presentation.
+1. Phase 5: independent review in seven areas, each finding verified before it is fixed; re-run `Scripts\Test.ps1`.
+2. Phase 6: documentation, diagrams, presentation, final evidence and delivery report.

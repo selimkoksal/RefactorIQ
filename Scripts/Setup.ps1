@@ -141,7 +141,7 @@ if (-not $SkipRestore) {
     if (Test-Path (Join-Path $script:Presentation 'package-lock.json')) {
         Write-Step 'Restoring npm packages'
         Push-Location $script:Presentation
-        try { Invoke-Native 'npm ci' { & npm ci --no-audit --no-fund } }
+        try { Invoke-Native 'npm ci' { & npm.cmd ci --no-audit --no-fund } }
         finally { Pop-Location }
     }
 }

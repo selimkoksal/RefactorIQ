@@ -1,0 +1,25 @@
+
+Running 18 tests using 1 worker
+
+(node:44684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\access.spec.ts:6:3 › Access control and audit log › 12a. a visitor who is not signed in reaches neither the pages nor the API (1.7s)
+  ok  2 e2e\access.spec.ts:17:3 › Access control and audit log › 12b. a user cannot open the analysis of another user (4.7s)
+  ok  3 e2e\access.spec.ts:31:3 › Access control and audit log › 12c. an ordinary user cannot use the administrator screen (1.4s)
+  ok  4 e2e\access.spec.ts:40:3 › Access control and audit log › 13. the administrator sees the audit log, including a refused access attempt (6.5s)
+  ok  5 e2e\analysis.spec.ts:14:3 › Analysis and refactoring › 4. a C# file is uploaded into the editor; another file type is refused (1.8s)
+  ok  6 e2e\analysis.spec.ts:27:3 › Analysis and refactoring › 5-6. the code is really analysed and the problems are listed (1.9s)
+  ok  7 e2e\analysis.spec.ts:46:3 › Analysis and refactoring › 5b. source with a syntax error is reported as invalid and offers no fixes (1.8s)
+  ok  8 e2e\analysis.spec.ts:55:3 › Analysis and refactoring › 7. a refactoring preview shows the diff and real validation results without storing anything (2.1s)
+  ok  9 e2e\analysis.spec.ts:73:3 › Analysis and refactoring › 8. the automatic fixes are applied from the preview; applying again changes nothing (2.2s)
+  ok 10 e2e\analysis.spec.ts:96:3 › Analysis and refactoring › 8b. a single fix is applied on its own (1.9s)
+  ok 11 e2e\analysis.spec.ts:111:3 › Analysis and refactoring › 9. applied changes are undone (2.0s)
+  ok 12 e2e\analysis.spec.ts:126:3 › Analysis and refactoring › 10. the refactored code is downloaded as a file (2.1s)
+  ok 13 e2e\analysis.spec.ts:144:3 › Analysis and refactoring › 11. an earlier analysis is found in the history and opened again (3.8s)
+  ok 14 e2e\auth.spec.ts:6:3 › Account and main screen › 1. a visitor registers and is signed in as an ordinary user (1.4s)
+  ok 15 e2e\auth.spec.ts:15:3 › Account and main screen › 1b. registration reports a user name that is already taken (2.7s)
+  ok 16 e2e\auth.spec.ts:30:3 › Account and main screen › 2. a registered user signs in; a wrong password is refused (4.5s)
+  ok 17 e2e\auth.spec.ts:46:3 › Account and main screen › 3. the main screen opens with navigation and an empty dashboard for a new user (1.5s)
+  ok 18 e2e\auth.spec.ts:63:3 › Account and main screen › 3b. the interface language switches to Turkish and the choice is remembered (1.5s)
+
+  18 passed (46.4s)

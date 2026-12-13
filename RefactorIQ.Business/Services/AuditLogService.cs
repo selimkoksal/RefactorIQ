@@ -35,6 +35,13 @@ public class AuditLogService(IAuditLogRepository repository, ICurrentUser curren
             TraceId = currentUser.TraceId
         };
 
+        // The same event also goes to the application log (console / log file). Only identifiers are
+        // written there - never the message text, source code, passwords or tokens.
+        logger.Log(
+            success ? LogLevel.Information : LogLevel.Warning,
+            "Audit {Action} success={Success} user={UserName} entity={EntityType}/{EntityId} trace={TraceId}",
+            action, success, entry.UserName, entityType, entityId, entry.TraceId);
+
         try
         {
             // Not tied to the request's cancellation: the event happened and must be recorded.
