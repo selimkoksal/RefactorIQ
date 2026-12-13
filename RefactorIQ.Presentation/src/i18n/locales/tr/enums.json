@@ -50,10 +50,6 @@
     "Warning": "Uyarı",
     "Error": "Hata"
   },
-  "codeVersion": {
-    "original": "Özgün",
-    "refactored": "Refactor edilmiş"
-  },
   "auditAction": {
     "UserRegistered": "Kullanıcı kaydoldu",
     "LoginSucceeded": "Giriş başarılı",
@@ -73,5 +69,8 @@
   "role": {
     "User": "Kullanıcı",
     "Admin": "Yönetici"
+  },
+  "language": {
+    "csharp": "C#"
   }
 }

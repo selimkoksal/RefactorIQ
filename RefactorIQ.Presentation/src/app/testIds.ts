@@ -76,6 +76,7 @@ export const testIds = {
     submit: 'login-submit',
     error: 'login-error',
     registerLink: 'login-register-link',
+    passwordToggle: 'login-password-toggle',
   },
 
   register: {
@@ -87,6 +88,8 @@ export const testIds = {
     submit: 'register-submit',
     error: 'register-error',
     loginLink: 'register-login-link',
+    passwordToggle: 'register-password-toggle',
+    confirmPasswordToggle: 'register-confirm-password-toggle',
   },
 
   dashboard: {
@@ -102,7 +105,6 @@ export const testIds = {
     recentRow: (id: number) => `dashboard-recent-row-${id}`,
     newAnalysis: 'dashboard-new-analysis',
     viewHistory: 'dashboard-view-history',
-    // ---- added by the Dashboard page ----
     stats: 'dashboard-stats',
     empty: 'dashboard-empty',
     emptyAction: 'dashboard-empty-action',
@@ -110,7 +112,6 @@ export const testIds = {
     ruleEmpty: 'dashboard-rule-empty',
     recentLink: (id: number) => `dashboard-recent-link-${id}`,
     recentEmpty: 'dashboard-recent-empty',
-    // ---- end of Dashboard additions ----
   },
 
   analyzer: {
@@ -145,12 +146,9 @@ export const testIds = {
     downloadOriginal: 'analyzer-download-original',
     downloadRefactored: 'analyzer-download-refactored',
     deleteButton: 'analyzer-delete',
-    viewOriginal: 'analyzer-view-original',
-    viewRefactored: 'analyzer-view-refactored',
     viewDiff: 'analyzer-view-diff',
     refactoredEditor: 'analyzer-refactored-editor',
     diff: 'analyzer-diff',
-    // ---- added by the Analyzer page ----
     toolbar: 'analyzer-toolbar',
     uploadButton: 'analyzer-upload',
     clearButton: 'analyzer-clear',
@@ -178,7 +176,6 @@ export const testIds = {
     resultRejectedList: 'analyzer-result-rejected-list',
     resultRejectedItem: (index: number) => `analyzer-result-rejected-${index}`,
     resultDismiss: 'analyzer-result-dismiss',
-    // ---- end of Analyzer additions ----
   },
 
   preview: {
@@ -194,7 +191,6 @@ export const testIds = {
     validationSemantic: 'preview-validation-semantic',
     applyButton: 'preview-apply',
     cancelButton: 'preview-cancel',
-    // ---- added by the Refactoring Preview page ----
     invalid: 'preview-invalid',
     selection: 'preview-selection',
     appliedCount: 'preview-applied-count',
@@ -203,7 +199,6 @@ export const testIds = {
     fixedPoint: 'preview-fixed-point',
     noFixes: 'preview-no-fixes',
     validationDiagnostics: 'preview-validation-diagnostics',
-    // ---- end of Refactoring Preview additions ----
   },
 
   history: {
@@ -213,14 +208,12 @@ export const testIds = {
     open: (id: number) => `history-open-${id}`,
     delete: (id: number) => `history-delete-${id}`,
     empty: 'history-empty',
-    // ---- added by the History page ----
     newAnalysis: 'history-new-analysis',
     emptyAction: 'history-empty-action',
     noResults: 'history-no-results',
     clearSearch: 'history-clear-search',
     fileLink: (id: number) => `history-file-link-${id}`,
     status: (id: number) => `history-status-${id}`,
-    // ---- end of History additions ----
   },
 
   rules: {
@@ -228,25 +221,8 @@ export const testIds = {
     list: 'rules-list',
     card: (ruleId: string) => `rule-${ruleId}`,
     autoFixBadge: (ruleId: string) => `rule-autofix-${ruleId}`,
-  },
-
-  adminLogs: {
-    actionFilter: 'admin-logs-action',
-    userNameFilter: 'admin-logs-user-name',
-    table: 'admin-logs-table',
-    row: (id: number) => `admin-logs-row-${id}`,
-    empty: 'admin-logs-empty',
-  },
-
-  // ---- BEGIN: extra ids of the Login, Register, Rule Catalog, Admin Logs and NotFound pages ----
-  authForms: {
-    loginPasswordToggle: 'login-password-toggle',
-    registerPasswordToggle: 'register-password-toggle',
-    registerConfirmPasswordToggle: 'register-confirm-password-toggle',
-  },
-
-  ruleCatalog: {
     filter: 'rules-filter',
+    /** filter: 'all' | 'auto-fix' | 'suggestion' */
     filterOption: (filter: string) => `rules-filter-${filter}`,
     empty: 'rules-empty',
     name: (ruleId: string) => `rule-name-${ruleId}`,
@@ -256,7 +232,12 @@ export const testIds = {
     exampleAfter: (ruleId: string) => `rule-example-after-${ruleId}`,
   },
 
-  auditLogs: {
+  adminLogs: {
+    actionFilter: 'admin-logs-action',
+    userNameFilter: 'admin-logs-user-name',
+    table: 'admin-logs-table',
+    row: (id: number) => `admin-logs-row-${id}`,
+    empty: 'admin-logs-empty',
     refresh: 'admin-logs-refresh',
     clearFilters: 'admin-logs-clear-filters',
     result: (id: number) => `admin-logs-result-${id}`,
@@ -265,5 +246,4 @@ export const testIds = {
   notFound: {
     homeLink: 'not-found-home',
   },
-  // ---- END: extra ids of the Login, Register, Rule Catalog, Admin Logs and NotFound pages ----
 } as const;

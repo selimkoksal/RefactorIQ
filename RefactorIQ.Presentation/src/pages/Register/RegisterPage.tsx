@@ -163,7 +163,7 @@ export default function RegisterPage() {
           hint={t('auth:register.passwordHint', { min: PASSWORD_MIN_LENGTH })}
           autoComplete="new-password"
           testId={testIds.register.password}
-          toggleTestId={testIds.authForms.registerPasswordToggle}
+          toggleTestId={testIds.register.passwordToggle}
         />
         <PasswordField
           id={fieldId('confirmPassword')}
@@ -173,7 +173,7 @@ export default function RegisterPage() {
           error={fieldError('confirmPassword')}
           autoComplete="new-password"
           testId={testIds.register.confirmPassword}
-          toggleTestId={testIds.authForms.registerConfirmPasswordToggle}
+          toggleTestId={testIds.register.confirmPasswordToggle}
         />
         <Button
           type="submit"

@@ -110,15 +110,15 @@ export function ActionsBar({ analysis, busy, onApplyAll, onUndo, onDownload, onD
           onClick={() => setConfirmingDelete(true)}
           testId={testIds.analyzer.deleteButton}
         >
-          {t('analyzer:actions.delete')}
+          {t('deleteAnalysis.confirm')}
         </Button>
       </div>
 
       <ConfirmDialog
         open={confirmingDelete}
-        title={t('analyzer:delete.title')}
-        message={t('analyzer:delete.message', { fileName: analysis.fileName })}
-        confirmLabel={t('analyzer:actions.delete')}
+        title={t('deleteAnalysis.title')}
+        message={t('deleteAnalysis.message', { fileName: analysis.fileName })}
+        confirmLabel={t('deleteAnalysis.confirm')}
         tone="danger"
         busy={busy?.kind === 'delete'}
         onConfirm={() => void confirmDelete()}

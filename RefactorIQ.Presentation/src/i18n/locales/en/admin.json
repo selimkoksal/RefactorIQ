@@ -26,7 +26,7 @@
   },
   "empty": {
     "title": "No audit events recorded yet",
-    "description": "Events appear here when users sign in, analyse code or apply refactorings.",
+    "description": "Events appear here when users sign in, analyze code or apply refactorings.",
     "filteredTitle": "No events match the filters"
   },
   "forbidden": {

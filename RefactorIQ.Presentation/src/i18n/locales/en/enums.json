@@ -50,10 +50,6 @@
     "Warning": "Warning",
     "Error": "Error"
   },
-  "codeVersion": {
-    "original": "Original",
-    "refactored": "Refactored"
-  },
   "auditAction": {
     "UserRegistered": "User registered",
     "LoginSucceeded": "Login succeeded",
@@ -73,5 +69,8 @@
   "role": {
     "User": "User",
     "Admin": "Administrator"
+  },
+  "language": {
+    "csharp": "C#"
   }
 }

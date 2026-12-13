@@ -26,7 +26,8 @@
       "Koşul tam olarak bool türündedir ('operator true' yok, örtük dönüşüm yok, dynamic değil).",
       "Döndürülen sabitler bool olarak kullanılır (metot object, bool? veya dynamic döndürmez).",
       "Her dal yalnızca return deyimini içerir; böylece başka hiçbir davranış kaybolmaz.",
-      "If-else içinde yorum veya önişlemci yönergesi bulunmaz."
+      "If-else içinde yorum veya önişlemci yönergesi bulunmaz.",
+      "Deyim, [CallerArgumentExpression] ile işaretli bir parametrenin yakaladığı bir argümanın parçası değildir."
     ]
   },
   "RF003": {

@@ -21,7 +21,7 @@ export function RuleFilter({ value, onChange, counts }: RuleFilterProps) {
       <span className={styles.filterLabel} aria-hidden="true">
         {t('catalog:filter.label')}
       </span>
-      <div className={styles.filter} role="group" aria-label={t('catalog:filter.label')} data-testid={testIds.ruleCatalog.filter}>
+      <div className={styles.filter} role="group" aria-label={t('catalog:filter.label')} data-testid={testIds.rules.filter}>
         {RULE_FILTERS.map((option) => (
           <button
             key={option}
@@ -29,7 +29,7 @@ export function RuleFilter({ value, onChange, counts }: RuleFilterProps) {
             className={cx(styles.filterOption, option === value && styles.filterSelected)}
             aria-pressed={option === value}
             onClick={() => onChange(option)}
-            data-testid={testIds.ruleCatalog.filterOption(option)}
+            data-testid={testIds.rules.filterOption(option)}
           >
             {t(RULE_FILTER_LABEL_KEYS[option])}
             {counts && <span className={styles.filterCount}>{formatNumber(counts[option])}</span>}

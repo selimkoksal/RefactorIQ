@@ -110,12 +110,7 @@
     "downloadOriginal": "Özgün kodu indir",
     "downloadRefactored": "Refactor edilmiş kodu indir",
     "noRefactoredCode": "Henüz refactor edilmiş kod yok.",
-    "delete": "Analizi sil",
     "noAutoFixes": "Bu analizde otomatik düzeltmesi olan bir bulgu yok."
-  },
-  "delete": {
-    "title": "Bu analiz silinsin mi?",
-    "message": "“{{fileName}}” analizi, bulguları ve refactor edilmiş koduyla birlikte kalıcı olarak silinecek. Bu işlem geri alınamaz."
   },
   "result": {
     "label": "Son işlemin sonucu",
@@ -146,8 +141,7 @@
   "toast": {
     "applied": "Refactoring uygulandı — uygulanan düzeltme: {{applied}}, reddedilen: {{rejected}}.",
     "nothingApplied": "Hiçbir düzeltme uygulanmadı — reddedilen: {{rejected}}. Gerekçeler sonuç bölümünde listelenir.",
-    "undone": "Son refactoring geri alındı.",
-    "deleted": "“{{fileName}}” analizi silindi."
+    "undone": "Son refactoring geri alındı."
   },
   "preview": {
     "loading": "Önizleme hesaplanıyor…",

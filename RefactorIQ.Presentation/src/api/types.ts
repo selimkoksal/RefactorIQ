@@ -4,46 +4,37 @@
  * Keep this file in sync with the backend — it is the only place where the wire format is described.
  */
 
-// ---- Enums (sent as strings) ---------------------------------------------------------------
+// ---- Enums (sent as strings; mirror of RefactorIQ.Common/Enums/Enums.cs) ---------------------
 
-export const USER_ROLES = ['User', 'Admin'] as const;
-export type UserRole = (typeof USER_ROLES)[number];
+export type UserRole = 'User' | 'Admin';
 
+/** Listed from least to most serious; exported as a value because filters and charts enumerate it. */
 export const SEVERITIES = ['Info', 'Low', 'Medium', 'High'] as const;
 export type Severity = (typeof SEVERITIES)[number];
 
-export const RULE_CATEGORIES = ['Redundancy', 'Complexity', 'Maintainability'] as const;
-export type RuleCategory = (typeof RULE_CATEGORIES)[number];
+export type RuleCategory = 'Redundancy' | 'Complexity' | 'Maintainability';
 
-export const ANALYSIS_STATUSES = ['Completed', 'InvalidSource'] as const;
-export type AnalysisStatus = (typeof ANALYSIS_STATUSES)[number];
+export type AnalysisStatus = 'Completed' | 'InvalidSource';
 
-export const SOURCE_STATUSES = ['Valid', 'SyntaxErrors', 'CompilationErrors'] as const;
-export type SourceStatus = (typeof SOURCE_STATUSES)[number];
+export type SourceStatus = 'Valid' | 'SyntaxErrors' | 'CompilationErrors';
 
-export const SMELL_STATUSES = ['Open', 'Fixed'] as const;
-export type SmellStatus = (typeof SMELL_STATUSES)[number];
+export type SmellStatus = 'Open' | 'Fixed';
 
-export const SUGGESTION_KINDS = ['Automatic', 'Manual'] as const;
-export type SuggestionKind = (typeof SUGGESTION_KINDS)[number];
+export type SuggestionKind = 'Automatic' | 'Manual';
 
-export const REFACTORING_STATUSES = ['Pending', 'Applied', 'Rejected', 'Advisory'] as const;
-export type RefactoringStatus = (typeof REFACTORING_STATUSES)[number];
+export type RefactoringStatus = 'Pending' | 'Applied' | 'Rejected' | 'Advisory';
 
 /** Validation result stored on a single suggestion. */
-export const VALIDATION_STATUSES = ['NotValidated', 'Passed', 'Failed', 'Unavailable'] as const;
-export type ValidationStatus = (typeof VALIDATION_STATUSES)[number];
+export type ValidationStatus = 'NotValidated' | 'Passed' | 'Failed' | 'Unavailable';
 
 /** Result of one stage in a ValidationReportDto. Show exactly what the backend sent. */
-export const VALIDATION_STAGE_STATUSES = ['Passed', 'Failed', 'NotRun', 'Unavailable'] as const;
-export type ValidationStageStatus = (typeof VALIDATION_STAGE_STATUSES)[number];
+export type ValidationStageStatus = 'Passed' | 'Failed' | 'NotRun' | 'Unavailable';
 
-export const FIX_STATUSES = ['Applied', 'Rejected', 'NotApplicable'] as const;
-export type FixStatus = (typeof FIX_STATUSES)[number];
+export type FixStatus = 'Applied' | 'Rejected' | 'NotApplicable';
 
-export const DIAGNOSTIC_LEVELS = ['Info', 'Warning', 'Error'] as const;
-export type DiagnosticLevel = (typeof DIAGNOSTIC_LEVELS)[number];
+export type DiagnosticLevel = 'Info' | 'Warning' | 'Error';
 
+/** Exported as a value because the audit-log filter lists every action. */
 export const AUDIT_ACTIONS = [
   'UserRegistered',
   'LoginSucceeded',
@@ -242,19 +233,13 @@ export interface AnalysisDetailDto {
   updatedAtUtc: string;
 }
 
-export interface SmellFilter {
-  severity?: Severity;
-  ruleId?: string;
-  autoFixable?: boolean;
-}
-
 // ---- Refactoring (RefactoringDtos.cs) -----------------------------------------------------
 
 export interface RefactorRequest {
   mode: RefactorMode;
   smellIds?: number[] | null;
   expectedVersion?: number | null;
-  /** Required by apply: the previewHash returned by the preview the user confirmed. */
+  /** Apply only: the previewHash of the preview the user confirmed (omit when no preview was shown). */
   previewHash?: string | null;
 }
 

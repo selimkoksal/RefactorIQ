@@ -23,9 +23,10 @@ export type EnumGroup =
   | 'validationStatus'
   | 'fixStatus'
   | 'diagnosticLevel'
-  | 'codeVersion'
   | 'auditAction'
-  | 'role';
+  | 'role'
+  /** Programming-language ids ("csharp") as they appear in analysis summaries. */
+  | 'language';
 
 export interface Labels {
   /** Translated message for anything caught from an API call (`errors:<code>` → backend detail → generic). */
@@ -34,7 +35,10 @@ export interface Labels {
   reason(code: string | null | undefined, fallback?: string): string;
   /** `rules:<RuleId>.<field>`; falls back to the backend text passed as `fallback`. */
   ruleText(ruleId: string, field: RuleTextField, fallback: string): string;
-  /** `rules:<RuleId>.safety.<index>` for RuleDto.safetyConditions[index]; falls back to the backend text. */
+  /**
+   * `rules:<RuleId>.safety.<index>` for RuleDto.safetyConditions[index]. The translation is used only
+   * while the English text at that index is the sentence the backend sent; otherwise the backend text is shown.
+   */
   ruleSafetyCondition(ruleId: string, index: number, fallback: string): string;
   /** `rules:parameters.<name>` for a key of RuleDto.parameters; falls back to the raw name. */
   ruleParameter(name: string): string;
@@ -44,10 +48,13 @@ export interface Labels {
   enumLabel(group: EnumGroup, value: string | null | undefined): string;
 }
 
+/** The language of the backend texts; the English locale files mirror them. */
+const SOURCE_LANGUAGE = 'en';
+
 /** Codes arrive from the network; only plain dotted identifiers are ever used as translation keys. */
 const SAFE_KEY = /^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*$/;
 
-export function createLabels(t: TFunction, i18n: I18n): Labels {
+function createLabels(t: TFunction, i18n: I18n): Labels {
   function lookup(namespace: string, key: string, values?: Record<string, string>): string | undefined {
     const fullKey = `${namespace}:${key}`;
     if (!SAFE_KEY.test(key) || !i18n.exists(fullKey)) {
@@ -82,7 +89,11 @@ export function createLabels(t: TFunction, i18n: I18n): Labels {
     },
 
     ruleSafetyCondition(ruleId, index, fallback) {
-      return lookup('rules', `${ruleId}.safety.${index}`) ?? fallback;
+      const key = `${ruleId}.safety.${index}`;
+      // The list is matched by position. If the backend reworded, added or reordered a condition,
+      // a translation of the old sentence would state something the backend did not say.
+      const isSameSentence = SAFE_KEY.test(key) && i18n.getResource(SOURCE_LANGUAGE, 'rules', key) === fallback;
+      return isSameSentence ? (lookup('rules', key) ?? fallback) : fallback;
     },
 
     ruleParameter(name) {

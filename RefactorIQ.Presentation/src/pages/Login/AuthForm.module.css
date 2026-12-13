@@ -61,24 +61,13 @@
   list-style: disc;
 }
 
-.passwordControl {
-  position: relative;
-}
-
-/* Two classes, so this wins over the shared .control padding whatever the stylesheet order is. */
-.passwordControl .passwordInput {
-  padding-right: calc(var(--control-height) + var(--space-1));
-}
-
+/* Sits in the TextField's trailing slot, which positions it inside the input. */
 .passwordToggle {
-  position: absolute;
-  top: 0;
-  right: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--control-height);
-  height: var(--control-height);
+  width: 100%;
+  height: 100%;
   padding: 0;
   border: 0;
   border-radius: var(--radius-md);

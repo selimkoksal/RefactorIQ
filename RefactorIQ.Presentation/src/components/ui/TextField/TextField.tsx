@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes } from 'react';
+import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../../../utils/cx';
 import styles from '../Field/Field.module.css';
 
@@ -12,6 +12,8 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   /** Helper text under the input. */
   hint?: string;
   hideLabel?: boolean;
+  /** A small control shown inside the input at its right edge, e.g. a "show password" button. */
+  trailing?: ReactNode;
   testId?: string;
 }
 
@@ -23,6 +25,7 @@ export function TextField({
   error,
   hint,
   hideLabel = false,
+  trailing,
   testId,
   id,
   className,
@@ -36,6 +39,21 @@ export function TextField({
   const errorId = `${inputId}-error`;
   const describedBy = cx(hint && hintId, error && errorId) || undefined;
 
+  const input = (
+    <input
+      {...rest}
+      id={inputId}
+      type={type}
+      className={styles.control}
+      value={value}
+      required={required}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={describedBy}
+      onChange={(event) => onChange(event.target.value)}
+      data-testid={testId}
+    />
+  );
+
   return (
     <div className={cx(styles.field, className)}>
       <label htmlFor={inputId} className={cx(styles.label, hideLabel && 'sr-only')}>
@@ -46,18 +64,14 @@ export function TextField({
           </span>
         )}
       </label>
-      <input
-        {...rest}
-        id={inputId}
-        type={type}
-        className={styles.control}
-        value={value}
-        required={required}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        onChange={(event) => onChange(event.target.value)}
-        data-testid={testId}
-      />
+      {trailing ? (
+        <div className={styles.withTrailing}>
+          {input}
+          <div className={styles.trailing}>{trailing}</div>
+        </div>
+      ) : (
+        input
+      )}
       {hint && (
         <p id={hintId} className={styles.hint}>
           {hint}

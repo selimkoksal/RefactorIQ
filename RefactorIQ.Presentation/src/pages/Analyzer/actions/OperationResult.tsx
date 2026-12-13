@@ -23,36 +23,38 @@ export function OperationResult({ outcome, onDismiss }: OperationResultProps) {
   return (
     <section className={styles.result} aria-label={t('analyzer:result.label')} data-testid={testIds.analyzer.result}>
       <div className={styles.resultHead}>
-        <h2 className={styles.resultTitle}>
-          {outcome.kind === 'undo' ? t('analyzer:result.undoTitle') : t('analyzer:result.applyTitle')}
-        </h2>
-        {outcome.kind === 'apply' && (
-          <>
-            <Badge tone={outcome.appliedCount > 0 ? 'success' : 'neutral'} testId={testIds.analyzer.resultApplied}>
-              {t('analyzer:result.applied', { applied: outcome.appliedCount })}
-            </Badge>
-            <Badge tone={outcome.rejectedCount > 0 ? 'danger' : 'neutral'} testId={testIds.analyzer.resultRejected}>
-              {t('analyzer:result.rejected', { rejected: outcome.rejectedCount })}
-            </Badge>
-            <span className={styles.resultMeta}>
-              {t('analyzer:result.passes', { passes: outcome.passes })}
-              {' · '}
-              {outcome.reachedFixedPoint
-                ? t('analyzer:result.fixedPointReached')
-                : t('analyzer:result.fixedPointNotReached')}
-            </span>
-          </>
-        )}
-        <div className={styles.resultStages}>
-          <ValidationStages
-            report={outcome.validation}
-            testIds={{
-              root: testIds.analyzer.resultValidation,
-              syntax: testIds.analyzer.resultSyntax,
-              compilation: testIds.analyzer.resultCompilation,
-              semantic: testIds.analyzer.resultSemantic,
-            }}
-          />
+        <div className={styles.resultInfo}>
+          <h2 className={styles.resultTitle}>
+            {outcome.kind === 'undo' ? t('analyzer:result.undoTitle') : t('analyzer:result.applyTitle')}
+          </h2>
+          {outcome.kind === 'apply' && (
+            <>
+              <Badge tone={outcome.appliedCount > 0 ? 'success' : 'neutral'} testId={testIds.analyzer.resultApplied}>
+                {t('analyzer:result.applied', { applied: outcome.appliedCount })}
+              </Badge>
+              <Badge tone={outcome.rejectedCount > 0 ? 'danger' : 'neutral'} testId={testIds.analyzer.resultRejected}>
+                {t('analyzer:result.rejected', { rejected: outcome.rejectedCount })}
+              </Badge>
+              <span className={styles.resultMeta}>
+                {t('analyzer:result.passes', { passes: outcome.passes })}
+                {' · '}
+                {outcome.reachedFixedPoint
+                  ? t('analyzer:result.fixedPointReached')
+                  : t('analyzer:result.fixedPointNotReached')}
+              </span>
+            </>
+          )}
+          <div className={styles.resultStages}>
+            <ValidationStages
+              report={outcome.validation}
+              testIds={{
+                root: testIds.analyzer.resultValidation,
+                syntax: testIds.analyzer.resultSyntax,
+                compilation: testIds.analyzer.resultCompilation,
+                semantic: testIds.analyzer.resultSemantic,
+              }}
+            />
+          </div>
         </div>
         <button
           type="button"

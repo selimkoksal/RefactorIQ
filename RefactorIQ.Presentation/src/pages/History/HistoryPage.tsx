@@ -2,8 +2,6 @@ import { Plus, SearchX } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { deleteAnalysis, getAnalysis, listAnalyses } from '../../api/analyses';
-import { ErrorCodes } from '../../api/errorCodes';
-import { isApiError, isStaleStateError } from '../../api/http';
 import type { AnalysisSummaryDto } from '../../api/types';
 import { paths } from '../../app/paths';
 import { testIds } from '../../app/testIds';
@@ -23,6 +21,7 @@ import {
 import { useAction } from '../../hooks/useAction';
 import { useAsync } from '../../hooks/useAsync';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { useFailureToast } from '../../hooks/useFailureToast';
 import pageStyles from '../pages.module.css';
 import styles from './HistoryPage.module.css';
 import { HistoryTable } from './HistoryTable';
@@ -33,6 +32,7 @@ const PAGE_SIZE = 20;
 export default function HistoryPage() {
   const { t } = useTranslation();
   const toast = useToast();
+  const reportFailure = useFailureToast();
 
   const [searchText, setSearchText] = useState('');
   const search = useDebouncedValue(searchText.trim());
@@ -45,7 +45,8 @@ export default function HistoryPage() {
     (signal: AbortSignal) => listAnalyses({ page, pageSize: PAGE_SIZE, search }, signal),
     [page, search],
   );
-  const { data, error, isLoading, reload } = useAsync(load);
+  // The rows of the previous page or search stay on screen (dimmed) until the next result arrives.
+  const { data, error, isLoading, reload } = useAsync(load, { keepPreviousData: true });
 
   const remove = useAction(async (analysis: AnalysisSummaryDto) => {
     // The list does not carry the concurrency token, so the current version is read first.
@@ -68,17 +69,12 @@ export default function HistoryPage() {
     }
     try {
       await remove.run(pendingDelete);
-      toast.success(t('toast.deleted'));
+      toast.success(t('toast.analysisDeleted', { fileName: pendingDelete.fileName }));
       refreshAfterDelete();
     } catch (deleteError) {
-      if (isStaleStateError(deleteError)) {
-        toast.warning(t('toast.conflictReloaded'));
+      // A 409 means the analysis changed elsewhere, a 404 that it is already gone: refresh the list.
+      if (reportFailure(deleteError)) {
         reload();
-      } else {
-        toast.apiError(deleteError);
-        if (isApiError(deleteError) && deleteError.code === ErrorCodes.analysisNotFound) {
-          reload();
-        }
       }
     } finally {
       setPendingDelete(null);
@@ -171,9 +167,9 @@ export default function HistoryPage() {
 
       <ConfirmDialog
         open={pendingDelete !== null}
-        title={t('history:delete.title')}
-        message={t('history:delete.message', { fileName: pendingDelete?.fileName ?? '' })}
-        confirmLabel={t('history:delete.confirm')}
+        title={t('deleteAnalysis.title')}
+        message={t('deleteAnalysis.message', { fileName: pendingDelete?.fileName ?? '' })}
+        confirmLabel={t('deleteAnalysis.confirm')}
         tone="danger"
         busy={remove.isRunning}
         onConfirm={() => void confirmDelete()}

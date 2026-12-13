@@ -9,7 +9,7 @@
   "ContainsCommentOrDirective": "The code contains a comment or a preprocessor directive that an automatic rewrite could lose or misplace.",
   "CallerArgumentExpression": "The expression is passed to a parameter marked with [CallerArgumentExpression]. Rewriting it would change the captured text.",
   "OperandTypeUnresolved": "The type of the operand could not be determined, so the safety of the fix cannot be verified.",
-  "SourceHasSyntaxErrors": "The source contains syntax errors. No detection or fix runs on code that cannot be parsed — correct the errors and analyse again.",
+  "SourceHasSyntaxErrors": "The source contains syntax errors. No detection or fix runs on code that cannot be parsed — correct the errors and analyze again.",
   "SourceHasCompilationErrors": "The source has compilation errors. Findings are still reported, but automatic fixes are disabled because their safety cannot be checked.",
   "TargetNotFound": "The finding could not be located in the current code. It may already have been changed by another fix.",
   "NoLongerApplicable": "The fix no longer applies: the code changed after an earlier fix, or the smell is already gone.",

@@ -4,15 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { applyRefactoring, getAnalysis, previewRefactoring } from '../../api/analyses';
 import { getLanguages } from '../../api/catalog';
-import { isStaleStateError } from '../../api/http';
 import type { AnalysisDetailDto, RefactoringPreviewDto } from '../../api/types';
 import { paths } from '../../app/paths';
 import { testIds } from '../../app/testIds';
 import { DiffViewer } from '../../components/editor/DiffViewer';
 import { PageHeader } from '../../components/layout/PageHeader';
-import { Button, Card, EmptyState, ErrorState, LinkButton, Spinner, useToast } from '../../components/ui';
+import { Button, Card, EmptyState, ErrorState, LinkButton, Spinner } from '../../components/ui';
 import { useAction } from '../../hooks/useAction';
 import { useAsync } from '../../hooks/useAsync';
+import { useFailureToast } from '../../hooks/useFailureToast';
 import { DiagnosticList } from '../Analyzer/refactoring/DiagnosticList';
 import { FixList } from '../Analyzer/refactoring/FixList';
 import type { FixSelection } from '../Analyzer/refactoring/fixSelection';
@@ -49,9 +49,9 @@ function describeSelection(selection: FixSelection, analysis: AnalysisDetailDto)
  */
 export function PreviewContent({ analysisId, selection }: PreviewContentProps) {
   const { t } = useTranslation();
-  const toast = useToast();
   const navigate = useNavigate();
   const announce = useOutcomeToast();
+  const reportFailure = useFailureToast();
   const backTo = paths.analysis(analysisId);
 
   const load = useCallback(
@@ -88,11 +88,9 @@ export function PreviewContent({ analysisId, selection }: PreviewContentProps) {
       announce(outcome);
       void navigate(backTo, { state: outcomeState(outcome) });
     } catch (applyError) {
-      if (isStaleStateError(applyError)) {
-        toast.warning(t('toast.stalePreviewReloaded'));
+      // A 409 means this preview no longer matches the analysis: compute it again.
+      if (reportFailure(applyError)) {
         reload();
-      } else {
-        toast.apiError(applyError);
       }
     }
   }

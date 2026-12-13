@@ -37,44 +37,28 @@
     "cancel": "İptal",
     "clear": "Temizle",
     "close": "Kapat",
-    "confirm": "Onayla",
-    "copy": "Kopyala",
-    "delete": "Sil",
     "dismiss": "Kapat",
-    "download": "İndir",
-    "open": "Aç",
     "refresh": "Yenile",
     "retry": "Tekrar dene",
-    "save": "Kaydet",
-    "search": "Ara",
     "signOut": "Çıkış yap",
-    "undo": "Geri al",
-    "upload": "Yükle",
-    "view": "Görüntüle"
+    "undo": "Geri al"
   },
   "labels": {
     "actions": "İşlemler",
-    "all": "Tümü",
     "createdAt": "Oluşturulma",
     "date": "Tarih",
     "email": "E-posta",
     "file": "Dosya",
     "language": "Dil",
     "lines": "Satır",
-    "name": "Ad",
-    "no": "Hayır",
     "none": "Yok",
-    "optional": "isteğe bağlı",
-    "role": "Rol",
     "status": "Durum",
     "updatedAt": "Güncellenme",
     "user": "Kullanıcı",
-    "userName": "Kullanıcı adı",
-    "yes": "Evet"
+    "userName": "Kullanıcı adı"
   },
   "states": {
     "loading": "Yükleniyor…",
-    "emptyTitle": "Henüz gösterilecek bir şey yok",
     "noResults": "Geçerli filtrelerle eşleşen sonuç yok.",
     "errorTitle": "Bir sorun oluştu",
     "traceId": "İzleme kimliği: {{traceId}}"
@@ -90,14 +74,12 @@
     "regionLabel": "Bildirimler",
     "sessionExpired": "Oturumunuzun süresi doldu. Devam etmek için yeniden giriş yapın.",
     "conflictReloaded": "Bu analiz bu sırada değiştirildi. En güncel sürüm yüklendi.",
-    "stalePreviewReloaded": "Önizleme güncel değildi ve yenilendi. Uygulamadan önce yeniden inceleyin.",
+    "stalePreviewReloaded": "Önizleme hesaplandıktan sonra analiz değişti. En güncel sürüm yüklendi; uygulamadan önce yeniden inceleyin.",
     "noChanges": "Değişiklik yok — kod zaten refactor edilmiş",
-    "copied": "Panoya kopyalandı",
-    "deleted": "Silindi"
+    "analysisDeleted": "“{{fileName}}” analizi silindi."
   },
   "language": {
-    "label": "Arayüz dili",
-    "switchTo": "Arayüz dilini {{language}} olarak değiştir"
+    "label": "Arayüz dili"
   },
   "userMenu": {
     "label": "Hesap menüsü",
@@ -107,5 +89,10 @@
     "loading": "Editör yükleniyor…",
     "codeLabel": "Kaynak kod",
     "diffLabel": "Kod değişiklikleri: solda özgün kod, sağda refactor edilmiş kod"
+  },
+  "deleteAnalysis": {
+    "title": "Bu analiz silinsin mi?",
+    "message": "“{{fileName}}” analizi, bulguları ve refactor edilmiş koduyla birlikte kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+    "confirm": "Analizi sil"
   }
 }

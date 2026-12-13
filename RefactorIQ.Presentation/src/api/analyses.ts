@@ -3,14 +3,13 @@ import type {
   AnalysisDetailDto,
   AnalysisQuery,
   AnalysisSummaryDto,
-  CodeSmellDto,
   CodeVersion,
   CreateAnalysisRequest,
   PagedResult,
   RefactorRequest,
   RefactoringPreviewDto,
   RefactoringResultDto,
-  SmellFilter,
+  UndoRequest,
 } from './types';
 
 const base = '/api/analyses';
@@ -31,13 +30,6 @@ export function getAnalysis(id: number, signal?: AbortSignal): Promise<AnalysisD
   return http.get<AnalysisDetailDto>(`${base}/${id}`, { signal });
 }
 
-export function getSmells(id: number, filter: SmellFilter = {}, signal?: AbortSignal): Promise<CodeSmellDto[]> {
-  return http.get<CodeSmellDto[]>(`${base}/${id}/smells`, {
-    query: { severity: filter.severity, ruleId: filter.ruleId, autoFixable: filter.autoFixable },
-    signal,
-  });
-}
-
 /** `version` is the analysis version the user is looking at; a stale value fails with 409. */
 export function deleteAnalysis(id: number, version: number, signal?: AbortSignal): Promise<void> {
   return http.delete(`${base}/${id}`, { query: { version }, signal });
@@ -47,13 +39,17 @@ export function previewRefactoring(id: number, request: RefactorRequest, signal?
   return http.post<RefactoringPreviewDto>(`${base}/${id}/refactor/preview`, request, { signal });
 }
 
-/** Send the previewHash of the preview the user confirmed; 409 if the analysis changed since. */
+/**
+ * expectedVersion is required. previewHash is optional: send the hash of the preview the user confirmed,
+ * so the server answers 409 (refactoring.stale_preview) if it would now apply something else.
+ */
 export function applyRefactoring(id: number, request: RefactorRequest, signal?: AbortSignal): Promise<RefactoringResultDto> {
   return http.post<RefactoringResultDto>(`${base}/${id}/refactor/apply`, request, { signal });
 }
 
 export function undoRefactoring(id: number, expectedVersion: number, signal?: AbortSignal): Promise<RefactoringResultDto> {
-  return http.post<RefactoringResultDto>(`${base}/${id}/refactor/undo`, { expectedVersion }, { signal });
+  const request: UndoRequest = { expectedVersion };
+  return http.post<RefactoringResultDto>(`${base}/${id}/refactor/undo`, request, { signal });
 }
 
 export function downloadAnalysis(id: number, version: CodeVersion, signal?: AbortSignal): Promise<DownloadedFile> {

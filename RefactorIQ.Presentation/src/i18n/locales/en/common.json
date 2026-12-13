@@ -37,44 +37,28 @@
     "cancel": "Cancel",
     "clear": "Clear",
     "close": "Close",
-    "confirm": "Confirm",
-    "copy": "Copy",
-    "delete": "Delete",
     "dismiss": "Dismiss",
-    "download": "Download",
-    "open": "Open",
     "refresh": "Refresh",
     "retry": "Try again",
-    "save": "Save",
-    "search": "Search",
     "signOut": "Sign out",
-    "undo": "Undo",
-    "upload": "Upload",
-    "view": "View"
+    "undo": "Undo"
   },
   "labels": {
     "actions": "Actions",
-    "all": "All",
     "createdAt": "Created",
     "date": "Date",
     "email": "Email",
     "file": "File",
     "language": "Language",
     "lines": "Lines",
-    "name": "Name",
-    "no": "No",
     "none": "None",
-    "optional": "optional",
-    "role": "Role",
     "status": "Status",
     "updatedAt": "Updated",
     "user": "User",
-    "userName": "User name",
-    "yes": "Yes"
+    "userName": "User name"
   },
   "states": {
     "loading": "Loading…",
-    "emptyTitle": "Nothing to show yet",
     "noResults": "No results match the current filters.",
     "errorTitle": "Something went wrong",
     "traceId": "Trace ID: {{traceId}}"
@@ -90,14 +74,12 @@
     "regionLabel": "Notifications",
     "sessionExpired": "Your session has expired. Sign in again to continue.",
     "conflictReloaded": "This analysis was changed in the meantime. The latest version has been loaded.",
-    "stalePreviewReloaded": "The preview was out of date. It has been refreshed — review it again before applying.",
+    "stalePreviewReloaded": "The analysis changed after the preview was computed. The latest version has been loaded — review it before applying.",
     "noChanges": "No changes — already refactored",
-    "copied": "Copied to clipboard",
-    "deleted": "Deleted"
+    "analysisDeleted": "The analysis of “{{fileName}}” was deleted."
   },
   "language": {
-    "label": "Interface language",
-    "switchTo": "Switch interface language to {{language}}"
+    "label": "Interface language"
   },
   "userMenu": {
     "label": "Account menu",
@@ -107,5 +89,10 @@
     "loading": "Loading editor…",
     "codeLabel": "Source code",
     "diffLabel": "Code changes: original on the left, refactored on the right"
+  },
+  "deleteAnalysis": {
+    "title": "Delete this analysis?",
+    "message": "The analysis of “{{fileName}}” will be deleted permanently, together with its findings and its refactored code. This cannot be undone.",
+    "confirm": "Delete analysis"
   }
 }

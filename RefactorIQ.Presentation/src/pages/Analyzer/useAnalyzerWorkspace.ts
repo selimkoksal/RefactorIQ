@@ -26,6 +26,7 @@ export interface AnalyzerWorkspace {
   analyze: (languageId: string) => Promise<void>;
   /** Keeps an analysis returned by apply/undo. */
   store: (analysis: AnalysisDetailDto) => void;
+  /** Marks the copy in memory as out of date: it is fetched again when (and only when) it is shown. */
   reload: () => void;
 }
 
@@ -41,7 +42,6 @@ export function useAnalyzerWorkspace(): AnalyzerWorkspace {
   const routeId = typeof route === 'number' ? route : null;
   const navigate = useNavigate();
   const toast = useToast();
-  const entry = useAnalysisEntry(routeId);
 
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -57,6 +57,8 @@ export function useAnalyzerWorkspace(): AnalyzerWorkspace {
   }
 
   const isDraft = route === null || detached;
+  // While the draft is on screen no saved analysis is needed, so none is requested.
+  const entry = useAnalysisEntry(isDraft ? null : routeId);
 
   function updateDraft(changes: Partial<Draft>): void {
     setDraft((current) => ({ ...current, ...changes }));
@@ -92,11 +94,11 @@ export function useAnalyzerWorkspace(): AnalyzerWorkspace {
 
   return {
     isValidRoute: route !== 'invalid',
-    analysis: isDraft ? null : entry.analysis,
+    analysis: entry.analysis,
     isDraft,
     draft,
-    loadError: isDraft ? undefined : entry.error,
-    isLoading: !isDraft && entry.isLoading,
+    loadError: entry.error,
+    isLoading: entry.isLoading,
     isAnalyzing,
     updateDraft,
     startDraft,

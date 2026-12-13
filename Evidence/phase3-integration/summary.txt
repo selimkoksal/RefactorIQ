@@ -1,0 +1,25 @@
+RefactorIQ - phase 3 gate (2026-12-13)
+======================================
+Machine culture: tr-TR | .NET SDK 10.0.405 | PostgreSQL 18.4 (dedicated cluster, port 5433, database refactoriq_test)
+
+dotnet build (whole solution)          : 0 warnings, 0 errors
+dotnet test --filter Category=Unit         : 259 passed, 0 failed, 0 skipped
+dotnet test --filter Category=Integration  :  89 passed, 0 failed, 0 skipped   (real PostgreSQL, schema rebuilt by migrations)
+dotnet test --filter Category=Architecture :  33 passed, 0 failed, 0 skipped
+Total                                      : 381 passed, 0 failed, 0 skipped
+npm run lint                               : passed (ESLint + EN/TR key parity, 493 keys)
+npm run build                              : passed (no CDN reference in the output)
+
+Failures seen while writing the tests and how they were resolved (no test was weakened to pass):
+ - Dashboard rule distribution returned 500 (LINQ OrderBy after projecting to a DTO could not be translated).
+   Product bug, found by the manual smoke run; fixed in CodeSmellRepository; now covered by
+   RepositoryTests.Dashboard_counts_are_grouped_in_the_database_per_user and AnalysisApiTests.Dashboard_numbers_*.
+ - "A user who owns analyses cannot be deleted" expected SQLSTATE 23503; PostgreSQL reports 23001
+   (restrict_violation) for ON DELETE RESTRICT. Wrong expectation in the test; corrected.
+ - Password test used a user name starting with "hash_" and then searched the response for "hash".
+   Wrong test data; the assertion now looks for "passwordHash".
+ - Language-id source scan matched two comment lines ("e.g. "csharp""). The scan now ignores comment lines;
+   there was no branching on a language id in code.
+
+Not run in this phase: Playwright end-to-end tests (phase 4).
+Raw results: Unit.trx, Integration.trx, Architecture.trx in this folder (not committed: *.trx is ignored).

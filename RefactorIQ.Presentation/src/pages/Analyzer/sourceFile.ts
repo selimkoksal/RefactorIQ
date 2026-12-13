@@ -15,7 +15,7 @@ export function normalizeExtensions(extensions: ReadonlyArray<string>): string[]
     .map((extension) => (extension.startsWith('.') ? extension : `.${extension}`));
 }
 
-export function hasAllowedExtension(fileName: string, extensions: ReadonlyArray<string>): boolean {
+function hasAllowedExtension(fileName: string, extensions: ReadonlyArray<string>): boolean {
   const lowerName = fileName.toLowerCase();
   return normalizeExtensions(extensions).some(
     (extension) => lowerName.length > extension.length && lowerName.endsWith(extension),

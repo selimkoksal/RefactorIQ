@@ -1,13 +1,11 @@
 import { Columns2, GitCompareArrows } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { testIds } from '../../../app/testIds';
 import { CodeEditor } from '../../../components/editor/CodeEditor';
 import { DiffViewer } from '../../../components/editor/DiffViewer';
-import type { EditorMarker } from '../../../components/editor/markers';
+import type { EditorMarker, EditorRange } from '../../../components/editor/markers';
 import { cx } from '../../../utils/cx';
-import type { SourceRange } from '../analyzerModel';
-import { clearReveal, revealRange } from '../editorReveal';
 import styles from './EditorPanes.module.css';
 
 type View = 'split' | 'diff';
@@ -23,8 +21,8 @@ export interface EditorPanesProps {
   isAnalysis: boolean;
   /** Findings and diagnostics of the source. They always refer to the original code. */
   markers: ReadonlyArray<EditorMarker>;
-  /** The range to show in the source editor; a new object reveals again. Null removes the mark. */
-  target: SourceRange | null;
+  /** The place to show in the original code; a new object reveals it again. Null removes the mark. */
+  target: EditorRange | null;
   /** Called when the user edits the source (only possible while there is no refactored code). */
   onSourceChange: (code: string) => void;
 }
@@ -45,22 +43,10 @@ export function EditorPanes({
 }: EditorPanesProps) {
   const { t } = useTranslation();
   const [view, setView] = useState<View>('split');
-  // The element that contains the editor showing the original code (plain editor or diff).
-  const sourcePane = useRef<HTMLElement>(null);
   const sourceTitleId = useId();
   const refactoredTitleId = useId();
   const hasRefactored = refactored !== null;
   const showDiff = hasRefactored && view === 'diff';
-
-  useEffect(() => {
-    if (target === null) {
-      clearReveal(sourcePane.current);
-      return;
-    }
-    revealRange(sourcePane.current, target);
-    // In the narrow layout the findings sit below the code: bring the editor back into view.
-    sourcePane.current?.scrollIntoView({ block: 'nearest' });
-  }, [target]);
 
   return (
     <div className={styles.root}>
@@ -90,7 +76,7 @@ export function EditorPanes({
       )}
 
       {showDiff ? (
-        <section key="diff" ref={sourcePane} className={styles.pane} aria-label={t('analyzer:editor.diff')}>
+        <section key="diff" className={styles.pane} aria-label={t('analyzer:editor.diff')}>
           <header className={styles.paneHeader}>
             <h2 className={styles.paneTitle}>{t('analyzer:editor.original')}</h2>
             <h2 className={styles.paneTitle}>{t('analyzer:editor.refactored')}</h2>
@@ -100,6 +86,7 @@ export function EditorPanes({
               original={source}
               modified={refactored}
               language={editorLanguage}
+              revealOriginalRange={target}
               bordered={false}
               testId={testIds.analyzer.diff}
             />
@@ -107,7 +94,7 @@ export function EditorPanes({
         </section>
       ) : (
         <div className={cx(styles.panes, hasRefactored && styles.two)}>
-          <section key="source" ref={sourcePane} className={styles.pane} aria-labelledby={sourceTitleId}>
+          <section key="source" className={styles.pane} aria-labelledby={sourceTitleId}>
             <header className={styles.paneHeader}>
               <h2 id={sourceTitleId} className={styles.paneTitle}>
                 {isAnalysis ? t('analyzer:editor.original') : t('analyzer:editor.source')}
@@ -123,6 +110,7 @@ export function EditorPanes({
                 language={editorLanguage}
                 readOnly={hasRefactored}
                 markers={markers}
+                revealRange={target}
                 bordered={false}
                 ariaLabel={isAnalysis ? t('analyzer:editor.originalLabel') : undefined}
                 testId={testIds.analyzer.editor}

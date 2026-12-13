@@ -50,7 +50,7 @@ export function AuditLogFilters({ action, userName, onActionChange, onUserNameCh
         testId={testIds.adminLogs.userNameFilter}
       />
       {hasFilter && (
-        <Button variant="ghost" icon={<X />} onClick={onClear} testId={testIds.auditLogs.clearFilters}>
+        <Button variant="ghost" icon={<X />} onClick={onClear} testId={testIds.adminLogs.clearFilters}>
           {t('admin:filters.clear')}
         </Button>
       )}

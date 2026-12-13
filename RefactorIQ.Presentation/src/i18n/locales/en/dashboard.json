@@ -29,10 +29,7 @@
   },
   "empty": {
     "title": "No analyses yet",
-    "description": "Analyze a source file to see its code smells, their severity and the refactorings you apply summarised here.",
+    "description": "Analyze a source file to see its code smells, their severity and the refactorings you apply summarized here.",
     "action": "Analyze your first file"
-  },
-  "languageNames": {
-    "csharp": "C#"
   }
 }

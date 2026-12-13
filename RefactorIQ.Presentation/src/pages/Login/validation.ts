@@ -6,9 +6,9 @@
 
 export const USER_NAME_MIN_LENGTH = 3;
 export const USER_NAME_MAX_LENGTH = 50;
-export const EMAIL_MAX_LENGTH = 254;
+const EMAIL_MAX_LENGTH = 254;
 export const PASSWORD_MIN_LENGTH = 8;
-export const PASSWORD_MAX_LENGTH = 100;
+const PASSWORD_MAX_LENGTH = 100;
 
 const USER_NAME_PATTERN = /^[A-Za-z0-9_.-]+$/;
 

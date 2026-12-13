@@ -17,8 +17,8 @@
     "not_found": "The analysis was not found. It may have been deleted.",
     "source_empty": "The source code is empty. Paste or upload some code first.",
     "source_too_large": "The source code is larger than the allowed size.",
-    "timeout": "The analysis took too long and was cancelled.",
-    "too_complex": "The source code is too deeply nested to be analysed safely.",
+    "timeout": "The analysis took too long and was canceled.",
+    "too_complex": "The source code is too deeply nested to be analyzed safely.",
     "busy": "The analyzer is busy right now. Try again in a moment.",
     "invalid_file_name": "The file name is not valid. Use a plain file name with a supported extension."
   },
@@ -33,6 +33,7 @@
     "conflict": "This analysis was changed in the meantime. Review the latest version and try again."
   },
   "server": {
+    "not_found": "The requested address does not exist on the server.",
     "unexpected": "An unexpected server error occurred. Try again later."
   },
   "generic": {

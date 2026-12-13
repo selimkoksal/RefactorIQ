@@ -67,7 +67,9 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     // Monaco is bundled locally (offline rule) and only loaded by the pages that show an editor,
-    // so that one chunk is expected to be large.
+    // so that one chunk is expected to be large. The bundler names it after the first shared module
+    // that imports it (useOutcomeToast-*.js). Forcing a "monaco" chunk group was tried and rejected:
+    // it made the entry chunk import Monaco, so every page would download it.
     chunkSizeWarningLimit: 6000,
   },
 });

@@ -1,6 +1,13 @@
+/* Wide tables scroll inside their card, so the page itself never scrolls sideways. */
 .wrapper {
   width: 100%;
   overflow-x: auto;
+  transition: opacity 120ms ease;
+}
+
+/* The previous rows stay visible, dimmed, while the next page or filter result is loading. */
+.busy {
+  opacity: 0.6;
 }
 
 .table {
@@ -34,10 +41,44 @@
   background: var(--color-surface-2);
 }
 
+.clickable {
+  cursor: pointer;
+}
+
 .table .right {
   text-align: right;
 }
 
 .table .center {
   text-align: center;
+}
+
+/* Many columns: less padding between cells, and headings may wrap onto two lines. */
+.dense th,
+.dense td {
+  padding-right: var(--space-3);
+  padding-left: var(--space-3);
+}
+
+.dense th {
+  vertical-align: bottom;
+  white-space: normal;
+}
+
+.dense th:first-child,
+.dense td:first-child {
+  padding-left: var(--space-4);
+}
+
+.dense th:last-child,
+.dense td:last-child {
+  padding-right: var(--space-4);
+}
+
+@media (max-width: 1360px) {
+  .dense th,
+  .dense td {
+    padding-right: var(--space-2);
+    padding-left: var(--space-2);
+  }
 }

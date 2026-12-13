@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
-import { deleteAnalysis, downloadAnalysis, undoRefactoring } from '../../api/analyses';
-import { isApiError, isStaleStateError } from '../../api/http';
+import { applyRefactoring, deleteAnalysis, downloadAnalysis, undoRefactoring } from '../../api/analyses';
 import type { AnalysisDetailDto, CodeVersion, RefactoringResultDto } from '../../api/types';
 import { useToast } from '../../components/ui';
+import { useFailureToast } from '../../hooks/useFailureToast';
 import { saveBlob } from '../../utils/download';
 import { downloadFileName } from './analyzerModel';
-import { applyFixes } from './refactoring/applyFixes';
-import { ALL_FIXES, selectedFixes } from './refactoring/fixSelection';
+import { ALL_FIXES, selectedFixes, type FixSelection } from './refactoring/fixSelection';
 import {
   readOutcome,
   toOutcome,
@@ -47,9 +46,22 @@ export interface AnalysisActions {
 }
 
 /**
+ * Applies fixes straight from the analyzer screen. No previewHash is sent, because the user did
+ * not confirm a preview here; expectedVersion makes the request fail with 409 when the analysis
+ * on screen is no longer the latest one. (The preview page sends the hash of what it showed.)
+ */
+function applyFixes(analysis: AnalysisDetailDto, selection: FixSelection): Promise<RefactoringResultDto> {
+  return applyRefactoring(analysis.id, {
+    mode: selection.mode,
+    smellIds: selection.smellIds,
+    expectedVersion: analysis.version,
+  });
+}
+
+/**
  * The server operations of a saved analysis: apply, undo, delete and download.
- * One operation runs at a time; every failure becomes a translated toast, and a 409
- * ("the analysis changed in the meantime") reloads the analysis.
+ * One operation runs at a time; every failure becomes a translated toast (useFailureToast),
+ * and a 409 ("the analysis changed in the meantime") or a 404 reloads the analysis.
  */
 export function useAnalysisActions(
   analysis: AnalysisDetailDto | null,
@@ -59,21 +71,10 @@ export function useAnalysisActions(
   const toast = useToast();
   const location = useLocation();
   const announce = useOutcomeToast();
+  const reportFailure = useFailureToast();
   const [busy, setBusy] = useState<BusyAction | null>(null);
   // The preview page hands over the outcome of its "Apply" in router state.
   const [outcome, setOutcome] = useState<OperationOutcome | null>(() => readOutcome(location.state));
-
-  function handleFailure(error: unknown): void {
-    if (isStaleStateError(error)) {
-      toast.warning(t('toast.conflictReloaded'));
-      handlers.reload();
-      return;
-    }
-    toast.apiError(error);
-    if (isApiError(error) && error.status === 404) {
-      handlers.reload();
-    }
-  }
 
   async function run(action: BusyAction, operation: (current: AnalysisDetailDto) => Promise<void>): Promise<void> {
     if (analysis === null || busy !== null) {
@@ -83,7 +84,10 @@ export function useAnalysisActions(
     try {
       await operation(analysis);
     } catch (error) {
-      handleFailure(error);
+      // A 409 means the analysis changed elsewhere, a 404 that it is gone: fetch it again.
+      if (reportFailure(error)) {
+        handlers.reload();
+      }
     } finally {
       setBusy(null);
     }
@@ -113,7 +117,7 @@ export function useAnalysisActions(
     remove: () =>
       run({ kind: 'delete' }, async (current) => {
         await deleteAnalysis(current.id, current.version);
-        toast.success(t('analyzer:toast.deleted', { fileName: current.fileName }));
+        toast.success(t('toast.analysisDeleted', { fileName: current.fileName }));
         handlers.onDeleted();
       }),
     download: (version) =>

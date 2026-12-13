@@ -31,7 +31,7 @@ import trRules from './locales/tr/rules.json';
  * render already has its texts. A new namespace needs: the two JSON files, the two imports
  * above and one entry in `resources` + NAMESPACES.
  */
-export const NAMESPACES = [
+const NAMESPACES = [
   'common',
   'errors',
   'reasons',
@@ -45,7 +45,7 @@ export const NAMESPACES = [
   'admin',
 ] as const;
 
-export type Namespace = (typeof NAMESPACES)[number];
+type Namespace = (typeof NAMESPACES)[number];
 
 const resources = {
   en: {
@@ -114,11 +114,6 @@ void i18n.use(initReactI18next).init({
 });
 
 applyLanguage(i18n.language);
-
-/** The interface language currently in use. */
-export function currentUiLanguage(): UiLanguage {
-  return isUiLanguage(i18n.language) ? i18n.language : DEFAULT_UI_LANGUAGE;
-}
 
 /** Switches the interface language; the choice is persisted and <html lang> is updated. */
 export async function changeUiLanguage(language: UiLanguage): Promise<void> {

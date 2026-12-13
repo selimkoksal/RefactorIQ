@@ -20,13 +20,13 @@ export function RuleExample({ rule }: RuleExampleProps) {
       <figure className={styles.example}>
         <figcaption className={styles.exampleCaption}>{t('catalog:example.before')}</figcaption>
         {/* tabIndex lets keyboard users scroll a block that is wider than its column. */}
-        <pre className={cx(styles.code, styles.codeBefore)} tabIndex={0} data-testid={testIds.ruleCatalog.exampleBefore(rule.id)}>
+        <pre className={cx(styles.code, styles.codeBefore)} tabIndex={0} data-testid={testIds.rules.exampleBefore(rule.id)}>
           <code>{rule.exampleBefore}</code>
         </pre>
       </figure>
       <figure className={styles.example}>
         <figcaption className={styles.exampleCaption}>{t('catalog:example.after')}</figcaption>
-        <pre className={cx(styles.code, styles.codeAfter)} tabIndex={0} data-testid={testIds.ruleCatalog.exampleAfter(rule.id)}>
+        <pre className={cx(styles.code, styles.codeAfter)} tabIndex={0} data-testid={testIds.rules.exampleAfter(rule.id)}>
           <code>{rule.exampleAfter}</code>
         </pre>
       </figure>

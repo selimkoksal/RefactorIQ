@@ -31,8 +31,5 @@
     "title": "Henüz analiz yok",
     "description": "Bir kaynak dosyayı analiz ettiğinizde code smell'ler, önem dereceleri ve uyguladığınız refactoring işlemleri burada özetlenir.",
     "action": "İlk dosyanızı analiz edin"
-  },
-  "languageNames": {
-    "csharp": "C#"
   }
 }

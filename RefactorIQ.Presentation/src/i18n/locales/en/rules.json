@@ -26,7 +26,8 @@
       "The condition has exactly the type bool (no 'operator true', no implicit conversion, not dynamic).",
       "The returned literals are used as bool (the method does not return object, bool? or dynamic).",
       "Each branch contains nothing but the return statement, so no other behaviour is lost.",
-      "No comment or preprocessor directive lies inside the if-else."
+      "No comment or preprocessor directive lies inside the if-else.",
+      "The statement is not part of an argument captured by a [CallerArgumentExpression] parameter."
     ]
   },
   "RF003": {

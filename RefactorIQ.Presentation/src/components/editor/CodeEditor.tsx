@@ -1,12 +1,13 @@
 import { Editor } from '@monaco-editor/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { testIds } from '../../app/testIds';
 import { cx } from '../../utils/cx';
 import { Spinner } from '../ui/Spinner/Spinner';
 import styles from './Editor.module.css';
-import type { EditorMarker } from './markers';
+import type { EditorMarker, EditorRange } from './markers';
 import { EDITOR_FONT_FAMILY, MARKER_OWNER, MONACO_THEME, monaco } from './monacoSetup';
+import { clearReveal, revealRange as revealInEditor } from './reveal';
 
 type StandaloneEditor = monaco.editor.IStandaloneCodeEditor;
 
@@ -19,10 +20,11 @@ export interface CodeEditorProps {
   readOnly?: boolean;
   /** Squiggles for findings and diagnostics. Memoise the array (useMemo) to avoid needless updates. */
   markers?: ReadonlyArray<EditorMarker>;
-  /** 1-based line to scroll to and highlight, e.g. the start line of the selected finding. */
-  revealLine?: number;
-  /** Change this value to reveal the same line again (e.g. a click counter). */
-  revealKey?: string | number;
+  /**
+   * The place to scroll to, select and mark, e.g. the selected finding. Pass a new object to
+   * reveal the same place again (memoise it otherwise); null or undefined removes the mark.
+   */
+  revealRange?: EditorRange | null;
   /** CSS height of the editor. Default: '100%' (the parent must then have a height). */
   height?: string | number;
   /** Draws a border and rounded corners. Set to false inside a Card with padded={false}. Default: true. */
@@ -42,6 +44,9 @@ const BASE_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions = {
   minimap: { enabled: false },
   scrollBeyondLastLine: false,
   renderLineHighlight: 'line',
+  // Monaco hides markers in read-only editors by default, but the original code is read-only
+  // once a fix has been applied and it is still where the findings are shown.
+  renderValidationDecorations: 'on',
   padding: { top: 8, bottom: 8 },
   fixedOverflowWidgets: true,
   stickyScroll: { enabled: false },
@@ -73,15 +78,14 @@ function toMonacoMarker(marker: EditorMarker): monaco.editor.IMarkerData {
   };
 }
 
-/** Monaco code editor with the RefactorIQ theme, finding markers and "go to line". */
+/** Monaco code editor with the RefactorIQ theme, finding markers and "go to" a place in the code. */
 export function CodeEditor({
   value,
   onChange,
   language = 'plaintext',
   readOnly = false,
   markers,
-  revealLine,
-  revealKey,
+  revealRange,
   height = '100%',
   bordered = true,
   ariaLabel,
@@ -89,7 +93,6 @@ export function CodeEditor({
 }: CodeEditorProps) {
   const { t } = useTranslation();
   const [editor, setEditor] = useState<StandaloneEditor | null>(null);
-  const highlight = useRef<monaco.editor.IEditorDecorationsCollection | null>(null);
   const label = ariaLabel ?? t('editor.codeLabel');
 
   const options = useMemo(() => ({ ...BASE_OPTIONS, readOnly, ariaLabel: label }), [readOnly, label]);
@@ -102,25 +105,15 @@ export function CodeEditor({
   }, [editor, markers]);
 
   useEffect(() => {
-    const model = editor?.getModel();
-    if (!editor || !model || revealLine === undefined) {
+    if (editor === null) {
       return;
     }
-    const line = Math.min(Math.max(1, Math.trunc(revealLine)), model.getLineCount());
-    editor.revealLineInCenterIfOutsideViewport(line);
-    editor.setPosition({ lineNumber: line, column: 1 });
-    highlight.current?.clear();
-    highlight.current = editor.createDecorationsCollection([
-      {
-        range: new monaco.Range(line, 1, line, 1),
-        options: {
-          isWholeLine: true,
-          className: 'riq-line-highlight',
-          linesDecorationsClassName: 'riq-line-highlight-gutter',
-        },
-      },
-    ]);
-  }, [editor, revealLine, revealKey]);
+    if (revealRange) {
+      revealInEditor(editor, revealRange);
+    } else {
+      clearReveal(editor);
+    }
+  }, [editor, revealRange]);
 
   return (
     <div className={cx(styles.frame, bordered && styles.bordered)} style={{ height }} data-testid={testId}>

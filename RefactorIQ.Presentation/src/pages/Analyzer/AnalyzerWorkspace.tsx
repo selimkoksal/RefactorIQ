@@ -3,7 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { getRules } from '../../api/catalog';
 import type { CodeSmellDto, LanguageDto, RuleDto, SourceDiagnosticDto } from '../../api/types';
-import { diagnosticToMarker, smellToMarker, type EditorMarker } from '../../components/editor/markers';
+import {
+  diagnosticRange,
+  diagnosticToMarker,
+  smellRange,
+  smellToMarker,
+  type EditorMarker,
+  type EditorRange,
+} from '../../components/editor/markers';
 import { Card, ErrorState, Spinner } from '../../components/ui';
 import { useAsync } from '../../hooks/useAsync';
 import { useLabels } from '../../i18n/useLabels';
@@ -12,7 +19,7 @@ import { formatNumber } from '../../utils/format';
 import { ActionsBar } from './actions/ActionsBar';
 import { OperationResult } from './actions/OperationResult';
 import styles from './Analyzer.module.css';
-import { EMPTY_DRAFT, MAX_SOURCE_LENGTH, type SourceRange } from './analyzerModel';
+import { EMPTY_DRAFT, MAX_SOURCE_LENGTH } from './analyzerModel';
 import { EditorPanes } from './editors/EditorPanes';
 import { FindingsPanel } from './findings/FindingsPanel';
 import { previewLocation, selectedFixes } from './refactoring/fixSelection';
@@ -27,7 +34,7 @@ interface RevealTarget {
   analysisId: number;
   /** The finding that was chosen; null for a compiler diagnostic. */
   smellId: number | null;
-  range: SourceRange;
+  range: EditorRange;
 }
 
 const NO_MARKERS: EditorMarker[] = [];
@@ -77,7 +84,11 @@ export function AnalyzerWorkspace({ languages, defaultLanguage }: AnalyzerWorksp
   const actions = useAnalysisActions(analysis, {
     store: workspace.store,
     reload: workspace.reload,
-    onDeleted: () => startDraft(EMPTY_DRAFT.code, EMPTY_DRAFT.fileName, language.id),
+    onDeleted: () => {
+      // The copy in memory no longer exists on the server: going back to its address must ask again.
+      workspace.reload();
+      startDraft(EMPTY_DRAFT.code, EMPTY_DRAFT.fileName, language.id);
+    },
   });
 
   function handleSourceChange(code: string): void {
@@ -91,19 +102,13 @@ export function AnalyzerWorkspace({ languages, defaultLanguage }: AnalyzerWorksp
 
   function handleLocate(smell: CodeSmellDto): void {
     if (analysis !== null) {
-      setTarget({ analysisId: analysis.id, smellId: smell.id, range: smell });
+      setTarget({ analysisId: analysis.id, smellId: smell.id, range: smellRange(smell) });
     }
   }
 
   function handleSelectDiagnostic(diagnostic: SourceDiagnosticDto): void {
     if (analysis !== null) {
-      const range = {
-        startLine: diagnostic.line,
-        startColumn: diagnostic.column,
-        endLine: diagnostic.line,
-        endColumn: diagnostic.column,
-      };
-      setTarget({ analysisId: analysis.id, smellId: null, range });
+      setTarget({ analysisId: analysis.id, smellId: null, range: diagnosticRange(diagnostic) });
     }
   }
 

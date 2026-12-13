@@ -1,11 +1,13 @@
 import { DiffEditor } from '@monaco-editor/react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { testIds } from '../../app/testIds';
 import { cx } from '../../utils/cx';
 import { Spinner } from '../ui/Spinner/Spinner';
 import styles from './Editor.module.css';
+import type { EditorRange } from './markers';
 import { EDITOR_FONT_FAMILY, MONACO_THEME, type monaco } from './monacoSetup';
+import { clearReveal, revealRange } from './reveal';
 
 export interface DiffViewerProps {
   /** Left side: the code before the change. */
@@ -14,6 +16,11 @@ export interface DiffViewerProps {
   modified: string;
   /** Monaco language id — use LanguageDto.editorLanguageId. Default: plaintext. */
   language?: string;
+  /**
+   * A place in the original (left) code to scroll to, select and mark — findings always refer to
+   * the original code. Pass a new object to reveal it again; null or undefined removes the mark.
+   */
+  revealOriginalRange?: EditorRange | null;
   /** Two columns (true) or a single inline column (false). Default: true. */
   sideBySide?: boolean;
   /** CSS height. Default: '100%' (the parent must then have a height). */
@@ -30,6 +37,7 @@ export function DiffViewer({
   original,
   modified,
   language = 'plaintext',
+  revealOriginalRange,
   sideBySide = true,
   height = '100%',
   bordered = true,
@@ -37,6 +45,7 @@ export function DiffViewer({
   testId = testIds.ui.diffViewer,
 }: DiffViewerProps) {
   const { t } = useTranslation();
+  const [editor, setEditor] = useState<monaco.editor.IStandaloneDiffEditor | null>(null);
   const models = useRef<monaco.editor.IDiffEditorModel | null>(null);
   const label = ariaLabel ?? t('editor.diffLabel');
 
@@ -80,6 +89,17 @@ export function DiffViewer({
     [],
   );
 
+  useEffect(() => {
+    if (editor === null) {
+      return;
+    }
+    if (revealOriginalRange) {
+      revealRange(editor.getOriginalEditor(), revealOriginalRange);
+    } else {
+      clearReveal(editor.getOriginalEditor());
+    }
+  }, [editor, revealOriginalRange]);
+
   return (
     <div className={cx(styles.frame, bordered && styles.bordered)} style={{ height }} data-testid={testId}>
       <DiffEditor
@@ -91,8 +111,9 @@ export function DiffViewer({
         loading={<Spinner label={t('editor.loading')} />}
         keepCurrentOriginalModel
         keepCurrentModifiedModel
-        onMount={(editor) => {
-          models.current = editor.getModel();
+        onMount={(mounted) => {
+          models.current = mounted.getModel();
+          setEditor(mounted);
         }}
       />
     </div>

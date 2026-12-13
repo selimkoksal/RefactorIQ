@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { isAbortError } from '../api/http';
 
+export interface AsyncOptions {
+  /**
+   * Keep showing the previous result while a different `load` runs — for paged or filtered lists,
+   * where the rows should stay on screen (dimmed) instead of being replaced by a spinner.
+   * Default: false (a new `load` starts from an empty state).
+   */
+  keepPreviousData?: boolean;
+}
+
 export interface AsyncState<T> {
-  /** Last loaded value. Kept while reloading; cleared when `load` itself changes. */
+  /** Last loaded value. Kept while reloading; cleared when `load` itself changes (unless keepPreviousData). */
   data: T | undefined;
   /** The caught error (usually an ApiError) when the last load failed. */
   error: unknown;
@@ -29,7 +38,10 @@ interface Settled<T> {
  *   const load = useCallback((signal: AbortSignal) => getAnalysis(id, signal), [id]);
  *   const { data, error, isLoading, reload } = useAsync(load);
  */
-export function useAsync<T>(load: (signal: AbortSignal) => Promise<T>): AsyncState<T> {
+export function useAsync<T>(
+  load: (signal: AbortSignal) => Promise<T>,
+  { keepPreviousData = false }: AsyncOptions = {},
+): AsyncState<T> {
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState<Settled<T> | null>(null);
 
@@ -65,7 +77,7 @@ export function useAsync<T>(load: (signal: AbortSignal) => Promise<T>): AsyncSta
   const isCurrent = sameLoad && settled.attempt === attempt;
 
   return {
-    data: sameLoad ? settled.data : undefined,
+    data: sameLoad || keepPreviousData ? settled?.data : undefined,
     error: isCurrent ? settled.error : undefined,
     isLoading: !isCurrent,
     reload,

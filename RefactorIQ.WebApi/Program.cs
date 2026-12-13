@@ -18,6 +18,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Secrets (connection strings, JWT key, demo passwords) come from .NET User Secrets or environment
 // variables in every environment - appsettings.json holds only empty placeholders.
 builder.Configuration.AddUserSecrets<Program>(optional: true);
+builder.Configuration.AddEnvironmentVariables(); // an environment variable wins over the secret store
 
 if (args.Contains("--migrate"))
 {

@@ -5,6 +5,7 @@ import type { AnalysisSummaryDto } from '../../api/types';
 import { paths } from '../../app/paths';
 import { testIds } from '../../app/testIds';
 import { Card, DataTable, LinkButton, type DataTableColumn } from '../../components/ui';
+import { useLabels } from '../../i18n/useLabels';
 import { cx } from '../../utils/cx';
 import { formatDateTime, formatNumber } from '../../utils/format';
 import styles from './DashboardPage.module.css';
@@ -16,6 +17,7 @@ export interface RecentAnalysesProps {
 /** The latest analyses as sent by the dashboard endpoint; each file name opens its analysis. */
 export function RecentAnalyses({ analyses }: RecentAnalysesProps) {
   const { t } = useTranslation();
+  const { enumLabel } = useLabels();
 
   const columns: DataTableColumn<AnalysisSummaryDto>[] = [
     {
@@ -30,8 +32,7 @@ export function RecentAnalyses({ analyses }: RecentAnalysesProps) {
     {
       id: 'language',
       header: t('labels.language'),
-      // The backend sends the language id; an id without a display name here is shown as it is.
-      cell: (row) => t(`dashboard:languageNames.${row.language}`, { defaultValue: row.language }),
+      cell: (row) => enumLabel('language', row.language),
     },
     {
       id: 'findings',

@@ -2,7 +2,7 @@
 
 Single source of truth for where the project stands. Updated at the end of every phase. A new session should read this file, then `CLAUDE.md`, then `docs/IMPLEMENTATION_PLAN.md`.
 
-**Last updated:** 2026-12-13 · **Current phase:** 3 Frontend + integration/architecture tests (in progress) · **Deadline:** presentation in ~2 days
+**Last updated:** 2026-12-13 · **Current phase:** 4 E2E + scripts (in progress) · **Deadline:** presentation in ~2 days
 
 ## Phase overview
 
@@ -12,8 +12,8 @@ Single source of truth for where the project stands. Updated at the end of every
 | 0.2 | .NET 10 SDK, solution skeleton + version pins, PostgreSQL cluster + roles | Done |
 | 1 | Analysis engine: contracts, context, validator, RF001–RF007, safety verifier, fixed-point engine, resource limits, samples, unit tests | Done |
 | 2 | Vertical slice: entities, migration, repositories + UoW + concurrency, Business services, WebApi | Done |
-| 3 | Frontend (foundation, pages, i18n) + integration and architecture tests | In progress |
-| 4 | Playwright E2E, Start/Stop/Test/Reset scripts, first full evidence run | Not started |
+| 3 | Frontend (foundation, pages, i18n) + integration and architecture tests | Done |
+| 4 | Playwright E2E, Start/Stop/Test/Reset scripts, first full evidence run | In progress |
 | 5 | Independent review by seven specialised reviewers, verified fixes, re-test | Not started |
 | 6 | README, Turkish documentation, diagrams, Q&A, demo script, PowerPoint, final report | Not started |
 
@@ -23,11 +23,10 @@ Single source of truth for where the project stands. Updated at the end of every
 - **0.2** .NET SDK 10.0.405; solution with central version pins (transitive pinning on); dedicated PostgreSQL 18.4 cluster on port 5433 created by `Scripts/Setup.ps1` (scram-sha-256, localhost only, roles `refactoriq_migrator` / `refactoriq_app` / `refactoriq_test`, databases `refactoriq` / `refactoriq_test`, secrets in .NET User Secrets). Role separation verified by hand: the app role cannot run DDL, the test role cannot connect to the main database and vice versa.
 - **1** `RefactorIQ.Common` contracts; `RefactorIQ.Languages.CSharp` (context factory, 7 detectors, 3 refactoring rules, safety helpers, engine with per-step validation / rollback / fixed point, validator, nesting guard, large-stack runner); 12 sample files; 234 unit tests.
 - **2** `RefactorIQ.Data` (context, Fluent configurations, migration `InitialCreate`, migrator); `RefactorIQ.DataAccess` (7-method generic repository, specific repositories, unit of work translating concurrency / unique violations); `RefactorIQ.Business` (language registry, analysis runner, auth, analysis, refactoring preview/apply/undo, history, dashboard, rule catalogue, audit, demo seeder); `RefactorIQ.WebApi` (6 controllers, JWT, global exception handler, ProblemDetails with `code`, Swagger, `--migrate`, start-up schema check, SPA hosting).
-- **3 (so far)** `RefactorIQ.Presentation`: all pages written; `npm run lint` and `npm run build` pass.
+- **3** `RefactorIQ.Presentation` (all pages, EN/TR, Monaco bundled locally) verified in a browser against the real API (register, analyse, preview, apply, re-apply, undo, language switch; no console errors). Integration tests on real PostgreSQL (schema, constraints, repositories, unit of work, role privileges, auth/JWT, analysis, refactoring, ownership, concurrency, audit, platform) and architecture tests (assembly references, controllers, DTOs, source rules, fake language provider end to end, new rule by registration, DI lifetimes).
 
 ## Remaining tasks
 
-- Phase 3: verify the UI against the running API in a browser; integration tests on `refactoriq_test`; architecture tests.
 - Phase 4: Playwright E2E, `Start.ps1` / `Stop.ps1` / `Test.ps1` / `ResetDemoData.ps1`, evidence run.
 - Phase 5: seven-reviewer review with verified fixes.
 - Phase 6: README, Turkish documentation, diagrams, Q&A, demo script, PowerPoint, final report.
@@ -61,7 +60,7 @@ Resolved package versions: EF Core 10.0.16 · Npgsql.EntityFrameworkCore.Postgre
 | A rewrite corrupts code or formatting | Round-trip check, per-step semantic comparison and compile validation, regression tests for the safety matrix |
 | Turkish machine culture (`tr-TR`) changes string behaviour | Invariant APIs everywhere; determinism test under `tr-TR` |
 | Two-day deadline versus scope (docs, deck, E2E) | Main flow first; documented cut list in the plan §10 |
-| Frontend was produced by a parallel workflow | Lint/build verified; browser verification and E2E still to do before it counts as done |
+| Frontend was produced by a parallel workflow | Lint/build and a manual browser run verified; Playwright E2E in phase 4 |
 
 ## Actual test results
 
@@ -71,11 +70,13 @@ Resolved package versions: EF Core 10.0.16 · Npgsql.EntityFrameworkCore.Postgre
 | 2026-12-13, end of phase 2 | `dotnet test` (unit) | **234 passed, 0 failed, 0 skipped** |
 | 2026-12-13, end of phase 2 | Manual smoke run against the real API + PostgreSQL (register, login, analyse, preview, apply, re-apply, undo ×2, download, history, dashboard, delete, error cases) | All 50 calls returned the expected status and `code` (after fixing one bug: dashboard rule distribution query) |
 | 2026-12-13 | `npm run lint`, `npm run build` | Both passed (493 i18n keys, EN/TR in sync) |
+| 2026-12-13, end of phase 3 | `dotnet test` Unit / Integration / Architecture | **259 / 89 / 33 passed — 381 total, 0 failed, 0 skipped** (`Evidence/phase3-integration/summary.txt`) |
+| 2026-12-13, end of phase 3 | Browser check of the built SPA served by the API | Main flow worked in EN and TR, no console errors |
 
-Not run yet: integration tests, architecture tests, Playwright E2E (none exist yet).
+Not run yet: Playwright E2E (none exist yet).
 
 ## Next steps
 
-1. Browser check of the UI against the API; commit the frontend.
-2. Integration tests (real PostgreSQL) and architecture tests.
-3. Phase 4 scripts and E2E.
+1. `Start.ps1`, `Stop.ps1`, `Test.ps1`, `ResetDemoData.ps1`.
+2. Playwright E2E (13 scenarios) against the started application.
+3. Phase 5 review, then phase 6 documentation and presentation.

@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { isApiError } from '../../api/http';
 
 /** Field messages of a 400 response, split into the ones that belong to a form field and the rest. */
-export interface ServerValidation<F extends string> {
+interface ServerValidation<F extends string> {
   fields: Partial<Record<F, string>>;
   other: string[];
 }
@@ -18,7 +18,7 @@ function fieldNameOf(key: string): string {
  * The backend messages are English; they are shown as the fallback because the
  * client-side checks normally catch the same problems first with a translated text.
  */
-export function splitValidationErrors<F extends string>(error: unknown, fields: readonly F[]): ServerValidation<F> {
+function splitValidationErrors<F extends string>(error: unknown, fields: readonly F[]): ServerValidation<F> {
   const result: ServerValidation<F> = { fields: {}, other: [] };
   if (!isApiError(error) || !error.errors) {
     return result;

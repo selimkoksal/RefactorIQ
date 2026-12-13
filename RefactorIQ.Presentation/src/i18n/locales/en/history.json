@@ -26,13 +26,5 @@
     "title": "No analyses match “{{search}}”",
     "description": "Check the spelling or clear the search to see all your analyses."
   },
-  "pageEmpty": "There are no analyses on this page. Go back to the previous page.",
-  "delete": {
-    "title": "Delete analysis",
-    "message": "“{{fileName}}” will be permanently deleted together with its findings and refactoring results. This cannot be undone.",
-    "confirm": "Delete analysis"
-  },
-  "languageNames": {
-    "csharp": "C#"
-  }
+  "pageEmpty": "There are no analyses on this page. Go back to the previous page."
 }

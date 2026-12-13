@@ -27,7 +27,7 @@ export function RuleCard({ rule }: RuleCardProps) {
       <header className={styles.cardHeader}>
         <div className={styles.cardHeading}>
           <span className={styles.ruleId}>{rule.id}</span>
-          <h2 id={titleId} className={styles.ruleName} data-testid={testIds.ruleCatalog.name(rule.id)}>
+          <h2 id={titleId} className={styles.ruleName} data-testid={testIds.rules.name(rule.id)}>
             {ruleText(rule.id, 'name', rule.name)}
           </h2>
         </div>
@@ -53,7 +53,7 @@ export function RuleCard({ rule }: RuleCardProps) {
             <h3 className={styles.detailTitle}>{t('catalog:sections.detection')}</h3>
             <p>{ruleText(rule.id, 'detection', rule.detectionCriteria)}</p>
             {parameters.length > 0 && (
-              <dl className={styles.parameters} data-testid={testIds.ruleCatalog.parameters(rule.id)}>
+              <dl className={styles.parameters} data-testid={testIds.rules.parameters(rule.id)}>
                 {parameters.map(([name, value]) => (
                   <div key={name} className={styles.parameter}>
                     <dt>{ruleParameter(name)}</dt>
@@ -77,7 +77,7 @@ export function RuleCard({ rule }: RuleCardProps) {
               <>
                 <p>{t('catalog:safety.intro')}</p>
                 {rule.safetyConditions.length > 0 && (
-                  <ul className={styles.safetyList} data-testid={testIds.ruleCatalog.safety(rule.id)}>
+                  <ul className={styles.safetyList} data-testid={testIds.rules.safety(rule.id)}>
                     {rule.safetyConditions.map((condition, index) => (
                       <li key={index}>{ruleSafetyCondition(rule.id, index, condition)}</li>
                     ))}

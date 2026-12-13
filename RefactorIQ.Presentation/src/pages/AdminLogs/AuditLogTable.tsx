@@ -12,10 +12,12 @@ const PLAIN_IDENTIFIER = /^[A-Za-z0-9_]+$/;
 
 interface AuditLogTableProps {
   rows: readonly AuditLogDto[];
+  /** True while the list is being refreshed: the rows stay visible but dimmed. */
+  busy?: boolean;
 }
 
 /** One row per recorded event, exactly as GET /api/admin/logs returned them. */
-export function AuditLogTable({ rows }: AuditLogTableProps) {
+export function AuditLogTable({ rows, busy = false }: AuditLogTableProps) {
   const { t } = useTranslation();
   const { enumLabel } = useLabels();
 
@@ -82,7 +84,7 @@ export function AuditLogTable({ rows }: AuditLogTableProps) {
       id: 'result',
       header: t('admin:table.result'),
       cell: (row) => (
-        <Badge tone={row.success ? 'success' : 'danger'} dot testId={testIds.auditLogs.result(row.id)}>
+        <Badge tone={row.success ? 'success' : 'danger'} dot testId={testIds.adminLogs.result(row.id)}>
           {row.success ? t('admin:result.success') : t('admin:result.failure')}
         </Badge>
       ),
@@ -106,6 +108,7 @@ export function AuditLogTable({ rows }: AuditLogTableProps) {
       rows={rows}
       rowKey={(row) => row.id}
       rowTestId={(row) => testIds.adminLogs.row(row.id)}
+      busy={busy}
       testId={testIds.adminLogs.table}
     />
   );

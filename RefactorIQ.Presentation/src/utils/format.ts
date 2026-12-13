@@ -6,17 +6,14 @@ import i18n from '../i18n';
  * is re-formatted when the user switches language.
  */
 
+// One formatter per interface language: creating an Intl.DateTimeFormat is comparatively slow.
 const dateTimeFormats = new Map<string, Intl.DateTimeFormat>();
 
-function formatter(kind: 'date' | 'dateTime'): Intl.DateTimeFormat {
-  const key = `${i18n.language}:${kind}`;
-  let format = dateTimeFormats.get(key);
+function dateTimeFormatter(): Intl.DateTimeFormat {
+  let format = dateTimeFormats.get(i18n.language);
   if (!format) {
-    format = new Intl.DateTimeFormat(
-      i18n.language,
-      kind === 'date' ? { dateStyle: 'medium' } : { dateStyle: 'medium', timeStyle: 'short' },
-    );
-    dateTimeFormats.set(key, format);
+    format = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+    dateTimeFormats.set(i18n.language, format);
   }
   return format;
 }
@@ -27,22 +24,13 @@ function parseUtc(value: string): Date {
   return new Date(hasZone ? value : `${value}Z`);
 }
 
-function formatWith(kind: 'date' | 'dateTime', value: string | null | undefined): string {
+/** ISO UTC string → local date and time in the interface language, e.g. "13 Dec 2026, 14:05". */
+export function formatDateTime(value: string | null | undefined): string {
   if (!value) {
     return '';
   }
   const date = parseUtc(value);
-  return Number.isNaN(date.getTime()) ? value : formatter(kind).format(date);
-}
-
-/** ISO UTC string → local date and time in the interface language, e.g. "13 Dec 2026, 14:05". */
-export function formatDateTime(value: string | null | undefined): string {
-  return formatWith('dateTime', value);
-}
-
-/** ISO UTC string → local date in the interface language, e.g. "13 Dec 2026". */
-export function formatDate(value: string | null | undefined): string {
-  return formatWith('date', value);
+  return Number.isNaN(date.getTime()) ? value : dateTimeFormatter().format(date);
 }
 
 /** Number with the grouping and decimal separators of the interface language. */

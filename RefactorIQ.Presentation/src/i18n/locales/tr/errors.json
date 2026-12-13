@@ -33,6 +33,7 @@
     "conflict": "Bu analiz bu sırada değiştirildi. En güncel sürümü inceleyip tekrar deneyin."
   },
   "server": {
+    "not_found": "İstenen adres sunucuda bulunamadı.",
     "unexpected": "Sunucuda beklenmeyen bir hata oluştu. Daha sonra tekrar deneyin."
   },
   "generic": {

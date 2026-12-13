@@ -111,7 +111,7 @@ export default function LoginPage() {
           error={fieldError('password')}
           autoComplete="current-password"
           testId={testIds.login.password}
-          toggleTestId={testIds.authForms.loginPasswordToggle}
+          toggleTestId={testIds.login.passwordToggle}
         />
         <Button
           type="submit"

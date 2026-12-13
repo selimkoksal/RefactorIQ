@@ -26,13 +26,5 @@
     "title": "“{{search}}” ile eşleşen analiz yok",
     "description": "Yazımı kontrol edin veya tüm analizlerinizi görmek için aramayı temizleyin."
   },
-  "pageEmpty": "Bu sayfada analiz yok. Önceki sayfaya dönün.",
-  "delete": {
-    "title": "Analizi sil",
-    "message": "“{{fileName}}” analizi, bulguları ve refactoring sonuçlarıyla birlikte kalıcı olarak silinecek. Bu işlem geri alınamaz.",
-    "confirm": "Analizi sil"
-  },
-  "languageNames": {
-    "csharp": "C#"
-  }
+  "pageEmpty": "Bu sayfada analiz yok. Önceki sayfaya dönün."
 }

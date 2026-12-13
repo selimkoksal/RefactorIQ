@@ -27,14 +27,6 @@ export interface Draft {
 
 export const EMPTY_DRAFT: Draft = { languageId: '', fileName: '', code: '' };
 
-/** A 1-based range in the original code, as the API and Monaco use it. */
-export interface SourceRange {
-  startLine: number;
-  startColumn: number;
-  endLine: number;
-  endColumn: number;
-}
-
 /** The :id route parameter: null on /analyzer, 'invalid' when it is not a positive whole number. */
 export function parseAnalysisId(param: string | undefined): number | null | 'invalid' {
   if (param === undefined) {

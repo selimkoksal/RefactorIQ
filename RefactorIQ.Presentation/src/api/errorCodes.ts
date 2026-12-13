@@ -29,7 +29,6 @@ export const ErrorCodes = {
   stalePreview: 'refactoring.stale_preview',
 
   concurrencyConflict: 'concurrency.conflict',
+  routeNotFound: 'server.not_found',
   unexpected: 'server.unexpected',
 } as const;
-
-export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];

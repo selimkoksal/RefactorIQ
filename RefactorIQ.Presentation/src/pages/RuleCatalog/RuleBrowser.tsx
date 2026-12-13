@@ -45,7 +45,7 @@ export function RuleBrowser({ languages, initialLanguageId }: RuleBrowserProps) 
           <EmptyState
             title={t('catalog:empty.title')}
             description={t('catalog:empty.description')}
-            testId={testIds.ruleCatalog.empty}
+            testId={testIds.rules.empty}
           />
         </Card>
       );
@@ -58,7 +58,7 @@ export function RuleBrowser({ languages, initialLanguageId }: RuleBrowserProps) 
             title={t('catalog:empty.filteredTitle')}
             description={t('states.noResults')}
             action={<Button onClick={() => setFilter('all')}>{t('catalog:empty.showAll')}</Button>}
-            testId={testIds.ruleCatalog.empty}
+            testId={testIds.rules.empty}
           />
         </Card>
       );

@@ -4,7 +4,7 @@ export { Badge, type BadgeProps, type BadgeTone } from './Badge/Badge';
 export { SeverityBadge, type SeverityBadgeProps } from './Badge/SeverityBadge';
 export { Button, type ButtonProps } from './Button/Button';
 export { LinkButton, type LinkButtonProps } from './Button/LinkButton';
-export { buttonClassName, type ButtonSize, type ButtonVariant } from './Button/buttonClassName';
+export type { ButtonSize, ButtonVariant } from './Button/buttonClassName';
 export { Card, type CardProps } from './Card/Card';
 export { DataTable, type DataTableColumn, type DataTableProps } from './DataTable/DataTable';
 export { EmptyState, type EmptyStateProps } from './EmptyState/EmptyState';

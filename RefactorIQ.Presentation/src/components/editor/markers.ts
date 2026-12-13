@@ -1,11 +1,15 @@
 import type { CodeSmellDto, Severity, SourceDiagnosticDto } from '../../api/types';
 
-/** A squiggle in the editor. Lines and columns are 1-based, like the API and Monaco. */
-export interface EditorMarker {
+/** A place in the code. Lines and columns are 1-based, like the API and Monaco. */
+export interface EditorRange {
   startLine: number;
   startColumn: number;
   endLine: number;
   endColumn: number;
+}
+
+/** A squiggle in the editor. */
+export interface EditorMarker extends EditorRange {
   /** Shown when the user hovers the squiggle. */
   message: string;
   severity: 'error' | 'warning' | 'info' | 'hint';
@@ -21,26 +25,40 @@ const SMELL_SEVERITY: Record<Severity, EditorMarker['severity']> = {
   Info: 'hint',
 };
 
-/** Marker for a finding. Pass the translated message (useLabels().smellMessage(smell)). */
-export function smellToMarker(smell: CodeSmellDto, message: string): EditorMarker {
+/** Where a finding is in the original code. Returns a new object on every call. */
+export function smellRange(smell: CodeSmellDto): EditorRange {
   return {
     startLine: smell.startLine,
     startColumn: smell.startColumn,
     endLine: smell.endLine,
     endColumn: smell.endColumn,
+  };
+}
+
+/** Marker for a finding. Pass the translated message (useLabels().smellMessage(smell)). */
+export function smellToMarker(smell: CodeSmellDto, message: string): EditorMarker {
+  return {
+    ...smellRange(smell),
     message,
     severity: SMELL_SEVERITY[smell.severity] ?? 'info',
     code: smell.ruleId,
   };
 }
 
-/** Marker for a compiler diagnostic. It has a single position; Monaco widens it to the word there. */
-export function diagnosticToMarker(diagnostic: SourceDiagnosticDto): EditorMarker {
+/** A compiler diagnostic has a single position (an empty range at its line and column). */
+export function diagnosticRange(diagnostic: SourceDiagnosticDto): EditorRange {
   return {
     startLine: diagnostic.line,
     startColumn: diagnostic.column,
     endLine: diagnostic.line,
     endColumn: diagnostic.column,
+  };
+}
+
+/** Marker for a compiler diagnostic. Monaco widens its empty range to the word at that position. */
+export function diagnosticToMarker(diagnostic: SourceDiagnosticDto): EditorMarker {
+  return {
+    ...diagnosticRange(diagnostic),
     message: diagnostic.message,
     severity: diagnostic.level === 'Error' ? 'error' : diagnostic.level === 'Warning' ? 'warning' : 'info',
     code: diagnostic.code,

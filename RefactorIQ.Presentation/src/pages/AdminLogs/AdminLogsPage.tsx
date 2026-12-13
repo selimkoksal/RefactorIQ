@@ -8,12 +8,9 @@ import { PageHeader } from '../../components/layout/PageHeader';
 import { Button, Card, EmptyState, ErrorState, Pagination, Spinner } from '../../components/ui';
 import { useAsync } from '../../hooks/useAsync';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
-import { cx } from '../../utils/cx';
 import pageStyles from '../pages.module.css';
-import styles from './AdminLogs.module.css';
 import { AuditLogFilters, type ActionFilter } from './AuditLogFilters';
 import { AuditLogTable } from './AuditLogTable';
-import { useLastDefined } from './useLastDefined';
 
 const PAGE_SIZE = 25;
 
@@ -35,8 +32,8 @@ export default function AdminLogsPage() {
       getAuditLogs({ page, pageSize: PAGE_SIZE, action: action || undefined, userName: userNameQuery || undefined }, signal),
     [page, action, userNameQuery],
   );
-  const { data, error, isLoading, reload } = useAsync(load);
-  const logs = useLastDefined(data);
+  // The rows of the previous page or filter stay on screen (dimmed) until the next result arrives.
+  const { data: logs, error, isLoading, reload } = useAsync(load, { keepPreviousData: true });
   const hasFilter = action !== '' || userNameQuery !== '';
 
   // A changed filter always starts again at the first page.
@@ -64,9 +61,9 @@ export default function AdminLogsPage() {
       return <Spinner block />;
     }
     return (
-      <div className={cx(isLoading && styles.reloading)} aria-busy={isLoading || undefined}>
+      <>
         {logs.items.length > 0 ? (
-          <AuditLogTable rows={logs.items} />
+          <AuditLogTable rows={logs.items} busy={isLoading} />
         ) : hasFilter ? (
           <EmptyState
             icon={<ListFilter aria-hidden="true" />}
@@ -84,7 +81,7 @@ export default function AdminLogsPage() {
           />
         )}
         <Pagination page={page} pageSize={PAGE_SIZE} totalCount={logs.totalCount} onPageChange={setPage} disabled={isLoading} />
-      </div>
+      </>
     );
   }
 
@@ -110,7 +107,7 @@ export default function AdminLogsPage() {
         title={t('pages.adminLogs')}
         description={t('admin:description')}
         actions={
-          <Button icon={<RefreshCw />} onClick={reload} loading={isLoading} testId={testIds.auditLogs.refresh}>
+          <Button icon={<RefreshCw />} onClick={reload} loading={isLoading} testId={testIds.adminLogs.refresh}>
             {t('actions.refresh')}
           </Button>
         }

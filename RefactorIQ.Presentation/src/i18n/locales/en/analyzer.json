@@ -40,7 +40,7 @@
   },
   "summary": {
     "label": "Analysis summary",
-    "lines": "{{lines}} lines",
+    "lines": "lines: {{lines}}",
     "duration": "analyzed in {{duration}} ms",
     "created": "created {{date}}",
     "findings": "Findings",
@@ -110,12 +110,7 @@
     "downloadOriginal": "Download original",
     "downloadRefactored": "Download refactored",
     "noRefactoredCode": "There is no refactored code yet.",
-    "delete": "Delete analysis",
     "noAutoFixes": "This analysis has no finding with an automatic fix."
-  },
-  "delete": {
-    "title": "Delete this analysis?",
-    "message": "The analysis of “{{fileName}}” will be deleted permanently, together with its findings and its refactored code. This cannot be undone."
   },
   "result": {
     "label": "Result of the last operation",
@@ -138,7 +133,7 @@
   },
   "validation": {
     "title": "Validation",
-    "disclaimer": "Checks the server ran for this result. A passed check is not a proof of behavioural equivalence.",
+    "disclaimer": "Checks the server ran for this result. A passed check is not a proof of behavioral equivalence.",
     "syntax": "Syntax validation",
     "compilation": "Compilation validation",
     "semantic": "Semantic preconditions"
@@ -146,8 +141,7 @@
   "toast": {
     "applied": "Refactoring applied — fixes applied: {{applied}}, rejected: {{rejected}}.",
     "nothingApplied": "No fix was applied — rejected: {{rejected}}. The reasons are listed in the result.",
-    "undone": "The last refactoring was undone.",
-    "deleted": "The analysis of “{{fileName}}” was deleted."
+    "undone": "The last refactoring was undone."
   },
   "preview": {
     "loading": "Computing preview…",
