@@ -87,7 +87,7 @@ Sınır: davranış eşdeğerliği **kanıtlanmaz**. İddia "ön koşulu denetle
 | Admin Logs çalışıyor | Evet | Uçtan uca test 13 |
 | Temel butonların tamamı işlevsel | Evet | Ana akıştaki her düğme uçtan uca testlerde kullanılır; süs amaçlı düğme yoktur |
 | Loading ve error durumları gösteriliyor | Evet | Uçtan uca test 1b, 2, 4, 4b, 5b (hata durumları); yükleme durumları elle görüldü |
-| Kritik browser console hatası bulunmuyor | Elle | Teslim öncesi çalışan uygulamada kayıt, pano, analiz, önizleme, kural kataloğu ve geçmiş sayfaları gezildi; tarayıcı konsolunda hiçbir ileti yoktu. Otomatik testler konsolu denetlemez |
+| Kritik browser console hatası bulunmuyor | Elle | Teslim öncesi çalışan uygulamada iki kez gezildi. Son gezinti: kayıt, pano, analiz, tüm düzeltmelerin önizlemesi, uygulama, ikinci uygulama (değişiklik yok), geri alma, geçmiş, kural kataloğu, yetkisiz yönetici sayfası, güvensiz örnek, Türkçe arayüz ve çıkış. Uygulamanın kendisi konsola hiçbir ileti yazmadı; tek satır, tarayıcının silinmiş bir deneme hesabının eski oturumu için kaydettiği beklenen `401` yanıtıydı (uygulama oturumu kapatıp giriş sayfasına döndü). Otomatik testler konsolu denetlemez |
 
 ## Testler ve sunum
 
@@ -106,12 +106,12 @@ Sınır: davranış eşdeğerliği **kanıtlanmaz**. İddia "ön koşulu denetle
 | UML Class Diagram hazır | Evet | `diagrams/02-class-analysis-engine`, `diagrams/03-class-services-repositories` |
 | ER Diagram hazır | Evet | `diagrams/04-er-diagram` |
 | Sequence Diagram hazır | Evet | `diagrams/05-sequence-analyze`, `06-sequence-refactor`, `07-sequence-login` |
-| PowerPoint hazır | Evet | [RefactorIQ_Sunum.pptx](RefactorIQ_Sunum.pptx); PowerPoint'te açılarak her slayt görsel olarak denetlendi. **Kapağa ad ve numara eklenmelidir** |
+| PowerPoint hazır | Evet | [RefactorIQ_Sunum.pptx](RefactorIQ_Sunum.pptx); PowerPoint'te açılarak her slayt görsel olarak denetlendi; `Scripts\GenerateDocs.ps1` ile depodan yeniden üretilebilir. **Kapağa ad ve numara eklenmelidir** |
 | Demo script hazır | Evet | [12_DEMO_SCRIPT.md](12_DEMO_SCRIPT.md) |
 | Örnek C# dosyaları hazır | Evet | `Samples/` altında on iki dosya; `SampleCatalogTests` |
 | Tek komutla başlatma mekanizması hazır | Evet | `Start.cmd` / `Scripts\Start.ps1` (elle denendi) |
 | Bilinen sınırlamalar belirtilmiş | Evet | [18_KNOWN_LIMITATIONS.md](18_KNOWN_LIMITATIONS.md) |
-| Temel yerel çalışma internet olmadan mümkün | Elle | Aynı gezintide tarayıcının yaptığı bütün ağ istekleri incelendi: tamamı `http://localhost:5080` adresine gitti (Monaco, yazı tipleri ve simgeler dahil); dış adrese tek istek yok. Ağ bağlantısı fiilen kesilerek **denenmedi** |
+| Temel yerel çalışma internet olmadan mümkün | Elle | Aynı gezintilerde tarayıcının yaptığı bütün ağ istekleri incelendi: tamamı `http://localhost:5080` adresine gitti (Monaco, yazı tipleri ve simgeler dahil); dış adrese tek istek yok. Ağ bağlantısı fiilen kesilerek **denenmedi** |
 
 ## Tamamlanmayan ya da sınırlı kalan maddeler
 

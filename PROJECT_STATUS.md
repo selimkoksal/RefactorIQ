@@ -40,7 +40,7 @@ Single source of truth for where the project stands. Updated at the end of every
 ## Remaining tasks
 
 - For the student: add name and student number to the cover slide; rehearse with `Documentation/00_START_HERE.md`.
-- Six throw-away accounts created during manual verification are still in the main database (`smoke_*`, `other_*`, `uitest_*`; 8 analyses). They are harmless; the user was asked on 2026-12-13 and decided to keep them.
+- None for the implementation. (The throw-away accounts of the manual verification were deleted on 2026-12-13 at the user's request - see "Final delivery audit" below.)
 
 ## Architectural decisions
 
@@ -100,6 +100,19 @@ First E2E run had one failure and the secret scan one finding; both were wrong e
 | 2026-12-13, end of phase 5 | `Scripts\Test.ps1` (everything, after the review fixes) | Build PASS · **Unit 274 · Integration 94 · Architecture 33** · lint PASS · frontend build PASS · secret scan PASS (405 files) · **E2E 21 passed, 0 failed, 0 skipped** → 422 tests (`Evidence/20261213-125739/summary.txt`) |
 | 2026-12-13, end of phase 6 (final run before delivery) | `Scripts\Test.ps1` (everything) | Build PASS · **Unit 274 · Integration 94 · Architecture 33** · lint PASS · frontend build PASS · secret scan PASS (483 files) · **E2E 21 passed, 0 failed, 0 skipped** → 422 tests (`Evidence/20261213-192110/summary.txt`) |
 | 2026-12-13, end of phase 6 | Running application checked in a browser (register, dashboard, analyse, preview, rule catalog, history) | No console message; every network request went to `http://localhost:5080` (no external host) |
+| 2026-12-13, final delivery audit | `Scripts\Test.ps1` (everything, after moving the generators into the repository) | Build PASS · **Unit 274 · Integration 94 · Architecture 33** · lint PASS · frontend build PASS · secret scan PASS (506 files) · **E2E 21 passed, 0 failed, 0 flaky, 0 skipped** → 422 tests (`Evidence/20261213-195007/summary.txt`) |
+| 2026-12-13, final delivery audit | Release application started with `Scripts\Start.ps1` and driven in a browser: register, dashboard, analyse `CombinedSmellsExample`, preview all, apply (3 applied, validation passed), second apply (no change), undo, history, rule catalog (7 rules), admin page as a normal user (access denied), `UnsafeRefactoringExample` (8 findings, 0 auto-fixable), Turkish UI, sign out | All as expected; every request went to `http://localhost:5080`; the application wrote nothing to the console (one browser-generated `401` line for the stale session of a deleted throw-away account). Download, admin logs as admin and delete were not repeated by hand - the E2E tests cover them |
+| 2026-12-13, final delivery audit | `Scripts\GenerateDocs.ps1` | Diagrams, test report and deck regenerated from the repository; report text identical to the previous generator's output apart from the run data; deck content identical part by part; opened in PowerPoint (24 slides) |
+
+## Final delivery audit (2026-12-13)
+
+Done in the main session at the user's request, without new features and without changes to application code.
+
+- **Generators in the repository.** `Scripts/GenerateDocs.ps1` + `Scripts/DocTools/` (deck, test report, diagram rendering, slide preview export; pinned `package.json` + lock file). No path outside the repository is used; the deck's theme step is our own (`apply-theme.js`). Diagram rendering uses a fixed Mermaid seed, so repeated runs produce identical files.
+- **Deliverables compared with the original brief (sections 22-37) and the approved plan.** Nothing missing: 18 required documents (+4 extra), README sections, 5 diagram kinds (7 diagrams, PNG + SVG), 80 exam questions (>= 50 required), deck topics 1-21 with speaker notes, 28-step demo script with a short fallback, 12 samples, one-command scripts, evidence folders. Still partial, as already recorded in `Documentation/21_DELIVERY_CHECKLIST.md`: pgAdmin was not opened (connection verified with `psql`); the offline check inspected network requests but the network was not physically cut; Rule Catalog and console have no automated UI test.
+- **Security and SOLID re-checked by search over the production code.** No `Emit`, scripting, `Process.Start` or reflection loading; no Regex/Formatter/`NormalizeWhitespace` in the engine; no `.Result`/`.Wait()`; no `DateTime.Now`; no TODO; controllers reference no `DbContext`, repository or unit of work; no `switch`/`if` on rule or language id; `[AllowAnonymous]` only on register, login, `/health` and the SPA fallback; `PasswordHash` appears in no DTO; `appsettings.json` holds empty placeholders; only `Languages.CSharp` (and the tests) reference Roslyn. The 33 architecture tests pass.
+- **Documents checked against the code.** Every file path and backticked type name in `00_START_HERE`, `21_DELIVERY_CHECKLIST`, the test-report texts, the deck source, README and this file exists in the repository (mechanical check); counts quoted in the documents match (80 questions, 12 samples, 18 screenshots, 7 rules).
+- **Throw-away accounts deleted at the user's request.** After listing and verifying their identities (ids 3-8, non-demo, role User, names `smoke_*`/`other_*`/`uitest_*`, created 2026-12-13, analyses 2-4 and 6-10), the six accounts and their eight analyses were deleted in one guarded transaction on database `refactoriq` (port 5433). The single account created for the final browser check (two analyses) was removed the same way afterwards. The main database now holds only the two demo accounts and no analyses. Audit log rows were kept (40 rows; their user reference is now empty by design, `ON DELETE SET NULL`). The demo accounts, the test database and the user's old cluster were not touched.
 
 ## Next steps
 

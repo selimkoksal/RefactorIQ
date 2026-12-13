@@ -133,6 +133,7 @@ Also DRY, KISS, YAGNI. Do not add an interface, layer, pattern or package withou
 
 - `docs/` — English engineering reference (requirements, architecture decisions, plan). Update `docs/ARCHITECTURE.md` and this file whenever an architectural decision changes.
 - `Documentation/` — Turkish academic material (walkthrough, SOLID, Q&A, demo script, test report…). Must describe the real code: no invented classes, no unimplemented features.
+- Generated deliverables — the diagram images, `Documentation/13_TEST_REPORT.md` and `Documentation/RefactorIQ_Sunum.pptx` — are produced by `Scripts/GenerateDocs.ps1` (`Scripts/DocTools/`) from the `.mmd` sources and a fully passed `Evidence/<run>/` folder. Change the generator or its template, never the output by hand.
 - `PROJECT_STATUS.md` — update at the end of every phase: completed, remaining, current phase, decisions, known issues, risks, **actual** test results, next steps.
 
 ## 15. Prohibited practices

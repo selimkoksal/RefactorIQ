@@ -210,7 +210,7 @@ RefactorIQ/
 ├── RefactorIQ.Presentation/      React + TypeScript arayüzü (src/), Playwright testleri (e2e/)
 ├── RefactorIQ.Tests/             Unit/, Integration/, Architecture/ testleri
 ├── Samples/                      Arayüzden açılabilen 12 örnek C# dosyası
-├── Scripts/                      Setup, Start, Stop, Test, ResetDemoData betikleri ve sql/ dosyaları
+├── Scripts/                      Setup, Start, Stop, Test, ResetDemoData, GenerateDocs betikleri, sql/ ve DocTools/
 ├── Evidence/                     Test çalıştırmalarının ham çıktıları ve özetleri
 ├── Documentation/                Türkçe akademik dokümanlar, diagrams/, screenshots/
 ├── docs/                         İngilizce mühendislik referansı (gereksinimler, mimari kararlar, plan)
@@ -251,6 +251,22 @@ Dosya dosya açıklama: [Documentation/20_FILE_GUIDE.md](Documentation/20_FILE_G
 | [20_FILE_GUIDE](Documentation/20_FILE_GUIDE.md) | Klasör ve dosya rehberi |
 | [21_DELIVERY_CHECKLIST](Documentation/21_DELIVERY_CHECKLIST.md) | Teslim kontrol listesi: her maddenin gerçek durumu ve kanıtı |
 | [RefactorIQ_Sunum.pptx](Documentation/RefactorIQ_Sunum.pptx) | Türkçe sunum (konuşmacı notlarıyla) |
+
+### Üretilen dokümanları yeniden oluşturmak
+
+Sunum, test raporu ve diyagram görselleri elle yazılmaz; depodaki betiklerle gerçek girdilerinden üretilir:
+
+```powershell
+Scripts\GenerateDocs.ps1
+```
+
+| Çıktı | Girdi | Üreten dosya |
+|---|---|---|
+| `Documentation/diagrams/*.svg`, `*.png` | `Documentation/diagrams/*.mmd` | `Scripts/DocTools/render-diagrams.mjs` |
+| `Documentation/13_TEST_REPORT.md` | `Evidence/<çalıştırma>/` (`Scripts\Test.ps1` çıktısı) | `Scripts/DocTools/test-report.js` |
+| `Documentation/RefactorIQ_Sunum.pptx` | aynı kanıt klasörü, `screenshots/`, `diagrams/` | `Scripts/DocTools/build-deck.js` |
+
+Betik varsayılan olarak **her adımı geçmiş en yeni** kanıt klasörünü kullanır (`-Evidence <ad>` ile seçilebilir); tamamı geçmemiş bir çalıştırmadan rapor ya da sunum üretmeyi reddeder. Adım atlamak için `-SkipDiagrams`, `-SkipTestReport`, `-SkipDeck`; slaytları PowerPoint ile PNG olarak dışa aktarıp gözle denetlemek için `-PreviewFolder <klasör>`. İlk çalıştırma araç paketlerini `Scripts/DocTools/node_modules` altına kurar (bir kez ağ gerekir; uygulamanın kendisi bu paketleri kullanmaz). Diyagramlar için Google Chrome gerekir.
 
 ## Mevcut sınırlar
 
