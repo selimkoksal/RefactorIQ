@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Shared kernel: entities, enums, DTOs, errors and language-agnostic analysis contracts. No package references by design. -->
+</Project>

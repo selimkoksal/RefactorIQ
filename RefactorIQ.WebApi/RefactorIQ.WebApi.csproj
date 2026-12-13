@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>refactoriq-webapi-7d1c2f0e</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RefactorIQ.Business\RefactorIQ.Business.csproj" />
+    <ProjectReference Include="..\RefactorIQ.Languages.CSharp\RefactorIQ.Languages.CSharp.csproj" />
+    <ProjectReference Include="..\RefactorIQ.DataAccess\RefactorIQ.DataAccess.csproj" />
+    <ProjectReference Include="..\RefactorIQ.Data\RefactorIQ.Data.csproj" />
+    <ProjectReference Include="..\RefactorIQ.Common\RefactorIQ.Common.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+  </ItemGroup>
+</Project>
