@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The C# language module. This is the only project that references Microsoft Roslyn. -->
+  <ItemGroup>
+    <ProjectReference Include="..\RefactorIQ.Common\RefactorIQ.Common.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The demo samples in /Samples are shipped inside the assembly so the API can offer them. -->
+    <EmbeddedResource Include="..\Samples\*.cs" LinkBase="Samples" LogicalName="Samples.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

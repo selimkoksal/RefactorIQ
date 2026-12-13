@@ -1,0 +1,3 @@
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+Sonuç Dosyası: C:\Users\selim\Desktop\RefactorIQ\Evidence\phase1-engine\unit-tests.trx
+Başarılı!  - Başarısız:     0, Başarılı:   234, Atlanan:     0, Toplam:   234, Süre: 2 s - RefactorIQ.Tests.dll (net10.0)
