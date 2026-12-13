@@ -1,0 +1,150 @@
+/* Shared by the analyzer and the preview page: validation stages, diagnostics and fix results. */
+
+/* ---- Validation stages ---- */
+.stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+}
+
+.stage {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stageLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.stage dd {
+  display: inline-flex;
+}
+
+/* ---- Diagnostics ---- */
+.diagnostics {
+  display: flex;
+  flex-direction: column;
+}
+
+.diagnostics li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.diagnosticRow {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+button.diagnosticRow:hover {
+  background: var(--color-surface-2);
+}
+
+button.diagnosticRow:focus-visible {
+  outline-offset: -2px;
+}
+
+.diagnosticCode {
+  color: var(--color-text-muted);
+}
+
+.diagnosticMessage {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.position {
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---- Fix results ---- */
+.fixes {
+  display: flex;
+  flex-direction: column;
+}
+
+.fix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.fix + .fix {
+  border-top: 1px solid var(--color-border);
+}
+
+.fixHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.fixRule {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  font-weight: var(--weight-medium);
+}
+
+.fixRule code {
+  color: var(--color-accent);
+}
+
+.fixMeta {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fixReason {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.change {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.side {
+  min-width: 0;
+}
+
+.arrow {
+  width: 14px;
+  height: 14px;
+  color: var(--color-text-subtle);
+}
+
+.code {
+  max-height: 132px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  line-height: var(--line-normal);
+  overflow: auto;
+}

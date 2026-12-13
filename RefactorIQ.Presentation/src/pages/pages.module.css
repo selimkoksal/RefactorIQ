@@ -1,0 +1,8 @@
+/* Wrapper shared by the page components: vertical flow with the standard gap. */
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}

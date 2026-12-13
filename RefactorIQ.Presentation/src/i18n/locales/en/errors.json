@@ -1,0 +1,47 @@
+{
+  "validation": {
+    "failed": "Some of the submitted values are not valid. Check the fields and try again."
+  },
+  "auth": {
+    "invalid_credentials": "The user name or password is incorrect.",
+    "account_disabled": "This account has been disabled. Contact an administrator.",
+    "username_taken": "This user name is already taken.",
+    "email_taken": "An account with this email address already exists.",
+    "unauthenticated": "You need to sign in to continue.",
+    "forbidden": "You do not have permission to perform this action."
+  },
+  "language": {
+    "unsupported": "This programming language is not supported."
+  },
+  "analysis": {
+    "not_found": "The analysis was not found. It may have been deleted.",
+    "source_empty": "The source code is empty. Paste or upload some code first.",
+    "source_too_large": "The source code is larger than the allowed size.",
+    "timeout": "The analysis took too long and was cancelled.",
+    "too_complex": "The source code is too deeply nested to be analysed safely.",
+    "busy": "The analyzer is busy right now. Try again in a moment.",
+    "invalid_file_name": "The file name is not valid. Use a plain file name with a supported extension."
+  },
+  "refactoring": {
+    "unavailable": "Automatic refactoring is not available for this analysis.",
+    "invalid_selection": "The selected findings cannot be refactored automatically.",
+    "nothing_to_undo": "There is nothing to undo.",
+    "no_refactored_code": "There is no refactored code yet. Apply a refactoring first.",
+    "stale_preview": "The preview is out of date because the analysis has changed. Review the new preview before applying."
+  },
+  "concurrency": {
+    "conflict": "This analysis was changed in the meantime. Review the latest version and try again."
+  },
+  "server": {
+    "unexpected": "An unexpected server error occurred. Try again later."
+  },
+  "generic": {
+    "network": "The server cannot be reached. Check that the RefactorIQ API is running and try again.",
+    "unknown": "An unexpected error occurred.",
+    "not_found": "The requested resource was not found.",
+    "request_timeout": "The request took too long. Try again.",
+    "payload_too_large": "The request is larger than the server accepts.",
+    "too_many_requests": "Too many requests. Wait a moment and try again.",
+    "server_unavailable": "The server is not available right now. Try again later."
+  }
+}

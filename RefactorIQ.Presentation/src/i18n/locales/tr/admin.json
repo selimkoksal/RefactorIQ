@@ -1,0 +1,35 @@
+{
+  "description": "API tarafından kaydedilen olaylar: girişler, analizler, refactoring işlemleri, silmeler ve reddedilen istekler.",
+  "filters": {
+    "label": "Denetim kaydı filtreleri",
+    "allActions": "Tüm işlemler",
+    "userNamePlaceholder": "Kullanıcı adına göre filtrele",
+    "clear": "Filtreleri temizle"
+  },
+  "table": {
+    "caption": "Denetim kaydı olayları",
+    "time": "Zaman",
+    "action": "İşlem",
+    "entity": "Varlık",
+    "entityWithId": "{{type}} #{{id}}",
+    "result": "Sonuç",
+    "message": "Mesaj",
+    "ipAddress": "IP adresi"
+  },
+  "entityTypes": {
+    "Analysis": "Analiz",
+    "User": "Kullanıcı"
+  },
+  "result": {
+    "success": "Başarılı",
+    "failure": "Başarısız"
+  },
+  "empty": {
+    "title": "Henüz kaydedilmiş bir denetim olayı yok",
+    "description": "Kullanıcılar giriş yaptığında, kod analiz ettiğinde veya refactoring uyguladığında olaylar burada görünür.",
+    "filteredTitle": "Filtrelerle eşleşen olay yok"
+  },
+  "forbidden": {
+    "description": "Denetim kayıtlarını yalnızca yöneticiler görüntüleyebilir."
+  }
+}

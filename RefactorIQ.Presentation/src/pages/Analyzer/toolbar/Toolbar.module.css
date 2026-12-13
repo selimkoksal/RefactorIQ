@@ -1,0 +1,31 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-1);
+}
+
+.language {
+  flex: 0 0 132px;
+}
+
+.fileName {
+  flex: 1 1 200px;
+  max-width: 320px;
+}
+
+.sample {
+  flex: 0 1 220px;
+}
+
+/* Clear / New and Analyze stay together at the right edge, also when the row wraps. */
+.primary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}

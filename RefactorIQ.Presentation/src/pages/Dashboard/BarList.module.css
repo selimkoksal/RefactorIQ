@@ -1,0 +1,73 @@
+/* The rows share the list's columns (subgrid), so labels, bars and counts line up across rows. */
+.list {
+  display: grid;
+  grid-template-columns: fit-content(60%) minmax(var(--space-12), 1fr) max-content;
+  column-gap: var(--space-4);
+  row-gap: var(--space-3);
+}
+
+.item {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  font-size: var(--text-sm);
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.code {
+  flex: none;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
+.track {
+  display: block;
+  height: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-3);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+}
+
+.count {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  text-align: right;
+}
+
+.accent {
+  background: var(--color-accent);
+}
+
+.neutral {
+  background: var(--color-text-subtle);
+}
+
+.info {
+  background: var(--color-severity-info);
+}
+
+.low {
+  background: var(--color-severity-low);
+}
+
+.medium {
+  background: var(--color-severity-medium);
+}
+
+.high {
+  background: var(--color-severity-high);
+}

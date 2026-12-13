@@ -1,0 +1,38 @@
+{
+  "description": "Analizlerinizin, bulunan code smell'lerin ve uyguladığınız refactoring işlemlerinin özeti.",
+  "actions": {
+    "newAnalysis": "Yeni analiz",
+    "viewHistory": "Geçmişi görüntüle"
+  },
+  "stats": {
+    "label": "Özet",
+    "totalAnalyses": "Toplam analiz",
+    "totalSmells": "Toplam bulgu",
+    "autoFixableSmells": "Otomatik düzeltilebilir bulgu",
+    "appliedRefactorings": "Uygulanan refactoring"
+  },
+  "severity": {
+    "title": "Önem derecesine göre bulgular"
+  },
+  "rules": {
+    "title": "Kurala göre bulgular"
+  },
+  "distribution": {
+    "empty": "Analizlerinizde herhangi bir bulgu tespit edilmedi."
+  },
+  "recent": {
+    "title": "Son analizler",
+    "caption": "En son yaptığınız analizler",
+    "findings": "Bulgu",
+    "applied": "Uygulanan",
+    "empty": "Gösterilecek yeni bir analiz yok."
+  },
+  "empty": {
+    "title": "Henüz analiz yok",
+    "description": "Bir kaynak dosyayı analiz ettiğinizde code smell'ler, önem dereceleri ve uyguladığınız refactoring işlemleri burada özetlenir.",
+    "action": "İlk dosyanızı analiz edin"
+  },
+  "languageNames": {
+    "csharp": "C#"
+  }
+}

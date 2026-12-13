@@ -1,0 +1,177 @@
+{
+  "description": "Paste, upload or load source code, detect its code smells and apply the fixes that pass the safety checks.",
+  "loadingAnalysis": "Loading analysis…",
+  "noLanguages": {
+    "title": "No language available",
+    "text": "The server did not report any supported programming language."
+  },
+  "toolbar": {
+    "label": "Source and analysis",
+    "fileName": "File name",
+    "fileNamePlaceholder": "e.g. Program{{extension}}",
+    "sample": "Sample code",
+    "samplePlaceholder": "Load sample…",
+    "samplesEmpty": "No samples available",
+    "samplesFailed": "Samples could not be loaded",
+    "upload": "Upload {{extensions}}",
+    "uploadHint": "Upload a source file ({{extensions}}) from your computer",
+    "analyze": "Analyze",
+    "analyzeEmptyHint": "Enter some code, upload a file or load a sample first.",
+    "analyzeLockedHint": "This code has already been analyzed. Edit it, upload a file or load a sample to analyze again.",
+    "newAnalysis": "New analysis"
+  },
+  "upload": {
+    "wrongExtension": "Only {{extensions}} files can be uploaded for this language.",
+    "tooLarge": "The source code is too large: the limit is {{limit}} characters.",
+    "readFailed": "The file could not be read."
+  },
+  "editor": {
+    "source": "Source code",
+    "original": "Original",
+    "refactored": "Refactored",
+    "diff": "Differences between the original and the refactored code",
+    "originalLabel": "Original source code",
+    "refactoredLabel": "Refactored source code",
+    "readOnly": "Read-only",
+    "editHint": "Editing starts a new draft",
+    "viewLabel": "Code view",
+    "viewSplit": "Side by side",
+    "viewDiff": "Diff"
+  },
+  "summary": {
+    "label": "Analysis summary",
+    "lines": "{{lines}} lines",
+    "duration": "analyzed in {{duration}} ms",
+    "created": "created {{date}}",
+    "findings": "Findings",
+    "autoFixable": "Auto-fixable",
+    "applied": "Applied fixes",
+    "followUp": "+{{followUp}} follow-up",
+    "followUpHint": "Follow-up fixes became possible only after an earlier fix and were applied in a later pass.",
+    "source": "Source status",
+    "analysisStatus": "Analysis status",
+    "validation": "Fix validation",
+    "validationHint": "Validation status of the automatic fixes, as stored by the server.",
+    "validationNone": "No automatic fixes"
+  },
+  "notice": {
+    "invalidTitle": "No code smells were detected because the code has syntax errors",
+    "invalidText": "Code that cannot be parsed is not analyzed. Correct the errors listed below and analyze again.",
+    "compilationTitle": "Automatic fixes are disabled"
+  },
+  "diagnostics": {
+    "title": "Compiler diagnostics",
+    "heading": "Compiler diagnostics ({{total}})"
+  },
+  "position": {
+    "label": "line {{line}}, column {{column}}",
+    "goTo": "Show {{position}} in the editor"
+  },
+  "findings": {
+    "title": "Findings",
+    "shown": "{{shown}} of {{total}}",
+    "noneTitle": "No code smells detected",
+    "noneText": "None of the active rules reported a finding for this code."
+  },
+  "filters": {
+    "label": "Filter and sort findings",
+    "severity": "Severity",
+    "allSeverities": "All severities",
+    "rule": "Rule",
+    "allRules": "All rules",
+    "fixType": "Fix type",
+    "allFixTypes": "All fix types",
+    "autoFixable": "Automatic fix available",
+    "manualOnly": "No automatic fix",
+    "sort": "Sort order",
+    "sortPosition": "Sort by position",
+    "sortSeverity": "Sort by severity",
+    "sortRule": "Sort by rule",
+    "reset": "Reset filters"
+  },
+  "finding": {
+    "autoFix": "Automatic fix available",
+    "noAutoFix": "No automatic fix",
+    "validation": "Validation: {{status}}",
+    "validationHint": "Result of the safety validation that ran for this fix.",
+    "details": "Rationale and suggestion",
+    "rationale": "Why it matters",
+    "suggestion": "Suggestion",
+    "suggestedCode": "Suggested code",
+    "previewFix": "Preview fix",
+    "applyFix": "Apply fix"
+  },
+  "actions": {
+    "label": "Analysis actions",
+    "previewAll": "Preview all safe fixes",
+    "applyAll": "Apply all safe fixes",
+    "undoHint": "Undo the most recent apply operation",
+    "nothingToUndo": "There is nothing to undo.",
+    "downloadOriginal": "Download original",
+    "downloadRefactored": "Download refactored",
+    "noRefactoredCode": "There is no refactored code yet.",
+    "delete": "Delete analysis",
+    "noAutoFixes": "This analysis has no finding with an automatic fix."
+  },
+  "delete": {
+    "title": "Delete this analysis?",
+    "message": "The analysis of “{{fileName}}” will be deleted permanently, together with its findings and its refactored code. This cannot be undone."
+  },
+  "result": {
+    "label": "Result of the last operation",
+    "applyTitle": "Last apply",
+    "undoTitle": "Last undo",
+    "applied": "Applied: {{applied}}",
+    "rejected": "Rejected: {{rejected}}",
+    "passes": "Passes: {{passes}}",
+    "fixedPointReached": "fixed point reached",
+    "fixedPointNotReached": "pass limit reached before the fixed point",
+    "rejectedTitle": "Rejected fixes"
+  },
+  "fixes": {
+    "line": "line {{line}}",
+    "pass": "pass {{pass}}",
+    "followUp": "Follow-up",
+    "followUpHint": "This fix became possible only after an earlier fix changed the code.",
+    "before": "Before",
+    "after": "After"
+  },
+  "validation": {
+    "title": "Validation",
+    "disclaimer": "Checks the server ran for this result. A passed check is not a proof of behavioural equivalence.",
+    "syntax": "Syntax validation",
+    "compilation": "Compilation validation",
+    "semantic": "Semantic preconditions"
+  },
+  "toast": {
+    "applied": "Refactoring applied — fixes applied: {{applied}}, rejected: {{rejected}}.",
+    "nothingApplied": "No fix was applied — rejected: {{rejected}}. The reasons are listed in the result.",
+    "undone": "The last refactoring was undone.",
+    "deleted": "The analysis of “{{fileName}}” was deleted."
+  },
+  "preview": {
+    "loading": "Computing preview…",
+    "summaryLabel": "Preview summary",
+    "selectionAll": "Previewing all safe fixes.",
+    "selectionSelected": "Previewing the fixes for: {{findings}}",
+    "result": "Result",
+    "changed": "Changes the code",
+    "unchanged": "No changes",
+    "fixesToApply": "Fixes to apply",
+    "fixesRejected": "Rejected fixes",
+    "passes": "Passes",
+    "passesHint": "How many times the engine went over the code until nothing more could be fixed.",
+    "fixedPoint": "Fixed point",
+    "fixedPointHint": "Reached when another pass would not change the code any further.",
+    "fixedPointReached": "Reached",
+    "fixedPointNotReached": "Not reached",
+    "diffTitle": "Changes",
+    "diffSubtitle": "Current code on the left, code after the fixes on the right. Nothing is saved until you choose Apply.",
+    "diffLabel": "Preview of the changes: current code on the left, code after the fixes on the right",
+    "noChangesTitle": "Nothing would change",
+    "noChangesText": "Applying this selection would leave the code as it is: the fixes are already applied, or none of them passed the safety checks. The list below shows what happened to each fix.",
+    "fixesTitle": "Fixes",
+    "fixesSubtitle": "What the refactoring engine would do with each fix.",
+    "noFixes": "The engine did not attempt any fix for this selection."
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "RF001": {
+    "name": "Redundant Boolean Comparison",
+    "description": "A boolean expression is compared with the literal true or false.",
+    "rationale": "The comparison adds no information: a bool is already true or false. It makes conditions longer and harder to scan.",
+    "suggestion": "Use the expression directly, or negate it with '!' when it is compared with false.",
+    "detection": "An == or != comparison where exactly one side is the literal true or false.",
+    "message": "Comparison with the boolean literal {{literal}} is redundant.",
+    "safety": [
+      "The other operand has exactly the type bool (not bool?, not dynamic).",
+      "The comparison uses the built-in bool operator, not a user-defined one.",
+      "No implicit or user-defined conversion is applied to the operand.",
+      "The expression is not inside an expression tree or LINQ query.",
+      "The expression is not captured by a [CallerArgumentExpression] parameter.",
+      "No comment or preprocessor directive lies inside the expression."
+    ]
+  },
+  "RF002": {
+    "name": "Redundant If-Else",
+    "description": "An if-else whose branches only return the literals true and false.",
+    "rationale": "The condition already is the answer. Five lines of branching hide a single boolean expression.",
+    "suggestion": "Return the condition itself (or its negation when the branches are swapped).",
+    "detection": "An if statement with an else branch where each branch consists of exactly one 'return true;' or 'return false;' and the two literals differ.",
+    "message": "This if-else only returns boolean literals; return the condition instead.",
+    "safety": [
+      "The condition has exactly the type bool (no 'operator true', no implicit conversion, not dynamic).",
+      "The returned literals are used as bool (the method does not return object, bool? or dynamic).",
+      "Each branch contains nothing but the return statement, so no other behaviour is lost.",
+      "No comment or preprocessor directive lies inside the if-else."
+    ]
+  },
+  "RF003": {
+    "name": "Double Negation",
+    "description": "A boolean expression is negated two or more times in a row.",
+    "rationale": "Two negations cancel each other out. The reader has to undo them mentally to see the real condition.",
+    "suggestion": "Remove the negations in pairs.",
+    "detection": "A chain of two or more '!' operators, also when separated by parentheses such as !(!x). The whole chain is reported once.",
+    "message": "Double negation cancels itself out.",
+    "safety": [
+      "Every '!' in the chain is the built-in bool operator, not a user-defined one.",
+      "The innermost operand has exactly the type bool (not bool?, not dynamic).",
+      "The expression is not inside an expression tree or LINQ query.",
+      "The expression is not captured by a [CallerArgumentExpression] parameter.",
+      "No comment or preprocessor directive lies inside the expression."
+    ]
+  },
+  "RF004": {
+    "name": "Long Method",
+    "description": "A method body is longer than the configured number of meaningful lines.",
+    "rationale": "Long methods do several things at once, which makes them hard to read, test and change safely.",
+    "suggestion": "Apply Extract Method: move cohesive blocks into well-named private methods.",
+    "detection": "Counts lines of the body that contain at least one token other than a brace. Blank lines, comment-only lines and brace-only lines are ignored.",
+    "message": "Method '{{name}}' has {{lines}} meaningful lines (limit: {{limit}}).",
+    "safety": []
+  },
+  "RF005": {
+    "name": "Long Parameter List",
+    "description": "A method, constructor, local function or delegate declares more parameters than the configured limit.",
+    "rationale": "Many parameters are hard to remember, easy to pass in the wrong order and usually signal a missing concept.",
+    "suggestion": "Apply Introduce Parameter Object: group related parameters into a small class or record.",
+    "detection": "Counts declared parameters. Overrides, explicit interface implementations and extern methods are skipped because their signature is dictated elsewhere.",
+    "message": "'{{name}}' takes {{count}} parameters (limit: {{limit}}).",
+    "safety": []
+  },
+  "RF006": {
+    "name": "Magic Number",
+    "description": "A numeric literal is used directly in logic without a name that explains what it means.",
+    "rationale": "The reader cannot tell why the value was chosen, and the same number tends to be repeated and changed inconsistently.",
+    "suggestion": "Apply Introduce Named Constant: declare a const with a descriptive name and use it instead.",
+    "detection": "Numeric literals inside expressions. Not reported: the allowed values, const and static readonly declarations, enum members, attribute arguments, default parameter values, a literal that is the whole initializer of a variable, field or property, and GetHashCode bodies.",
+    "message": "The number {{value}} has no name explaining its meaning.",
+    "safety": []
+  },
+  "RF007": {
+    "name": "Deep Nesting",
+    "description": "Conditions and loops are nested deeper than the configured limit.",
+    "rationale": "Every nesting level adds a condition the reader must keep in mind; deeply nested code hides the main path.",
+    "suggestion": "Use guard clauses with early return, or apply Extract Method to the inner block.",
+    "detection": "Depth increases for if, for, foreach, while, do, switch and try. An 'else if' continues the same level. Local functions are measured on their own. The statement that first exceeds the limit is reported once.",
+    "message": "Code is nested {{depth}} levels deep in '{{name}}' (limit: {{limit}}).",
+    "safety": []
+  },
+  "parameters": {
+    "maxLines": "Maximum meaningful lines",
+    "maxParameters": "Maximum parameters",
+    "allowedValues": "Values that are never reported",
+    "maxDepth": "Maximum nesting depth"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "description": "Events recorded by the API: sign-ins, analyses, refactorings, deletions and rejected requests.",
+  "filters": {
+    "label": "Audit log filters",
+    "allActions": "All actions",
+    "userNamePlaceholder": "Filter by user name",
+    "clear": "Clear filters"
+  },
+  "table": {
+    "caption": "Audit log events",
+    "time": "Time",
+    "action": "Action",
+    "entity": "Entity",
+    "entityWithId": "{{type}} #{{id}}",
+    "result": "Result",
+    "message": "Message",
+    "ipAddress": "IP address"
+  },
+  "entityTypes": {
+    "Analysis": "Analysis",
+    "User": "User"
+  },
+  "result": {
+    "success": "Success",
+    "failure": "Failure"
+  },
+  "empty": {
+    "title": "No audit events recorded yet",
+    "description": "Events appear here when users sign in, analyse code or apply refactorings.",
+    "filteredTitle": "No events match the filters"
+  },
+  "forbidden": {
+    "description": "Only administrators are allowed to view the audit logs."
+  }
+}

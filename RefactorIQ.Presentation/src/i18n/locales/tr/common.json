@@ -1,0 +1,111 @@
+{
+  "app": {
+    "name": "RefactorIQ",
+    "tagline": "C# için statik analiz ve güvenli refactoring"
+  },
+  "nav": {
+    "label": "Ana gezinme",
+    "skipToContent": "İçeriğe geç",
+    "dashboard": "Kontrol Paneli",
+    "analyzer": "Analiz",
+    "history": "Geçmiş",
+    "rules": "Kural Kataloğu",
+    "adminLogs": "Denetim Kayıtları"
+  },
+  "pages": {
+    "login": "Giriş yap",
+    "register": "Hesap oluştur",
+    "dashboard": "Kontrol paneli",
+    "analyzer": "Analiz",
+    "preview": "Refactoring önizlemesi",
+    "history": "Analiz geçmişi",
+    "rules": "Kural kataloğu",
+    "adminLogs": "Denetim kayıtları",
+    "notFound": "Sayfa bulunamadı"
+  },
+  "notFound": {
+    "description": "Açtığınız adres RefactorIQ içindeki hiçbir sayfayla eşleşmiyor.",
+    "action": "Kontrol paneline dön"
+  },
+  "forbidden": {
+    "title": "Erişim engellendi",
+    "description": "Hesabınızın bu sayfayı görüntüleme yetkisi yok."
+  },
+  "actions": {
+    "apply": "Uygula",
+    "back": "Geri",
+    "cancel": "İptal",
+    "clear": "Temizle",
+    "close": "Kapat",
+    "confirm": "Onayla",
+    "copy": "Kopyala",
+    "delete": "Sil",
+    "dismiss": "Kapat",
+    "download": "İndir",
+    "open": "Aç",
+    "refresh": "Yenile",
+    "retry": "Tekrar dene",
+    "save": "Kaydet",
+    "search": "Ara",
+    "signOut": "Çıkış yap",
+    "undo": "Geri al",
+    "upload": "Yükle",
+    "view": "Görüntüle"
+  },
+  "labels": {
+    "actions": "İşlemler",
+    "all": "Tümü",
+    "createdAt": "Oluşturulma",
+    "date": "Tarih",
+    "email": "E-posta",
+    "file": "Dosya",
+    "language": "Dil",
+    "lines": "Satır",
+    "name": "Ad",
+    "no": "Hayır",
+    "none": "Yok",
+    "optional": "isteğe bağlı",
+    "role": "Rol",
+    "status": "Durum",
+    "updatedAt": "Güncellenme",
+    "user": "Kullanıcı",
+    "userName": "Kullanıcı adı",
+    "yes": "Evet"
+  },
+  "states": {
+    "loading": "Yükleniyor…",
+    "emptyTitle": "Henüz gösterilecek bir şey yok",
+    "noResults": "Geçerli filtrelerle eşleşen sonuç yok.",
+    "errorTitle": "Bir sorun oluştu",
+    "traceId": "İzleme kimliği: {{traceId}}"
+  },
+  "pagination": {
+    "label": "Sayfalama",
+    "range": "{{total}} kayıttan {{from}}–{{to}}",
+    "page": "Sayfa {{page}} / {{pages}}",
+    "previous": "Önceki sayfa",
+    "next": "Sonraki sayfa"
+  },
+  "toast": {
+    "regionLabel": "Bildirimler",
+    "sessionExpired": "Oturumunuzun süresi doldu. Devam etmek için yeniden giriş yapın.",
+    "conflictReloaded": "Bu analiz bu sırada değiştirildi. En güncel sürüm yüklendi.",
+    "stalePreviewReloaded": "Önizleme güncel değildi ve yenilendi. Uygulamadan önce yeniden inceleyin.",
+    "noChanges": "Değişiklik yok — kod zaten refactor edilmiş",
+    "copied": "Panoya kopyalandı",
+    "deleted": "Silindi"
+  },
+  "language": {
+    "label": "Arayüz dili",
+    "switchTo": "Arayüz dilini {{language}} olarak değiştir"
+  },
+  "userMenu": {
+    "label": "Hesap menüsü",
+    "signedInAs": "Giriş yapan kullanıcı"
+  },
+  "editor": {
+    "loading": "Editör yükleniyor…",
+    "codeLabel": "Kaynak kod",
+    "diffLabel": "Kod değişiklikleri: solda özgün kod, sağda refactor edilmiş kod"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "description": "An overview of your analyses, the code smells they found and the refactorings you applied.",
+  "actions": {
+    "newAnalysis": "New analysis",
+    "viewHistory": "View history"
+  },
+  "stats": {
+    "label": "Summary",
+    "totalAnalyses": "Total analyses",
+    "totalSmells": "Total findings",
+    "autoFixableSmells": "Auto-fixable findings",
+    "appliedRefactorings": "Applied refactorings"
+  },
+  "severity": {
+    "title": "Findings by severity"
+  },
+  "rules": {
+    "title": "Findings by rule"
+  },
+  "distribution": {
+    "empty": "No findings have been detected in your analyses."
+  },
+  "recent": {
+    "title": "Recent analyses",
+    "caption": "Your most recent analyses",
+    "findings": "Findings",
+    "applied": "Applied",
+    "empty": "There are no recent analyses to show."
+  },
+  "empty": {
+    "title": "No analyses yet",
+    "description": "Analyze a source file to see its code smells, their severity and the refactorings you apply summarised here.",
+    "action": "Analyze your first file"
+  },
+  "languageNames": {
+    "csharp": "C#"
+  }
+}

@@ -1,0 +1,100 @@
+/* Shared by the sign-in and registration pages. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-1);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.submit {
+  margin-top: var(--space-1);
+}
+
+.footer {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.footer a {
+  font-weight: var(--weight-medium);
+}
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 38%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-danger) 13%, transparent);
+  font-size: var(--text-sm);
+}
+
+.alertIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--color-danger);
+}
+
+.alertBody {
+  min-width: 0;
+}
+
+.alertDetails {
+  margin-top: var(--space-1);
+  padding-left: var(--space-4);
+  color: var(--color-text-muted);
+  list-style: disc;
+}
+
+.passwordControl {
+  position: relative;
+}
+
+/* Two classes, so this wins over the shared .control padding whatever the stylesheet order is. */
+.passwordControl .passwordInput {
+  padding-right: calc(var(--control-height) + var(--space-1));
+}
+
+.passwordToggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-subtle);
+}
+
+.passwordToggle:hover {
+  color: var(--color-text);
+}
+
+.passwordToggle:focus-visible {
+  outline-offset: -3px;
+}
+
+.passwordToggle svg {
+  width: 16px;
+  height: 16px;
+}

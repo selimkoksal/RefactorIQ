@@ -1,0 +1,47 @@
+{
+  "validation": {
+    "failed": "Gönderilen değerlerin bazıları geçerli değil. Alanları kontrol edip tekrar deneyin."
+  },
+  "auth": {
+    "invalid_credentials": "Kullanıcı adı veya parola hatalı.",
+    "account_disabled": "Bu hesap devre dışı bırakılmış. Bir yöneticiyle iletişime geçin.",
+    "username_taken": "Bu kullanıcı adı zaten kullanılıyor.",
+    "email_taken": "Bu e-posta adresiyle kayıtlı bir hesap zaten var.",
+    "unauthenticated": "Devam etmek için giriş yapmanız gerekiyor.",
+    "forbidden": "Bu işlemi yapma yetkiniz yok."
+  },
+  "language": {
+    "unsupported": "Bu programlama dili desteklenmiyor."
+  },
+  "analysis": {
+    "not_found": "Analiz bulunamadı. Silinmiş olabilir.",
+    "source_empty": "Kaynak kod boş. Önce kod yapıştırın veya bir dosya yükleyin.",
+    "source_too_large": "Kaynak kod izin verilen boyuttan büyük.",
+    "timeout": "Analiz çok uzun sürdü ve iptal edildi.",
+    "too_complex": "Kaynak kod, güvenli biçimde analiz edilemeyecek kadar derin iç içe yapılar içeriyor.",
+    "busy": "Analiz motoru şu anda meşgul. Biraz sonra tekrar deneyin.",
+    "invalid_file_name": "Dosya adı geçerli değil. Desteklenen bir uzantıya sahip, yalın bir dosya adı kullanın."
+  },
+  "refactoring": {
+    "unavailable": "Bu analiz için otomatik refactoring kullanılamıyor.",
+    "invalid_selection": "Seçilen bulgular otomatik olarak refactor edilemez.",
+    "nothing_to_undo": "Geri alınacak bir işlem yok.",
+    "no_refactored_code": "Henüz refactor edilmiş kod yok. Önce bir refactoring uygulayın.",
+    "stale_preview": "Analiz değiştiği için önizleme güncel değil. Uygulamadan önce yeni önizlemeyi inceleyin."
+  },
+  "concurrency": {
+    "conflict": "Bu analiz bu sırada değiştirildi. En güncel sürümü inceleyip tekrar deneyin."
+  },
+  "server": {
+    "unexpected": "Sunucuda beklenmeyen bir hata oluştu. Daha sonra tekrar deneyin."
+  },
+  "generic": {
+    "network": "Sunucuya ulaşılamıyor. RefactorIQ API'sinin çalıştığını kontrol edip tekrar deneyin.",
+    "unknown": "Beklenmeyen bir hata oluştu.",
+    "not_found": "İstenen kaynak bulunamadı.",
+    "request_timeout": "İstek çok uzun sürdü. Tekrar deneyin.",
+    "payload_too_large": "İstek, sunucunun kabul ettiği boyuttan büyük.",
+    "too_many_requests": "Çok fazla istek gönderildi. Biraz bekleyip tekrar deneyin.",
+    "server_unavailable": "Sunucu şu anda kullanılamıyor. Daha sonra tekrar deneyin."
+  }
+}

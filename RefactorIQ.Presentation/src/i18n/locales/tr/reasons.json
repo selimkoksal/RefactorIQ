@@ -1,0 +1,19 @@
+{
+  "ManualRefactoringRequired": "Bu kuralın otomatik düzeltmesi yok. Çözümü bir tasarım kararı gerektirdiği için kodu öneriye göre elle refactor edin.",
+  "NullableOperand": "İşlenen nullable bool (bool?) türünde. Karşılaştırmayı kaldırmak null değerinin ele alınışını değiştireceği için otomatik düzeltme önerilmiyor.",
+  "DynamicOperand": "İşlenen dynamic türünde. Türü yalnızca çalışma zamanında bilindiği için düzeltmenin güvenli olduğu doğrulanamıyor.",
+  "UserDefinedOperator": "İfadede kullanıcı tanımlı bir operatör var. Yerleşik operatörden farklı davranabileceği için kod değiştirilmedi.",
+  "ImplicitConversion": "Bu ifadede kullanıcı tanımlı veya örtük bir dönüşüm yer alıyor. İfadeyi yeniden yazmak hangi dönüşümün çalışacağını değiştirebilir.",
+  "ReturnTypeNotBoolean": "Kodu içeren üye bool döndürmüyor; koşulu doğrudan döndürmek sonucun türünü değiştirebilir.",
+  "InsideExpressionTree": "Kod bir expression tree içinde. Yeniden yazmak oluşturulan ağacı değiştireceği için otomatik olarak düzeltilmiyor.",
+  "ContainsCommentOrDirective": "Kod, otomatik yeniden yazma sırasında kaybolabilecek veya yeri değişebilecek bir yorum ya da önişlemci yönergesi içeriyor.",
+  "CallerArgumentExpression": "İfade, [CallerArgumentExpression] ile işaretlenmiş bir parametreye aktarılıyor. Yeniden yazmak yakalanan metni değiştirir.",
+  "OperandTypeUnresolved": "İşlenenin türü belirlenemedi; bu yüzden düzeltmenin güvenli olduğu doğrulanamıyor.",
+  "SourceHasSyntaxErrors": "Kaynak kodda sözdizimi hataları var. Ayrıştırılamayan kodda tespit ve düzeltme çalışmaz; hataları giderip yeniden analiz edin.",
+  "SourceHasCompilationErrors": "Kaynak kodda derleme hataları var. Bulgular yine raporlanır, ancak güvenliği denetlenemediği için otomatik düzeltmeler devre dışıdır.",
+  "TargetNotFound": "Bulgu güncel kodda bulunamadı. Başka bir düzeltme tarafından zaten değiştirilmiş olabilir.",
+  "NoLongerApplicable": "Düzeltme artık geçerli değil: kod önceki bir düzeltmeden sonra değişti ya da code smell zaten giderildi.",
+  "StructuralValidationFailed": "Yeniden yazılan kod yapısal denetimden geçemedi; bu düzeltme geri alındı.",
+  "SemanticMismatch": "Değişiklik öncesi ve sonrası anlamsal karşılaştırma eşleşmedi; bu düzeltme geri alındı.",
+  "CompilationValidationFailed": "Değişiklik yeni derleyici hatalarına yol açacaktı; bu düzeltme geri alındı."
+}

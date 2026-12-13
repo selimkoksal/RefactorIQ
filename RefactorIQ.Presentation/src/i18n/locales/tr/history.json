@@ -1,0 +1,38 @@
+{
+  "description": "Çalıştırdığınız tüm analizler. Bulguları incelemek veya refactoring'e devam etmek için birini açın.",
+  "actions": {
+    "newAnalysis": "Yeni analiz",
+    "open": "{{fileName}} analizini aç",
+    "delete": "{{fileName}} analizini sil",
+    "clearSearch": "Aramayı temizle"
+  },
+  "search": {
+    "label": "Analizlerde ara",
+    "placeholder": "Dosya adına göre ara"
+  },
+  "table": {
+    "caption": "Analizlerinizin listesi",
+    "findings": "Bulgu",
+    "autoFixable": "Otomatik düzeltilebilir",
+    "applied": "Uygulanan",
+    "sourceStatus": "Kaynak kod: {{status}}"
+  },
+  "empty": {
+    "title": "Henüz analiz yok",
+    "description": "Analiz sayfasında çalıştırdığınız analizler otomatik olarak buraya kaydedilir.",
+    "action": "Analiz sayfasına git"
+  },
+  "noResults": {
+    "title": "“{{search}}” ile eşleşen analiz yok",
+    "description": "Yazımı kontrol edin veya tüm analizlerinizi görmek için aramayı temizleyin."
+  },
+  "pageEmpty": "Bu sayfada analiz yok. Önceki sayfaya dönün.",
+  "delete": {
+    "title": "Analizi sil",
+    "message": "“{{fileName}}” analizi, bulguları ve refactoring sonuçlarıyla birlikte kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+    "confirm": "Analizi sil"
+  },
+  "languageNames": {
+    "csharp": "C#"
+  }
+}

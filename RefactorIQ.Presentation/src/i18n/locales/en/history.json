@@ -1,0 +1,38 @@
+{
+  "description": "Every analysis you have run. Open one to review its findings or continue refactoring.",
+  "actions": {
+    "newAnalysis": "New analysis",
+    "open": "Open {{fileName}}",
+    "delete": "Delete {{fileName}}",
+    "clearSearch": "Clear search"
+  },
+  "search": {
+    "label": "Search analyses",
+    "placeholder": "Search by file name"
+  },
+  "table": {
+    "caption": "List of your analyses",
+    "findings": "Findings",
+    "autoFixable": "Auto-fixable",
+    "applied": "Applied",
+    "sourceStatus": "Source code: {{status}}"
+  },
+  "empty": {
+    "title": "No analyses yet",
+    "description": "Analyses you run in the analyzer are saved here automatically.",
+    "action": "Go to the analyzer"
+  },
+  "noResults": {
+    "title": "No analyses match “{{search}}”",
+    "description": "Check the spelling or clear the search to see all your analyses."
+  },
+  "pageEmpty": "There are no analyses on this page. Go back to the previous page.",
+  "delete": {
+    "title": "Delete analysis",
+    "message": "“{{fileName}}” will be permanently deleted together with its findings and refactoring results. This cannot be undone.",
+    "confirm": "Delete analysis"
+  },
+  "languageNames": {
+    "csharp": "C#"
+  }
+}

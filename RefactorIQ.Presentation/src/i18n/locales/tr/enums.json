@@ -1,0 +1,77 @@
+{
+  "severity": {
+    "Info": "Bilgi",
+    "Low": "Düşük",
+    "Medium": "Orta",
+    "High": "Yüksek"
+  },
+  "category": {
+    "Redundancy": "Gereksizlik",
+    "Complexity": "Karmaşıklık",
+    "Maintainability": "Sürdürülebilirlik"
+  },
+  "analysisStatus": {
+    "Completed": "Tamamlandı",
+    "InvalidSource": "Geçersiz kaynak"
+  },
+  "sourceStatus": {
+    "Valid": "Geçerli",
+    "SyntaxErrors": "Sözdizimi hataları",
+    "CompilationErrors": "Derleme hataları"
+  },
+  "smellStatus": {
+    "Open": "Açık",
+    "Fixed": "Düzeltildi"
+  },
+  "suggestionKind": {
+    "Automatic": "Otomatik düzeltme",
+    "Manual": "Elle düzeltme önerisi"
+  },
+  "refactoringStatus": {
+    "Pending": "Bekliyor",
+    "Applied": "Uygulandı",
+    "Rejected": "Reddedildi",
+    "Advisory": "Öneri"
+  },
+  "validationStatus": {
+    "NotValidated": "Doğrulanmadı",
+    "NotRun": "Çalıştırılmadı",
+    "Passed": "Başarılı",
+    "Failed": "Başarısız",
+    "Unavailable": "Kullanılamıyor"
+  },
+  "fixStatus": {
+    "Applied": "Uygulandı",
+    "Rejected": "Reddedildi",
+    "NotApplicable": "Uygulanamaz"
+  },
+  "diagnosticLevel": {
+    "Info": "Bilgi",
+    "Warning": "Uyarı",
+    "Error": "Hata"
+  },
+  "codeVersion": {
+    "original": "Özgün",
+    "refactored": "Refactor edilmiş"
+  },
+  "auditAction": {
+    "UserRegistered": "Kullanıcı kaydoldu",
+    "LoginSucceeded": "Giriş başarılı",
+    "LoginFailed": "Giriş başarısız",
+    "AnalysisStarted": "Analiz başlatıldı",
+    "AnalysisCompleted": "Analiz tamamlandı",
+    "AnalysisFailed": "Analiz başarısız",
+    "RefactoringRequested": "Refactoring istendi",
+    "RefactoringApplied": "Refactoring uygulandı",
+    "RefactoringRejected": "Refactoring reddedildi",
+    "RefactoringUndone": "Refactoring geri alındı",
+    "ValidationFailed": "Doğrulama başarısız",
+    "AnalysisDeleted": "Analiz silindi",
+    "UnauthorizedAccess": "Yetkisiz erişim",
+    "ApplicationError": "Uygulama hatası"
+  },
+  "role": {
+    "User": "Kullanıcı",
+    "Admin": "Yönetici"
+  }
+}

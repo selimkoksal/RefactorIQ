@@ -1,0 +1,43 @@
+{
+  "description": "Analiz motorunun denetlediği tüm kurallar: neyi tespit ettikleri, neden önemli oldukları ve RefactorIQ'nun bunları otomatik düzeltip düzeltemediği.",
+  "language": {
+    "label": "Programlama dili"
+  },
+  "labels": {
+    "category": "Kategori"
+  },
+  "filter": {
+    "label": "Düzeltme türü",
+    "all": "Tüm kurallar"
+  },
+  "fixType": {
+    "automatic": "Otomatik düzeltme",
+    "suggestionOnly": "Yalnızca öneri",
+    "suggestionOnlyNote": "Bu kural için kullanılamaz. RefactorIQ bulguyu raporlar ve elle yapılacak bir refactoring önerir; kodu değiştirmez."
+  },
+  "sections": {
+    "rationale": "Neden önemli",
+    "detection": "Tespit ölçütleri",
+    "suggestion": "Öneri",
+    "safety": "Güvenlik koşulları",
+    "autoFix": "Otomatik düzeltme",
+    "example": "Örnek"
+  },
+  "safety": {
+    "intro": "Düzeltme yalnızca aşağıdaki koşulların tümü doğrulandığında uygulanır. Aksi hâlde bulgu raporlanır ve kod değiştirilmez."
+  },
+  "example": {
+    "before": "Önce",
+    "after": "Sonra"
+  },
+  "empty": {
+    "title": "Kullanılabilir kural yok",
+    "description": "Analiz motoru bu dil için herhangi bir kural bildirmedi.",
+    "filteredTitle": "Bu düzeltme türünde kural yok",
+    "showAll": "Tüm kuralları göster"
+  },
+  "noLanguages": {
+    "title": "Kullanılabilir dil yok",
+    "description": "Analiz motoru desteklenen herhangi bir programlama dili bildirmedi."
+  }
+}

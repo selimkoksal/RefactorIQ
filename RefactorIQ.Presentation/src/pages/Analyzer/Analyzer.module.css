@@ -1,0 +1,50 @@
+/* Layout of the analyzer screen: code on the left, findings on the right. */
+.workspace {
+  /* A draft: the editor fills what is left of the viewport under the title and the toolbar. */
+  --workspace-height: clamp(360px, calc(100vh - 280px), 900px);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/*
+ * A saved analysis has more above the code (summary, actions), so the page scrolls anyway:
+ * code and findings then take nearly the whole viewport and each scrolls on its own.
+ */
+.analysis {
+  --workspace-height: clamp(420px, calc(100vh - 148px), 900px);
+}
+
+.withFindings {
+  grid-template-columns: minmax(0, 1fr) 400px;
+}
+
+.code,
+.findings {
+  min-width: 0;
+  height: var(--workspace-height);
+}
+
+/*
+ * Original and refactored code side by side need the full width on smaller screens,
+ * so the findings move below the code there.
+ */
+@media (max-width: 1520px) {
+  .wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wide .findings {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    max-height: 640px;
+  }
+}
+
+.limit {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}

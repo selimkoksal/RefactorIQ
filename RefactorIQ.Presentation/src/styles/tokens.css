@@ -1,0 +1,91 @@
+/*
+ * Design tokens — the single source of truth for colours, type, spacing and layout sizes.
+ * Components use these variables only; no raw colour values in component CSS.
+ * The Monaco theme in components/editor/monacoSetup.ts mirrors the surface and syntax colours
+ * (Monaco needs literal hex values, it cannot read CSS variables).
+ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: near-black blue-grey, each step slightly lighter */
+  --color-bg: #0b0e13;
+  --color-surface-1: #11151c;
+  --color-surface-2: #171c25;
+  --color-surface-3: #1e2530;
+  --color-border: #262e3b;
+  --color-border-strong: #364152;
+  --color-overlay: rgb(5 7 10 / 0.72);
+
+  /* Text */
+  --color-text: #e4e8ee;
+  --color-text-muted: #a3adbb;
+  --color-text-subtle: #7d8998;
+  --color-text-on-accent: #ffffff;
+
+  /* Accent: one restrained blue */
+  --color-accent: #6aa5f8;
+  --color-accent-strong: #2a67e0;
+  --color-accent-strong-hover: #3474ea;
+  --color-accent-soft: rgb(106 165 248 / 0.14);
+  --color-focus: #8fbcff;
+
+  /* Semantic */
+  --color-success: #4cc38a;
+  --color-warning: #e2b23e;
+  --color-danger: #ef6b73;
+  --color-danger-strong: #c93a44;
+  --color-danger-strong-hover: #d6464f;
+  --color-info: #6fb3d6;
+
+  /* Severity of findings */
+  --color-severity-info: #6fb3d6;
+  --color-severity-low: #b9c466;
+  --color-severity-medium: #e8a04a;
+  --color-severity-high: #f0707a;
+
+  /* Typography */
+  --font-ui: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --line-tight: 1.25;
+  --line-normal: 1.5;
+
+  /* Spacing (4px grid) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Shape */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+  --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.45);
+
+  /* Layout */
+  --sidebar-width: 232px;
+  --sidebar-width-compact: 64px;
+  --topbar-height: 52px;
+  --control-height: 34px;
+  --control-height-sm: 28px;
+  --content-max-width: 1680px;
+
+  /* Layers */
+  --z-topbar: 10;
+  --z-popover: 30;
+  --z-toast: 60;
+}

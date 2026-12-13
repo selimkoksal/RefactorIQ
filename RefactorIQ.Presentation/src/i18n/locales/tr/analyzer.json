@@ -1,0 +1,177 @@
+{
+  "description": "Kaynak kodu yapıştırın, yükleyin veya bir örnek açın; code smell'leri tespit edin ve güvenlik denetimlerinden geçen düzeltmeleri uygulayın.",
+  "loadingAnalysis": "Analiz yükleniyor…",
+  "noLanguages": {
+    "title": "Kullanılabilir dil yok",
+    "text": "Sunucu, desteklenen bir programlama dili bildirmedi."
+  },
+  "toolbar": {
+    "label": "Kaynak ve analiz",
+    "fileName": "Dosya adı",
+    "fileNamePlaceholder": "örn. Program{{extension}}",
+    "sample": "Örnek kod",
+    "samplePlaceholder": "Örnek yükle…",
+    "samplesEmpty": "Örnek yok",
+    "samplesFailed": "Örnekler yüklenemedi",
+    "upload": "{{extensions}} yükle",
+    "uploadHint": "Bilgisayarınızdan bir kaynak dosyası ({{extensions}}) yükleyin",
+    "analyze": "Analiz et",
+    "analyzeEmptyHint": "Önce kod yazın, bir dosya yükleyin veya bir örnek açın.",
+    "analyzeLockedHint": "Bu kod zaten analiz edildi. Yeniden analiz etmek için kodu düzenleyin, bir dosya yükleyin veya bir örnek açın.",
+    "newAnalysis": "Yeni analiz"
+  },
+  "upload": {
+    "wrongExtension": "Bu dil için yalnızca {{extensions}} uzantılı dosyalar yüklenebilir.",
+    "tooLarge": "Kaynak kod çok büyük: sınır {{limit}} karakterdir.",
+    "readFailed": "Dosya okunamadı."
+  },
+  "editor": {
+    "source": "Kaynak kod",
+    "original": "Özgün",
+    "refactored": "Refactor edilmiş",
+    "diff": "Özgün kod ile refactor edilmiş kod arasındaki farklar",
+    "originalLabel": "Özgün kaynak kod",
+    "refactoredLabel": "Refactor edilmiş kaynak kod",
+    "readOnly": "Salt okunur",
+    "editHint": "Düzenleme yeni bir taslak başlatır",
+    "viewLabel": "Kod görünümü",
+    "viewSplit": "Yan yana",
+    "viewDiff": "Diff"
+  },
+  "summary": {
+    "label": "Analiz özeti",
+    "lines": "{{lines}} satır",
+    "duration": "{{duration}} ms içinde analiz edildi",
+    "created": "oluşturulma: {{date}}",
+    "findings": "Bulgular",
+    "autoFixable": "Otomatik düzeltilebilir",
+    "applied": "Uygulanan düzeltmeler",
+    "followUp": "+{{followUp}} ardıl",
+    "followUpHint": "Ardıl düzeltmeler, ancak önceki bir düzeltmeden sonra mümkün hâle gelmiş ve sonraki bir geçişte uygulanmıştır.",
+    "source": "Kaynak durumu",
+    "analysisStatus": "Analiz durumu",
+    "validation": "Düzeltme doğrulaması",
+    "validationHint": "Otomatik düzeltmelerin sunucuda kayıtlı doğrulama durumu.",
+    "validationNone": "Otomatik düzeltme yok"
+  },
+  "notice": {
+    "invalidTitle": "Kodda sözdizimi hataları olduğu için code smell tespit edilmedi",
+    "invalidText": "Ayrıştırılamayan kod analiz edilmez. Aşağıda listelenen hataları düzeltip yeniden analiz edin.",
+    "compilationTitle": "Otomatik düzeltmeler devre dışı"
+  },
+  "diagnostics": {
+    "title": "Derleyici tanılamaları",
+    "heading": "Derleyici tanılamaları ({{total}})"
+  },
+  "position": {
+    "label": "satır {{line}}, sütun {{column}}",
+    "goTo": "{{position}} konumunu editörde göster"
+  },
+  "findings": {
+    "title": "Bulgular",
+    "shown": "{{shown}} / {{total}}",
+    "noneTitle": "Code smell tespit edilmedi",
+    "noneText": "Etkin kuralların hiçbiri bu kod için bulgu bildirmedi."
+  },
+  "filters": {
+    "label": "Bulguları filtrele ve sırala",
+    "severity": "Önem derecesi",
+    "allSeverities": "Tüm önem dereceleri",
+    "rule": "Kural",
+    "allRules": "Tüm kurallar",
+    "fixType": "Düzeltme türü",
+    "allFixTypes": "Tüm düzeltme türleri",
+    "autoFixable": "Otomatik düzeltme var",
+    "manualOnly": "Otomatik düzeltme yok",
+    "sort": "Sıralama",
+    "sortPosition": "Konuma göre sırala",
+    "sortSeverity": "Önem derecesine göre sırala",
+    "sortRule": "Kurala göre sırala",
+    "reset": "Filtreleri sıfırla"
+  },
+  "finding": {
+    "autoFix": "Otomatik düzeltme var",
+    "noAutoFix": "Otomatik düzeltme yok",
+    "validation": "Doğrulama: {{status}}",
+    "validationHint": "Bu düzeltme için çalıştırılan güvenlik doğrulamasının sonucu.",
+    "details": "Gerekçe ve öneri",
+    "rationale": "Neden önemli",
+    "suggestion": "Öneri",
+    "suggestedCode": "Önerilen kod",
+    "previewFix": "Düzeltmeyi önizle",
+    "applyFix": "Düzeltmeyi uygula"
+  },
+  "actions": {
+    "label": "Analiz işlemleri",
+    "previewAll": "Tüm güvenli düzeltmeleri önizle",
+    "applyAll": "Tüm güvenli düzeltmeleri uygula",
+    "undoHint": "En son uygulama işlemini geri al",
+    "nothingToUndo": "Geri alınacak bir işlem yok.",
+    "downloadOriginal": "Özgün kodu indir",
+    "downloadRefactored": "Refactor edilmiş kodu indir",
+    "noRefactoredCode": "Henüz refactor edilmiş kod yok.",
+    "delete": "Analizi sil",
+    "noAutoFixes": "Bu analizde otomatik düzeltmesi olan bir bulgu yok."
+  },
+  "delete": {
+    "title": "Bu analiz silinsin mi?",
+    "message": "“{{fileName}}” analizi, bulguları ve refactor edilmiş koduyla birlikte kalıcı olarak silinecek. Bu işlem geri alınamaz."
+  },
+  "result": {
+    "label": "Son işlemin sonucu",
+    "applyTitle": "Son uygulama",
+    "undoTitle": "Son geri alma",
+    "applied": "Uygulanan: {{applied}}",
+    "rejected": "Reddedilen: {{rejected}}",
+    "passes": "Geçiş sayısı: {{passes}}",
+    "fixedPointReached": "sabit noktaya ulaşıldı",
+    "fixedPointNotReached": "sabit noktaya ulaşılmadan geçiş sınırına gelindi",
+    "rejectedTitle": "Reddedilen düzeltmeler"
+  },
+  "fixes": {
+    "line": "satır {{line}}",
+    "pass": "{{pass}}. geçiş",
+    "followUp": "Ardıl",
+    "followUpHint": "Bu düzeltme, ancak önceki bir düzeltme kodu değiştirdikten sonra mümkün hâle geldi.",
+    "before": "Önce",
+    "after": "Sonra"
+  },
+  "validation": {
+    "title": "Doğrulama",
+    "disclaimer": "Sunucunun bu sonuç için çalıştırdığı denetimler. Başarılı bir denetim, davranışsal eşdeğerliğin kanıtı değildir.",
+    "syntax": "Sözdizimi doğrulaması",
+    "compilation": "Derleme doğrulaması",
+    "semantic": "Anlamsal ön koşullar"
+  },
+  "toast": {
+    "applied": "Refactoring uygulandı — uygulanan düzeltme: {{applied}}, reddedilen: {{rejected}}.",
+    "nothingApplied": "Hiçbir düzeltme uygulanmadı — reddedilen: {{rejected}}. Gerekçeler sonuç bölümünde listelenir.",
+    "undone": "Son refactoring geri alındı.",
+    "deleted": "“{{fileName}}” analizi silindi."
+  },
+  "preview": {
+    "loading": "Önizleme hesaplanıyor…",
+    "summaryLabel": "Önizleme özeti",
+    "selectionAll": "Tüm güvenli düzeltmeler önizleniyor.",
+    "selectionSelected": "Şu bulguların düzeltmeleri önizleniyor: {{findings}}",
+    "result": "Sonuç",
+    "changed": "Kodu değiştirir",
+    "unchanged": "Değişiklik yok",
+    "fixesToApply": "Uygulanacak düzeltmeler",
+    "fixesRejected": "Reddedilen düzeltmeler",
+    "passes": "Geçiş sayısı",
+    "passesHint": "Motorun, düzeltilecek bir şey kalmayana kadar kodun üzerinden kaç kez geçtiği.",
+    "fixedPoint": "Sabit nokta",
+    "fixedPointHint": "Bir geçiş daha kodu artık değiştirmeyecekse sabit noktaya ulaşılmıştır.",
+    "fixedPointReached": "Ulaşıldı",
+    "fixedPointNotReached": "Ulaşılmadı",
+    "diffTitle": "Değişiklikler",
+    "diffSubtitle": "Solda geçerli kod, sağda düzeltmelerden sonraki kod. “Uygula”yı seçene kadar hiçbir şey kaydedilmez.",
+    "diffLabel": "Değişikliklerin önizlemesi: solda geçerli kod, sağda düzeltmelerden sonraki kod",
+    "noChangesTitle": "Hiçbir şey değişmeyecek",
+    "noChangesText": "Bu seçimi uygulamak kodu olduğu gibi bırakır: düzeltmeler zaten uygulanmıştır ya da hiçbiri güvenlik denetimlerinden geçememiştir. Aşağıdaki liste her düzeltmeye ne olduğunu gösterir.",
+    "fixesTitle": "Düzeltmeler",
+    "fixesSubtitle": "Refactoring motorunun her düzeltmeyle ne yapacağı.",
+    "noFixes": "Motor bu seçim için hiçbir düzeltme denemedi."
+  }
+}

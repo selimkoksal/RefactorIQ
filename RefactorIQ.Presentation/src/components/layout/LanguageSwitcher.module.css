@@ -1,0 +1,41 @@
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-subtle);
+}
+
+.switcher > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.options {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.option {
+  min-width: 34px;
+  height: 24px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.option:hover {
+  color: var(--color-text);
+}
+
+.selected,
+.selected:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}

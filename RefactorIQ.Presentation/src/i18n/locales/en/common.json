@@ -1,0 +1,111 @@
+{
+  "app": {
+    "name": "RefactorIQ",
+    "tagline": "Static analysis and safe refactoring for C#"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "skipToContent": "Skip to content",
+    "dashboard": "Dashboard",
+    "analyzer": "Analyzer",
+    "history": "History",
+    "rules": "Rule Catalog",
+    "adminLogs": "Audit Logs"
+  },
+  "pages": {
+    "login": "Sign in",
+    "register": "Create account",
+    "dashboard": "Dashboard",
+    "analyzer": "Analyzer",
+    "preview": "Refactoring preview",
+    "history": "Analysis history",
+    "rules": "Rule catalog",
+    "adminLogs": "Audit logs",
+    "notFound": "Page not found"
+  },
+  "notFound": {
+    "description": "The address you opened does not match any page in RefactorIQ.",
+    "action": "Back to dashboard"
+  },
+  "forbidden": {
+    "title": "Access denied",
+    "description": "Your account does not have permission to view this page."
+  },
+  "actions": {
+    "apply": "Apply",
+    "back": "Back",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "close": "Close",
+    "confirm": "Confirm",
+    "copy": "Copy",
+    "delete": "Delete",
+    "dismiss": "Dismiss",
+    "download": "Download",
+    "open": "Open",
+    "refresh": "Refresh",
+    "retry": "Try again",
+    "save": "Save",
+    "search": "Search",
+    "signOut": "Sign out",
+    "undo": "Undo",
+    "upload": "Upload",
+    "view": "View"
+  },
+  "labels": {
+    "actions": "Actions",
+    "all": "All",
+    "createdAt": "Created",
+    "date": "Date",
+    "email": "Email",
+    "file": "File",
+    "language": "Language",
+    "lines": "Lines",
+    "name": "Name",
+    "no": "No",
+    "none": "None",
+    "optional": "optional",
+    "role": "Role",
+    "status": "Status",
+    "updatedAt": "Updated",
+    "user": "User",
+    "userName": "User name",
+    "yes": "Yes"
+  },
+  "states": {
+    "loading": "Loading…",
+    "emptyTitle": "Nothing to show yet",
+    "noResults": "No results match the current filters.",
+    "errorTitle": "Something went wrong",
+    "traceId": "Trace ID: {{traceId}}"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "page": "Page {{page}} of {{pages}}",
+    "previous": "Previous page",
+    "next": "Next page"
+  },
+  "toast": {
+    "regionLabel": "Notifications",
+    "sessionExpired": "Your session has expired. Sign in again to continue.",
+    "conflictReloaded": "This analysis was changed in the meantime. The latest version has been loaded.",
+    "stalePreviewReloaded": "The preview was out of date. It has been refreshed — review it again before applying.",
+    "noChanges": "No changes — already refactored",
+    "copied": "Copied to clipboard",
+    "deleted": "Deleted"
+  },
+  "language": {
+    "label": "Interface language",
+    "switchTo": "Switch interface language to {{language}}"
+  },
+  "userMenu": {
+    "label": "Account menu",
+    "signedInAs": "Signed in as"
+  },
+  "editor": {
+    "loading": "Loading editor…",
+    "codeLabel": "Source code",
+    "diffLabel": "Code changes: original on the left, refactored on the right"
+  }
+}

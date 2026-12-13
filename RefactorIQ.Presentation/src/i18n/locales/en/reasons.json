@@ -1,0 +1,19 @@
+{
+  "ManualRefactoringRequired": "This rule has no automatic fix. Resolving it needs a design decision, so refactor the code by hand using the suggestion.",
+  "NullableOperand": "The operand is a nullable bool (bool?). Removing the comparison would change how null is handled, so no automatic fix is offered.",
+  "DynamicOperand": "The operand is dynamic. Its type is only known at run time, so the fix cannot be verified as safe.",
+  "UserDefinedOperator": "A user-defined operator is involved. It may behave differently from the built-in operator, so the code is left unchanged.",
+  "ImplicitConversion": "A user-defined or implicit conversion takes part in this expression. Rewriting it could change which conversion runs.",
+  "ReturnTypeNotBoolean": "The enclosing member does not return bool, so returning the condition directly could change the type of the result.",
+  "InsideExpressionTree": "The code is inside an expression tree. Rewriting it would change the tree that is built, so it is not fixed automatically.",
+  "ContainsCommentOrDirective": "The code contains a comment or a preprocessor directive that an automatic rewrite could lose or misplace.",
+  "CallerArgumentExpression": "The expression is passed to a parameter marked with [CallerArgumentExpression]. Rewriting it would change the captured text.",
+  "OperandTypeUnresolved": "The type of the operand could not be determined, so the safety of the fix cannot be verified.",
+  "SourceHasSyntaxErrors": "The source contains syntax errors. No detection or fix runs on code that cannot be parsed — correct the errors and analyse again.",
+  "SourceHasCompilationErrors": "The source has compilation errors. Findings are still reported, but automatic fixes are disabled because their safety cannot be checked.",
+  "TargetNotFound": "The finding could not be located in the current code. It may already have been changed by another fix.",
+  "NoLongerApplicable": "The fix no longer applies: the code changed after an earlier fix, or the smell is already gone.",
+  "StructuralValidationFailed": "The rewritten code did not pass the structural check, so this fix was rolled back.",
+  "SemanticMismatch": "The semantic comparison before and after the change did not match, so this fix was rolled back.",
+  "CompilationValidationFailed": "The change would have introduced new compiler errors, so this fix was rolled back."
+}

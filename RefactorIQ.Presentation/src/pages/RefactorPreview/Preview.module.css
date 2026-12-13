@@ -1,0 +1,74 @@
+/* ---- Summary ---- */
+.summary {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-1);
+  overflow: hidden;
+}
+
+.selection {
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.tile + .tile {
+  border-left: 1px solid var(--color-border);
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.value {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-tight);
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  min-height: 25px;
+}
+
+/* ---- Diff ---- */
+.diff {
+  height: clamp(340px, calc(100vh - 340px), 820px);
+}
+
+/* ---- Fix list and validation ---- */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.validation {
+  padding: var(--space-4);
+}
+
+.validationDiagnostics {
+  max-height: 260px;
+  border-top: 1px solid var(--color-border);
+  overflow-y: auto;
+}

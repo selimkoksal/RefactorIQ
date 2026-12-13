@@ -1,0 +1,43 @@
+{
+  "description": "Every rule the analyzer checks: what it detects, why it matters and whether RefactorIQ can fix it automatically.",
+  "language": {
+    "label": "Programming language"
+  },
+  "labels": {
+    "category": "Category"
+  },
+  "filter": {
+    "label": "Fix type",
+    "all": "All rules"
+  },
+  "fixType": {
+    "automatic": "Automatic fix",
+    "suggestionOnly": "Suggestion only",
+    "suggestionOnlyNote": "Not available for this rule. RefactorIQ reports the finding and suggests a manual refactoring; it does not change the code."
+  },
+  "sections": {
+    "rationale": "Why it matters",
+    "detection": "Detection criteria",
+    "suggestion": "Suggestion",
+    "safety": "Safety conditions",
+    "autoFix": "Automatic fix",
+    "example": "Example"
+  },
+  "safety": {
+    "intro": "The fix is applied only when every condition below has been verified. Otherwise the finding is reported and the code is left unchanged."
+  },
+  "example": {
+    "before": "Before",
+    "after": "After"
+  },
+  "empty": {
+    "title": "No rules available",
+    "description": "The analyzer reported no rules for this language.",
+    "filteredTitle": "No rules of this fix type",
+    "showAll": "Show all rules"
+  },
+  "noLanguages": {
+    "title": "No languages available",
+    "description": "The analyzer did not report any supported programming language."
+  }
+}

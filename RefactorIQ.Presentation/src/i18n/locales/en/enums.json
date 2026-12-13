@@ -1,0 +1,77 @@
+{
+  "severity": {
+    "Info": "Info",
+    "Low": "Low",
+    "Medium": "Medium",
+    "High": "High"
+  },
+  "category": {
+    "Redundancy": "Redundancy",
+    "Complexity": "Complexity",
+    "Maintainability": "Maintainability"
+  },
+  "analysisStatus": {
+    "Completed": "Completed",
+    "InvalidSource": "Invalid source"
+  },
+  "sourceStatus": {
+    "Valid": "Valid",
+    "SyntaxErrors": "Syntax errors",
+    "CompilationErrors": "Compilation errors"
+  },
+  "smellStatus": {
+    "Open": "Open",
+    "Fixed": "Fixed"
+  },
+  "suggestionKind": {
+    "Automatic": "Automatic fix",
+    "Manual": "Manual advice"
+  },
+  "refactoringStatus": {
+    "Pending": "Pending",
+    "Applied": "Applied",
+    "Rejected": "Rejected",
+    "Advisory": "Advisory"
+  },
+  "validationStatus": {
+    "NotValidated": "Not validated",
+    "NotRun": "Not run",
+    "Passed": "Passed",
+    "Failed": "Failed",
+    "Unavailable": "Unavailable"
+  },
+  "fixStatus": {
+    "Applied": "Applied",
+    "Rejected": "Rejected",
+    "NotApplicable": "Not applicable"
+  },
+  "diagnosticLevel": {
+    "Info": "Info",
+    "Warning": "Warning",
+    "Error": "Error"
+  },
+  "codeVersion": {
+    "original": "Original",
+    "refactored": "Refactored"
+  },
+  "auditAction": {
+    "UserRegistered": "User registered",
+    "LoginSucceeded": "Login succeeded",
+    "LoginFailed": "Login failed",
+    "AnalysisStarted": "Analysis started",
+    "AnalysisCompleted": "Analysis completed",
+    "AnalysisFailed": "Analysis failed",
+    "RefactoringRequested": "Refactoring requested",
+    "RefactoringApplied": "Refactoring applied",
+    "RefactoringRejected": "Refactoring rejected",
+    "RefactoringUndone": "Refactoring undone",
+    "ValidationFailed": "Validation failed",
+    "AnalysisDeleted": "Analysis deleted",
+    "UnauthorizedAccess": "Unauthorized access",
+    "ApplicationError": "Application error"
+  },
+  "role": {
+    "User": "User",
+    "Admin": "Administrator"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "RF001": {
+    "name": "Gereksiz Boolean Karşılaştırması",
+    "description": "Bir boolean ifade true veya false sabitiyle karşılaştırılıyor.",
+    "rationale": "Karşılaştırma hiçbir bilgi eklemez: bool türündeki bir değer zaten true ya da false'tur. Koşulları uzatır ve bir bakışta okunmalarını zorlaştırır.",
+    "suggestion": "İfadeyi doğrudan kullanın; false ile karşılaştırılıyorsa '!' ile değilini alın.",
+    "detection": "Tam olarak bir tarafı true veya false sabiti olan bir == ya da != karşılaştırması.",
+    "message": "{{literal}} boolean sabitiyle yapılan karşılaştırma gereksiz.",
+    "safety": [
+      "Diğer işlenen tam olarak bool türündedir (bool? veya dynamic değildir).",
+      "Karşılaştırma, kullanıcı tanımlı bir operatörü değil, yerleşik bool operatörünü kullanır.",
+      "İşlenene örtük veya kullanıcı tanımlı bir dönüşüm uygulanmaz.",
+      "İfade bir expression tree veya LINQ sorgusu içinde değildir.",
+      "İfade, [CallerArgumentExpression] ile işaretli bir parametre tarafından yakalanmaz.",
+      "İfadenin içinde yorum veya önişlemci yönergesi bulunmaz."
+    ]
+  },
+  "RF002": {
+    "name": "Gereksiz If-Else",
+    "description": "Dalları yalnızca true ve false sabitlerini döndüren bir if-else.",
+    "rationale": "Koşulun kendisi zaten cevaptır. Beş satırlık dallanma, tek bir boolean ifadeyi gizler.",
+    "suggestion": "Koşulun kendisini döndürün (dallar ters sıradaysa değilini).",
+    "detection": "Else dalı bulunan, her dalı tam olarak bir 'return true;' veya 'return false;' deyiminden oluşan ve iki sabitin birbirinden farklı olduğu bir if deyimi.",
+    "message": "Bu if-else yalnızca boolean sabitleri döndürüyor; bunun yerine koşulu döndürün.",
+    "safety": [
+      "Koşul tam olarak bool türündedir ('operator true' yok, örtük dönüşüm yok, dynamic değil).",
+      "Döndürülen sabitler bool olarak kullanılır (metot object, bool? veya dynamic döndürmez).",
+      "Her dal yalnızca return deyimini içerir; böylece başka hiçbir davranış kaybolmaz.",
+      "If-else içinde yorum veya önişlemci yönergesi bulunmaz."
+    ]
+  },
+  "RF003": {
+    "name": "Çift Olumsuzlama",
+    "description": "Bir boolean ifadenin art arda iki veya daha fazla kez değili alınıyor.",
+    "rationale": "İki olumsuzlama birbirini götürür. Okuyan kişi gerçek koşulu görmek için bunları zihninde geri almak zorunda kalır.",
+    "suggestion": "Olumsuzlamaları çiftler hâlinde kaldırın.",
+    "detection": "İki veya daha fazla '!' operatöründen oluşan zincir; !(!x) gibi parantezle ayrılmış olanlar da dâhildir. Zincirin tamamı bir kez raporlanır.",
+    "message": "Çift olumsuzlama birbirini götürür.",
+    "safety": [
+      "Zincirdeki her '!' kullanıcı tanımlı değil, yerleşik bool operatörüdür.",
+      "En içteki işlenen tam olarak bool türündedir (bool? veya dynamic değildir).",
+      "İfade bir expression tree veya LINQ sorgusu içinde değildir.",
+      "İfade, [CallerArgumentExpression] ile işaretli bir parametre tarafından yakalanmaz.",
+      "İfadenin içinde yorum veya önişlemci yönergesi bulunmaz."
+    ]
+  },
+  "RF004": {
+    "name": "Uzun Metot",
+    "description": "Bir metot gövdesi, yapılandırılan anlamlı satır sayısından daha uzun.",
+    "rationale": "Uzun metotlar aynı anda birden çok iş yapar; bu da okunmalarını, test edilmelerini ve güvenle değiştirilmelerini zorlaştırır.",
+    "suggestion": "Extract Method uygulayın: birbiriyle ilişkili blokları iyi adlandırılmış private metotlara taşıyın.",
+    "detection": "Gövdede süslü parantez dışında en az bir token içeren satırlar sayılır. Boş satırlar, yalnızca yorum içeren satırlar ve yalnızca süslü parantez içeren satırlar sayılmaz.",
+    "message": "'{{name}}' metodunda {{lines}} anlamlı satır var (sınır: {{limit}}).",
+    "safety": []
+  },
+  "RF005": {
+    "name": "Uzun Parametre Listesi",
+    "description": "Bir metot, kurucu metot, yerel fonksiyon veya delegate, yapılandırılan sınırdan fazla parametre tanımlıyor.",
+    "rationale": "Çok sayıda parametreyi akılda tutmak zordur, yanlış sırayla göndermek kolaydır ve bu durum çoğunlukla eksik bir kavrama işaret eder.",
+    "suggestion": "Introduce Parameter Object uygulayın: ilişkili parametreleri küçük bir sınıf veya record içinde toplayın.",
+    "detection": "Tanımlanan parametreler sayılır. İmzaları başka bir yerde belirlendiği için override metotlar, açık arayüz uygulamaları ve extern metotlar atlanır.",
+    "message": "'{{name}}' {{count}} parametre alıyor (sınır: {{limit}}).",
+    "safety": []
+  },
+  "RF006": {
+    "name": "Sihirli Sayı",
+    "description": "Bir sayısal sabit, ne anlama geldiğini açıklayan bir ad olmadan doğrudan mantığın içinde kullanılıyor.",
+    "rationale": "Okuyan kişi değerin neden seçildiğini anlayamaz; aynı sayı da çoğu zaman tekrarlanır ve tutarsız biçimde değiştirilir.",
+    "suggestion": "Introduce Named Constant uygulayın: açıklayıcı bir ada sahip bir const tanımlayın ve sayının yerine onu kullanın.",
+    "detection": "İfadelerin içindeki sayısal sabitler. Raporlanmayanlar: izin verilen değerler, const ve static readonly tanımları, enum üyeleri, attribute argümanları, varsayılan parametre değerleri, bir değişkenin, alanın veya özelliğin başlangıç değerinin tamamını oluşturan sabitler ve GetHashCode gövdeleri.",
+    "message": "{{value}} sayısının anlamını açıklayan bir adı yok.",
+    "safety": []
+  },
+  "RF007": {
+    "name": "Derin İç İçe Yapı",
+    "description": "Koşullar ve döngüler, yapılandırılan sınırdan daha derin iç içe yazılmış.",
+    "rationale": "Her iç içe düzey, okuyan kişinin aklında tutması gereken bir koşul daha ekler; derin iç içe kod ana akışı gizler.",
+    "suggestion": "Erken return içeren guard clause'lar kullanın veya içteki bloğa Extract Method uygulayın.",
+    "detection": "Derinlik if, for, foreach, while, do, switch ve try deyimlerinde artar. 'else if' aynı düzeyi sürdürür. Yerel fonksiyonlar kendi içinde ölçülür. Sınırı ilk aşan deyim bir kez raporlanır.",
+    "message": "'{{name}}' içinde kod {{depth}} düzey iç içe (sınır: {{limit}}).",
+    "safety": []
+  },
+  "parameters": {
+    "maxLines": "En fazla anlamlı satır sayısı",
+    "maxParameters": "En fazla parametre sayısı",
+    "allowedValues": "Hiçbir zaman raporlanmayan değerler",
+    "maxDepth": "En fazla iç içe düzey"
+  }
+}

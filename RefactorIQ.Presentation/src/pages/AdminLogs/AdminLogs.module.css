@@ -1,0 +1,48 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.filterField {
+  width: 240px;
+}
+
+/* The previous rows stay visible, dimmed, while the next page or filter result is loading. */
+.reloading {
+  opacity: 0.6;
+  transition: opacity 120ms ease;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* A user name has no spaces: keep it on one line and cut very long ones (the full name is in the title). */
+.user {
+  display: inline-block;
+  max-width: 200px;
+  overflow: hidden;
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.message {
+  display: block;
+  min-width: 220px;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.absent {
+  color: var(--color-text-subtle);
+}
