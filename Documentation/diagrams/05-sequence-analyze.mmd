@@ -1,0 +1,60 @@
+sequenceDiagram
+    autonumber
+    actor User as Kullanıcı
+    participant SPA as React SPA
+    participant Ctl as AnalysesController
+    participant Svc as CodeAnalysisService
+    participant Reg as LanguageRegistry
+    participant Run as AnalysisRunner
+    participant Ana as CSharpCodeAnalyzer
+    participant Det as ICodeSmellDetector x 7
+    participant Map as AnalysisMapper
+    participant Repo as AnalysisRepository
+    participant UoW as UnitOfWork
+    participant Aud as AuditLogService
+    participant DB as PostgreSQL
+
+    User->>SPA: Analyze düğmesi
+    SPA->>Ctl: POST /api/analyses
+    Note over SPA,Ctl: JWT doğrulaması - bkz. 07
+    Ctl->>Svc: CreateAsync(request, cancellationToken)
+    Note over Svc: currentUser.RequireUserId
+    Svc->>Reg: GetRequired(request.Language)
+    Reg-->>Svc: ILanguageProvider
+    Note over Svc: boş kaynak, boyut, NUL, dosya adı
+    Svc->>Aud: WriteAsync(AnalysisStarted)
+    Svc->>Run: RunAsync(work, cancellationToken)
+    Note over Run: eşzamanlılık yuvası + süre sınırı, dolu ise 429, süre aşılırsa 408
+    Run->>Ana: provider.Analyzer.Analyze(source, token)
+    Note over Ana: LargeStackRunner.Run
+    Note over Ana: CSharpAnalysisContextFactory.Create
+    Note over Ana: CSharpCodeValidator.Validate
+    alt sözdizimi hatası yok
+        loop kayıtlı her dedektör
+            Ana->>Det: Detect(context)
+            Det-->>Ana: DetectedSmell listesi
+        end
+        Note over Ana,Det: ToFinding, sıra SpanStart, SpanLength, RuleId
+    else sözdizimi hatası var
+        Note over Ana,Det: bulgu yok, SourceStatus.SyntaxErrors
+    end
+    Ana-->>Run: AnalysisResult
+    Run-->>Svc: AnalysisResult
+    Note over Svc,Aud: AppException olursa WriteAsync(AnalysisFailed) ve hata yeniden fırlatılır
+    Note over Svc: CreateEntity - Analysis varlığı
+    loop her bulgu
+        Svc->>Map: ToEntity(finding, rule, sourceCompiles, nowUtc)
+        Map-->>Svc: CodeSmell + RefactoringSuggestion
+    end
+    Svc->>Repo: Add(analysis)
+    Svc->>UoW: SaveChangesAsync(cancellationToken)
+    UoW->>DB: INSERT Analyses, CodeSmells, RefactoringSuggestions
+    Note over UoW,DB: tek transaction
+    Svc->>Aud: WriteAsync(AnalysisCompleted)
+    Aud->>DB: INSERT AuditLogs
+    Note over Aud,DB: AppendAsync, ayrı DbContext
+    Svc->>Map: ToDetail(analysis)
+    Map-->>Svc: AnalysisDetailDto
+    Svc-->>Ctl: AnalysisDetailDto
+    Ctl-->>SPA: 201 Created
+    SPA-->>User: bulgular, editör işaretleri, öneriler

@@ -1,0 +1,92 @@
+erDiagram
+    direction LR
+    Users ||--o{ Analyses : "UserId"
+    Users |o--o{ AuditLogs : "UserId"
+    Analyses ||--o{ CodeSmells : "AnalysisId"
+    CodeSmells ||--o{ RefactoringSuggestions : "CodeSmellId"
+
+    Users {
+        integer Id PK
+        varchar UserName
+        varchar NormalizedUserName UK
+        varchar Email
+        varchar NormalizedEmail UK
+        varchar PasswordHash
+        varchar Role
+        boolean IsActive
+        boolean IsDemoAccount
+        timestamptz LastLoginAtUtc
+        timestamptz CreatedAtUtc
+    }
+
+    Analyses {
+        integer Id PK
+        integer UserId FK
+        varchar FileName
+        varchar Language
+        text OriginalCode
+        text RefactoredCode
+        varchar SourceHash
+        varchar Status
+        varchar SourceStatus
+        jsonb DiagnosticsJson
+        integer LineCount
+        bigint DurationMs
+        integer CurrentBatch
+        boolean CleanupApplied
+        integer FollowUpFixCount
+        timestamptz UpdatedAtUtc
+        xid xmin "Analysis.Version"
+        timestamptz CreatedAtUtc
+    }
+
+    CodeSmells {
+        integer Id PK
+        integer AnalysisId FK
+        varchar RuleId
+        varchar RuleName
+        varchar Category
+        varchar Severity
+        varchar Description
+        jsonb MessageArgsJson
+        integer StartLine
+        integer StartColumn
+        integer EndLine
+        integer EndColumn
+        integer SpanStart
+        integer SpanLength
+        varchar Snippet
+        boolean IsAutoFixable
+        varchar NotFixableReason
+        varchar Status
+        timestamptz CreatedAtUtc
+    }
+
+    RefactoringSuggestions {
+        integer Id PK
+        integer CodeSmellId FK
+        varchar Kind
+        varchar Description
+        varchar OriginalSnippet
+        varchar SuggestedSnippet
+        varchar AppliedStatus
+        varchar ValidationStatus
+        varchar FailureReason
+        integer AppliedBatch
+        timestamptz AppliedAtUtc
+        timestamptz CreatedAtUtc
+    }
+
+    AuditLogs {
+        integer Id PK
+        integer UserId FK
+        varchar UserName
+        varchar Action
+        varchar EntityType
+        integer EntityId
+        boolean Success
+        varchar Message
+        varchar IpAddress
+        varchar TraceId
+        timestamptz CreatedAtUtc
+    }

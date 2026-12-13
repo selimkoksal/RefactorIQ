@@ -1,0 +1,57 @@
+sequenceDiagram
+    autonumber
+    participant SPA as React SPA
+    participant Mid as JwtBearer + Authorization
+    participant Ctl as AuthController
+    participant Svc as AuthService
+    participant Repo as UserRepository
+    participant Hash as PasswordHasher
+    participant UoW as UnitOfWork
+    participant Tok as JwtTokenService
+    participant Cur as HttpCurrentUser
+    participant DB as PostgreSQL
+
+    Note over SPA,DB: A - Giriş, uç nokta AllowAnonymous
+    SPA->>Ctl: POST /api/auth/login
+    Ctl->>Svc: LoginAsync(request, cancellationToken)
+    Svc->>Repo: FindByLoginAsync(normalizedLogin, cancellationToken)
+    Repo->>DB: SELECT Users - NormalizedUserName veya NormalizedEmail
+    Repo-->>Svc: User veya null
+    opt kullanıcı bulundu
+        Svc->>Hash: VerifyHashedPassword(user, user.PasswordHash, request.Password)
+    end
+    alt kullanıcı yok veya parola yanlış
+        Note over Svc: LoginFailed denetim kaydı
+        Note over Svc: InvalidCredentialsException
+        Svc-->>SPA: 401 auth.invalid_credentials
+    else hesap pasif - IsActive false
+        Note over Svc: LoginFailed denetim kaydı
+        Svc-->>SPA: 401 auth.account_disabled
+    else doğrulandı
+        Svc->>UoW: SaveChangesAsync - LastLoginAtUtc
+        UoW->>DB: UPDATE Users
+        Note over Svc: LoginSucceeded denetim kaydı
+        Svc->>Tok: ITokenService.CreateToken(UserDto)
+        Tok-->>Svc: AccessToken - imzalı JWT, sub, name, role
+        Svc-->>Ctl: AuthResponse
+        Ctl-->>SPA: 200 OK - Token, ExpiresAtUtc, User
+    end
+
+    Note over SPA,DB: B - Kimliği doğrulanmış istek
+    SPA->>Mid: GET /api/auth/me + Authorization Bearer
+    Note over Mid,Ctl: UseAuthentication - issuer, audience, lifetime, imza anahtarı
+    Note over Mid,Ctl: UseAuthorization - fallback policy RequireAuthenticatedUser
+    alt belirteç yok veya geçersiz
+        Mid-->>SPA: 401 auth.unauthenticated
+    else belirteç geçerli
+        Mid->>Ctl: Me(cancellationToken)
+        Ctl->>Svc: GetCurrentUserAsync(cancellationToken)
+        Svc->>Cur: RequireUserId - ICurrentUser.UserId
+        Cur-->>Svc: sub claim değeri
+        Svc->>Repo: GetByIdAsync(id, cancellationToken)
+        Repo->>DB: SELECT Users
+        Repo-->>Svc: User
+        Note over Svc: User yok veya pasif ise 401
+        Svc-->>Ctl: UserDto
+        Ctl-->>SPA: 200 OK
+    end

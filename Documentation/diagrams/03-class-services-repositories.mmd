@@ -1,0 +1,124 @@
+classDiagram
+    direction LR
+
+    class AnalysesController
+    class RefactoringController
+    class AuthController
+
+    class ICodeAnalysisService {
+        <<interface>>
+        +CreateAsync(request, cancellationToken)
+    }
+    class IRefactoringService {
+        <<interface>>
+        +PreviewAsync(analysisId, request, cancellationToken)
+        +ApplyAsync(analysisId, request, cancellationToken)
+        +UndoAsync(analysisId, request, cancellationToken)
+    }
+    class IAuthService {
+        <<interface>>
+        +RegisterAsync(request, cancellationToken)
+        +LoginAsync(request, cancellationToken)
+        +GetCurrentUserAsync(cancellationToken)
+    }
+
+    class CodeAnalysisService
+    class RefactoringService
+    class AuthService
+
+    class IOwnedAnalysisReader {
+        <<interface>>
+        +GetAsync(id, cancellationToken)
+    }
+    class IAnalysisRunner {
+        <<interface>>
+        +RunAsync(work, cancellationToken)
+    }
+    class ILanguageRegistry {
+        <<interface>>
+        +GetRequired(languageId)
+    }
+    class ITokenService {
+        <<interface>>
+        +CreateToken(user)
+    }
+    class ICurrentUser {
+        <<interface>>
+        +UserId
+        +UserName
+    }
+    class IAuditLogService {
+        <<interface>>
+        +WriteAsync(action, success, message)
+    }
+
+    class IAnalysisRepository {
+        <<interface>>
+        +GetOwnedWithDetailsAsync(id, userId, cancellationToken)
+        +GetSummariesAsync(userId, query, cancellationToken)
+    }
+    class IUserRepository {
+        <<interface>>
+        +FindByLoginAsync(normalizedLogin, cancellationToken)
+    }
+    class IUnitOfWork {
+        <<interface>>
+        +SaveChangesAsync(cancellationToken)
+    }
+    class IGenericRepository~TEntity~ {
+        <<interface>>
+        +GetByIdAsync(id, cancellationToken)
+        +Add(entity)
+        +Remove(entity)
+    }
+
+    class GenericRepository~TEntity~
+    class AnalysisRepository
+    class UserRepository
+    class UnitOfWork
+
+    class RefactorDbContext {
+        +Users
+        +Analyses
+        +CodeSmells
+    }
+
+    AnalysesController --> ICodeAnalysisService
+    RefactoringController --> IRefactoringService
+    AuthController --> IAuthService
+
+    ICodeAnalysisService <|.. CodeAnalysisService
+    IRefactoringService <|.. RefactoringService
+    IAuthService <|.. AuthService
+
+    CodeAnalysisService --> ILanguageRegistry
+    CodeAnalysisService --> IAnalysisRunner
+    CodeAnalysisService --> IAnalysisRepository
+    CodeAnalysisService --> IUnitOfWork
+    CodeAnalysisService --> IAuditLogService
+    CodeAnalysisService --> ICurrentUser
+
+    RefactoringService --> IOwnedAnalysisReader
+    RefactoringService --> ILanguageRegistry
+    RefactoringService --> IAnalysisRunner
+    RefactoringService --> IUnitOfWork
+    RefactoringService --> IAuditLogService
+
+    AuthService --> IUserRepository
+    AuthService --> IUnitOfWork
+    AuthService --> ITokenService
+    AuthService --> IAuditLogService
+    AuthService --> ICurrentUser
+
+    IAnalysisRepository --|> IGenericRepository
+    IUserRepository --|> IGenericRepository
+
+    IGenericRepository <|.. GenericRepository
+    GenericRepository <|-- AnalysisRepository
+    GenericRepository <|-- UserRepository
+    IAnalysisRepository <|.. AnalysisRepository
+    IUserRepository <|.. UserRepository
+    IUnitOfWork <|.. UnitOfWork
+
+    GenericRepository --> RefactorDbContext
+    UnitOfWork --> RefactorDbContext

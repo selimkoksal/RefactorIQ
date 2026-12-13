@@ -1,0 +1,76 @@
+sequenceDiagram
+    autonumber
+    participant SPA as React SPA
+    participant Ctl as RefactoringController
+    participant Svc as RefactoringService
+    participant Own as OwnedAnalysisReader
+    participant Run as AnalysisRunner
+    participant Eng as CSharpRefactoringEngine
+    participant Rule as IRefactoringRule
+    participant Ver as SemanticSafetyVerifier
+    participant Val as CSharpCodeValidator
+    participant UoW as UnitOfWork
+    participant DB as PostgreSQL
+
+    Note over SPA,DB: A - Önizleme, veritabanına hiçbir şey yazılmaz
+    SPA->>Ctl: POST /api/analyses/id/refactor/preview
+    Ctl->>Svc: PreviewAsync(analysisId, request, cancellationToken)
+    Svc->>Own: GetAsync(id, cancellationToken)
+    Own->>DB: IAnalysisRepository.GetOwnedWithDetailsAsync(id, userId)
+    Own-->>Svc: Analysis - başkasının kaydı ise 404
+    Note over Svc: OwnedAnalysisReader.EnsureVersion, required false
+    Note over Svc: SourceStatus Valid değilse 409 refactoring.unavailable
+    Svc->>Run: RunAsync - refactorer.Refactor(request, token)
+    Run->>Eng: Refactor(request, cancellationToken)
+    Note over Eng: kaynak her zaman OriginalCode
+    Note over Eng: FindCandidates - sabit sıra
+    Note over Eng: ApplyPass - all kipinde sabit noktaya kadar tekrar, en çok MaxFixedPointPasses
+    loop ApplyStep - her aday düzeltme, içteki önce
+        Eng->>Rule: IsMatch(node)
+        Eng->>Rule: Evaluate(node, context.Model, cancellationToken)
+        Rule-->>Eng: FixDecision
+        opt FixSafety.Safe
+            Eng->>Ver: Capture(node, model) - önceki anlam
+            Eng->>Rule: CreateReplacement(node, model)
+            Note over Eng: WithRoot - yeni ağaç, taze model
+            Note over Eng: ValidateStep 1 - yapı
+            Eng->>Ver: ValidateStep 2 - Capture(newNode, model), Matches
+            Note over Eng: ValidateStep 3 - derleyici
+        end
+        Note over Eng,Rule: geçerse yeni context tutulur
+        Note over Eng,Rule: kalırsa eski context = geri alma
+    end
+    Eng->>Val: Validate(context) - son kapı, tüm dosya
+    Eng-->>Run: RefactoringOutcome
+    Run-->>Svc: RefactoringOutcome
+    Svc-->>Ctl: RefactoringPreviewDto - Version, PreviewHash
+    Ctl-->>SPA: 200 OK - diff ve doğrulama raporu
+
+    Note over SPA,DB: B - Uygulama, sonuç sunucuda yeniden hesaplanır
+    SPA->>Ctl: POST /api/analyses/id/refactor/apply
+    Ctl->>Svc: ApplyAsync(analysisId, request, cancellationToken)
+    Svc->>Own: GetAsync(id, cancellationToken)
+    Own-->>Svc: Analysis
+    Note over Svc: OwnedAnalysisReader.EnsureVersion, required true - eski ise 409
+    Svc->>Run: RunAsync - refactorer.Refactor(request, token)
+    Run->>Eng: Refactor(request, cancellationToken)
+    Note over Eng: A bölümündeki döngü yeniden
+    Eng-->>Run: RefactoringOutcome
+    Run-->>Svc: RefactoringOutcome
+    Note over Svc: PreviewHash gönderilmiş ve farklı ise 409 refactoring.stale_preview
+    opt kod değişti
+        Svc->>Run: RunAsync - validator.Validate(refactoredCode, token)
+        Run->>Val: Validate(source, cancellationToken)
+        Val-->>Run: ValidationReport
+        Run-->>Svc: ValidationReport - bağımsız doğrulama, geçmezse 409
+    end
+    Note over Svc: RecordFixes - kod, batch, durumlar
+    Svc->>UoW: SaveChangesAsync(cancellationToken) - değişiklik veya ret varsa
+    UoW->>DB: UPDATE - WHERE xmin = okunan sürüm
+    alt satır bu arada değişmiş
+        UoW-->>Svc: ConcurrencyConflictException
+        Svc-->>SPA: 409 concurrency.conflict - GlobalExceptionHandler
+    else sürüm güncel
+        Svc-->>Ctl: RefactoringResultDto
+        Ctl-->>SPA: 200 OK
+    end
