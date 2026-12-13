@@ -1,0 +1,51 @@
+# ---- .NET ----
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+coverage/
+
+# ---- Node / frontend ----
+node_modules/
+dist/
+RefactorIQ.Presentation/test-results/
+RefactorIQ.Presentation/playwright-report/
+RefactorIQ.Presentation/.vite/
+
+# Built SPA copied into the API for demo mode (generated, never committed)
+RefactorIQ.WebApi/wwwroot/
+
+# ---- Secrets and local configuration (never commit) ----
+appsettings.Local.json
+appsettings.*.Local.json
+*.secrets.json
+secrets.json
+.env
+.env.*
+!.env.example
+pgpass.conf
+*.pwfile
+
+# ---- Runtime state ----
+.run/
+*.pid
+*.log
+logs/
+
+# ---- Editors / OS ----
+.idea/
+.vscode/*
+!.vscode/extensions.json
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---- Claude Code local settings ----
+.claude/settings.local.json
+
+# ---- Evidence: keep text reports, ignore bulky binaries ----
+Evidence/**/*.webm
+Evidence/**/*.zip
