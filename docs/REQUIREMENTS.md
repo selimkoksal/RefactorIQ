@@ -29,7 +29,7 @@ A local web application (Chrome/Edge → ASP.NET Core API → PostgreSQL, all on
 | RF006 Magic Number | yes | yes | no | allowed: -1, 0, 1 |
 | RF007 Deep Nesting | yes | yes | no | depth > 3 |
 
-Severities and thresholds are documented heuristics, configurable centrally (`AnalysisOptions`), not absolute quality measures. Optional rules RF008–RF010 are out of scope unless everything else is finished.
+Severities and thresholds are documented heuristics, not absolute quality measures. Thresholds are configurable centrally (`AnalysisOptions`); each rule's severity is fixed in its `RuleDescriptor`. Optional rules RF008–RF010 are out of scope unless everything else is finished.
 
 ### 2.3 Refactoring
 - FR-R1 Preview: compute the refactored code without persisting; show a side-by-side diff and real validation results.

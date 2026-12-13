@@ -58,6 +58,19 @@ internal sealed class DuplicatesDeclarationRule() : BrokenRuleBase("TX03")
     }
 }
 
+/// <summary>Renames a method but not its callers: the method is fine on its own, the rest of the file no longer compiles.</summary>
+internal sealed class RenamesCalledMethodRule() : BrokenRuleBase("TX05")
+{
+    public override bool IsMatch(SyntaxNode node) =>
+        node is MethodDeclarationSyntax { Identifier.ValueText: "Helper" };
+
+    public override SyntaxNode CreateReplacement(SyntaxNode node, SemanticModel model)
+    {
+        var method = (MethodDeclarationSyntax)node;
+        return method.WithIdentifier(SyntaxFactory.Identifier("Renamed").WithTriviaFrom(method.Identifier));
+    }
+}
+
 /// <summary>Rewrites <c>x</c> to <c>x</c> forever: every pass reports the same smell again (never converges).</summary>
 internal sealed class NeverConvergesRule() : BrokenRuleBase("TX04")
 {

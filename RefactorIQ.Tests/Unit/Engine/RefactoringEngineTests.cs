@@ -304,6 +304,21 @@ public class RefactoringEngineTests
     }
 
     [Fact]
+    public void Fix_that_breaks_code_outside_the_rewritten_member_is_stopped_by_the_final_compilation_check()
+    {
+        // The renamed method itself still compiles; only its caller, in another member, breaks.
+        var source = "public class Sample { public int Run() => Helper(); private int Helper() => 1; }";
+
+        var outcome = RefactorWith<RenamesCalledMethodRule>(source);
+
+        Assert.Equal(source, outcome.RefactoredSource);
+        var fix = Assert.Single(outcome.Fixes);
+        Assert.Equal(FixStatus.Rejected, fix.Status);
+        Assert.Equal(ReasonCodes.CompilationValidationFailed, fix.ReasonCode);
+        Assert.True(outcome.Validation.CompilationValid);
+    }
+
+    [Fact]
     public void New_rule_is_picked_up_by_registration_alone()
     {
         // Open/Closed: the engine and analyzer are untouched; one DI registration adds the rule.
@@ -341,20 +356,16 @@ public class RefactoringEngineTests
 
     // Each of these shapes used to end in an uncatchable StackOverflowException inside Roslyn's parser or lexer.
     [Theory]
-    [InlineData("System.Collections.Generic.List<", "int", ">", " x = null; return 1;")]
-    [InlineData("(int, ", "int", ")", " x = default; return 1;")]
-    [InlineData("var s = $\"{", "1", "}\"", "; return 1;")]
-    [InlineData("return number is (", "1", ")", " ? 1 : 0;")]
-    [InlineData("return number is not ", "1", "", " ? 1 : 0;")]
+    [InlineData("", "System.Collections.Generic.List<", "int", ">", " x = null; return 1;")]
+    [InlineData("", "(int, ", "int", ")", " x = default; return 1;")]
+    [InlineData("var s = ", "$\"{", "1", "}\"", "; return 1;")]
+    [InlineData("return number is ", "(", "1", ")", " ? 1 : 0;")]
+    [InlineData("return number is ", "not ", "1", "", " ? 1 : 0;")]
     public void Input_that_would_overflow_the_parser_stack_is_rejected_without_crashing(
-        string opening, string core, string closing, string tail)
+        string prefix, string opening, string core, string closing, string tail)
     {
         const int Levels = 20_000;
-        var prefix = opening.StartsWith("var", StringComparison.Ordinal) || opening.StartsWith("return", StringComparison.Ordinal)
-            ? opening[..(opening.IndexOf(' ', opening.IndexOf(' ') + 1) + 1)]
-            : string.Empty;
-        var repeated = opening[prefix.Length..];
-        var body = prefix + string.Concat(Enumerable.Repeat(repeated, Levels)) + core + string.Concat(Enumerable.Repeat(closing, Levels)) + tail;
+        var body = prefix + string.Concat(Enumerable.Repeat(opening, Levels)) + core + string.Concat(Enumerable.Repeat(closing, Levels)) + tail;
         var source = InMethod(body, "int", "int number");
 
         Assert.Throws<SourceTooComplexException>(() => Provider.Analyzer.Analyze(source, CancellationToken.None));

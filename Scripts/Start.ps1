@@ -55,6 +55,9 @@ Assert-Secrets @('ConnectionStrings:Default', 'ConnectionStrings:Migrator', 'Jwt
 Write-Ok 'Tools and configuration are in place.'
 
 if (Get-OwnProcess 'api') {
+    if ($Dev.IsPresent -ne [bool](Get-OwnProcess 'web')) {
+        throw 'RefactorIQ is already running in the other mode (or only half started). Run Scripts\Stop.ps1 first.'
+    }
     Write-Ok 'The API is already running (started earlier by this script).'
     Show-Summary
     return

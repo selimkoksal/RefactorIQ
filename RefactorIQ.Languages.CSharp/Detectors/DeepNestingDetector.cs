@@ -14,6 +14,8 @@ namespace RefactorIQ.Languages.CSharp.Detectors;
 /// <summary>RF007 - reports control-flow statements nested deeper than the configured limit.</summary>
 public sealed class DeepNestingDetector(IOptions<AnalysisOptions> options) : ICodeSmellDetector
 {
+    private const string TopLevelName = "top-level statements";
+
     private readonly int _limit = options.Value.MaxNestingDepth;
 
     public RuleDescriptor Rule => new(
@@ -25,7 +27,7 @@ public sealed class DeepNestingDetector(IOptions<AnalysisOptions> options) : ICo
         Rationale: "Every nesting level adds a condition the reader must keep in mind; deeply nested code hides the main path.",
         Suggestion: "Use guard clauses with early return, or apply Extract Method to the inner block.",
         SupportsAutoFix: false,
-        DetectionCriteria: "Depth increases for if, for, foreach, while, do, switch and try. An 'else if' continues the same level. Local functions are measured on their own. The statement that first exceeds the limit is reported once.",
+        DetectionCriteria: "Depth increases for if, for, foreach, while, do, switch and try. An 'else if' continues the same level. Local functions and top-level statements are measured on their own. The statement that first exceeds the limit is reported once.",
         SafetyConditions: [],
         ExampleBefore: "if (order != null)\n{\n    if (order.IsPaid)\n    {\n        foreach (var item in order.Items)\n        {\n            if (item.InStock) { Ship(item); }\n        }\n    }\n}",
         ExampleAfter: "if (order == null || !order.IsPaid) { return; }\nforeach (var item in order.Items)\n{\n    if (item.InStock) { Ship(item); }\n}",
@@ -37,7 +39,11 @@ public sealed class DeepNestingDetector(IOptions<AnalysisOptions> options) : ICo
         foreach (var node in context.Root.DescendantNodes())
         {
             context.CancellationToken.ThrowIfCancellationRequested();
-            if (MethodLikeDeclaration.TryCreate(node) is not { Body: not null } method)
+            // Top-level statements have no method around them: each one is measured like a method body.
+            var method = node is GlobalStatementSyntax global
+                ? new MethodLikeDeclaration(TopLevelName, global.GetFirstToken(), global.Statement)
+                : MethodLikeDeclaration.TryCreate(node);
+            if (method is not { Body: not null })
             {
                 continue;
             }

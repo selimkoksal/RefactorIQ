@@ -21,7 +21,8 @@ public class AuditLogRepository(IDbContextFactory<RefactorDbContext> contextFact
 
     public async Task<PagedResult<AuditLog>> GetPageAsync(AuditLogQuery query, CancellationToken cancellationToken)
     {
-        var page = Math.Max(1, query.Page);
+        // The upper bound keeps (page - 1) * pageSize inside the int range.
+        var page = Math.Clamp(query.Page, 1, int.MaxValue / MaxPageSize);
         var pageSize = Math.Clamp(query.PageSize, 1, MaxPageSize);
 
         await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);

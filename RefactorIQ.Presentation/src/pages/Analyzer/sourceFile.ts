@@ -40,6 +40,9 @@ function readText(file: File): Promise<string> {
   });
 }
 
+/** Bytes that are not valid UTF-8 (for example a Windows-1254 file) are decoded to this replacement character. */
+const REPLACEMENT_CHARACTER = String.fromCharCode(0xfffd);
+
 export type UploadResult = { ok: true; text: string } | { ok: false; problem: UploadProblem };
 
 /** Reads a source file as text (UTF-8) after checking its extension and size. Never throws. */
@@ -52,6 +55,10 @@ export async function readSourceFile(file: File, extensions: ReadonlyArray<strin
   }
   try {
     const text = await readText(file);
+    if (text.includes(REPLACEMENT_CHARACTER)) {
+      // Refusing is better than silently storing and analysing damaged source.
+      return { ok: false, problem: 'readFailed' };
+    }
     return text.length > MAX_SOURCE_LENGTH ? { ok: false, problem: 'tooLarge' } : { ok: true, text };
   } catch {
     return { ok: false, problem: 'readFailed' };

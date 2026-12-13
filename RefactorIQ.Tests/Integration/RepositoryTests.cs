@@ -72,7 +72,7 @@ public class RepositoryTests(IntegrationFixture fixture)
 
         await using var verify = fixture.CreateContext();
         Assert.False(await verify.Analyses.AnyAsync(candidate => candidate.FileName == fileName)); // neither the analysis...
-        Assert.False(await verify.Users.AnyAsync(candidate => candidate.Id == analysis.User.Id && candidate.Id != 0)); // ...nor its user
+        Assert.False(await ExistsAsync(analysis.User.NormalizedUserName)); // ...nor its user
     }
 
     [Fact]
@@ -115,6 +115,7 @@ public class RepositoryTests(IntegrationFixture fixture)
         var found = await repository.GetOwnedWithDetailsAsync(analysis.Id, owner.Id, CancellationToken.None);
         Assert.NotNull(found);
         Assert.Equal(3, found.CodeSmells.Count);
+        Assert.Equal(["RF001", "RF002", "RF003"], found.CodeSmells.Select(smell => smell.RuleId)); // position, then rule id
         Assert.All(found.CodeSmells, smell => Assert.Single(smell.Suggestions));
         Assert.Null(await repository.GetOwnedWithDetailsAsync(analysis.Id, stranger.Id, CancellationToken.None));
     }

@@ -24,6 +24,21 @@ test.describe('Analysis and refactoring', () => {
     await expect(page.getByTestId(analyzer.fileNameInput)).toHaveValue(SAMPLE_FILE_NAME); // the draft is untouched
   });
 
+  test('4b. a file that is not UTF-8 text is refused instead of being silently altered', async ({ page }) => {
+    await uploadSample(page);
+
+    // "// ş ğ" saved in the Windows-1254 code page: these two bytes are not valid UTF-8.
+    await page.getByTestId(analyzer.fileUpload).setInputFiles({
+      name: 'Legacy.cs',
+      mimeType: 'text/plain',
+      buffer: Buffer.concat([Buffer.from('// ', 'ascii'), Buffer.from([0xfe, 0x20, 0xf0]), Buffer.from('\nclass Legacy { }\n', 'ascii')]),
+    });
+
+    await expect(page.getByTestId(testIds.ui.toast('error'))).toBeVisible();
+    await expect(page.getByTestId(analyzer.fileNameInput)).toHaveValue(SAMPLE_FILE_NAME);
+    await expect(page.getByTestId(analyzer.editor)).toContainText('IsReady');
+  });
+
   test('5-6. the code is really analysed and the problems are listed', async ({ page }) => {
     const id = await analyzeSample(page);
     const stored = await storedAnalysis(page, id);
@@ -91,6 +106,29 @@ test.describe('Analysis and refactoring', () => {
     await expect(page.getByTestId(testIds.ui.toast('info'))).toBeVisible();
     const again = await storedAnalysis(page, id);
     expect(again.refactoredCode).toBe(applied.refactoredCode);
+  });
+
+  test('8c. going back to a refactored analysis does not overwrite a new draft', async ({ page }) => {
+    await analyzeSample(page);
+    await page.getByTestId(analyzer.applyAllButton).click();
+    await expect(page.getByTestId(analyzer.appliedCount)).toHaveText('3');
+
+    await page.getByTestId(analyzer.newButton).click();
+    await page.waitForURL(/\/analyzer$/);
+    await page.getByTestId(analyzer.fileUpload).setInputFiles({
+      name: 'Draft.cs',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('public class DraftMarker { }\n', 'utf8'),
+    });
+    await expect(page.getByTestId(analyzer.editor)).toContainText('DraftMarker');
+
+    await page.goBack();
+    await expect(page.getByTestId(analyzer.summary)).toBeVisible();
+    await page.goForward();
+
+    await expect(page.getByTestId(analyzer.fileNameInput)).toHaveValue('Draft.cs');
+    await expect(page.getByTestId(analyzer.editor)).toContainText('DraftMarker');
+    await expect(page.getByTestId(analyzer.editor)).not.toContainText('IsReady');
   });
 
   test('8b. a single fix is applied on its own', async ({ page }) => {

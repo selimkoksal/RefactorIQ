@@ -12,6 +12,11 @@ namespace RefactorIQ.Business.Mapping;
 /// </summary>
 public static class AnalysisMapper
 {
+    // Display texts are cut to the size of their database columns (CodeSmellConfiguration,
+    // RefactoringSuggestionConfiguration). The fix itself is always recomputed from the original code.
+    private const int MaxDescriptionLength = 1000;
+    private const int MaxSuggestedSnippetLength = 2000;
+
     public static AnalysisDetailDto ToDetail(Analysis analysis)
     {
         var smells = Ordered(analysis.CodeSmells).Select(ToDto).ToList();
@@ -81,7 +86,7 @@ public static class AnalysisMapper
             RuleName = rule.Name,
             Category = rule.Category,
             Severity = rule.Severity,
-            Description = finding.Message,
+            Description = Truncate(finding.Message, MaxDescriptionLength),
             MessageArgsJson = JsonSerializer.Serialize(finding.MessageArgs),
             StartLine = finding.Location.StartLine,
             StartColumn = finding.Location.StartColumn,
@@ -101,7 +106,7 @@ public static class AnalysisMapper
             Kind = finding.IsAutoFixable ? SuggestionKind.Automatic : SuggestionKind.Manual,
             Description = rule.Suggestion,
             OriginalSnippet = finding.Snippet,
-            SuggestedSnippet = finding.SuggestedSnippet,
+            SuggestedSnippet = finding.SuggestedSnippet is null ? null : Truncate(finding.SuggestedSnippet, MaxSuggestedSnippetLength),
             // "Advisory" = guidance for the developer; there is nothing the tool could apply.
             AppliedStatus = finding.IsAutoFixable ? RefactoringStatus.Pending : RefactoringStatus.Advisory,
             // Without a compiling source nothing can be validated, and the UI must say so.
@@ -114,6 +119,9 @@ public static class AnalysisMapper
 
     public static IEnumerable<CodeSmell> Ordered(IEnumerable<CodeSmell> smells) =>
         smells.OrderBy(smell => smell.SpanStart).ThenBy(smell => smell.SpanLength).ThenBy(smell => smell.RuleId, StringComparer.Ordinal);
+
+    private static string Truncate(string text, int maxLength) =>
+        text.Length <= maxLength ? text : text[..maxLength];
 
     private static IReadOnlyList<SourceDiagnosticDto> ReadDiagnostics(string? json) =>
         string.IsNullOrEmpty(json) ? [] : JsonSerializer.Deserialize<List<SourceDiagnosticDto>>(json) ?? [];

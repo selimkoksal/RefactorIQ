@@ -28,11 +28,6 @@ public abstract class RefactoringRuleBase : IRefactoringRule
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             var decision = Evaluate(node, context.Model, context.CancellationToken);
-            if (decision.Safety == FixSafety.NotApplicable)
-            {
-                continue;
-            }
-
             var (message, args) = Describe(node);
             var suggestedText = decision.Safety == FixSafety.Safe
                 ? CreateReplacement(node, context.Model).ToString()

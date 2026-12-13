@@ -12,7 +12,9 @@ public static class DataAccessServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddDataAccess(this IServiceCollection services)
     {
-        // Open generic registration: IGenericRepository<Anything> resolves to GenericRepository<Anything>.
+        // Open generic registration: IGenericRepository<Anything> resolves to GenericRepository<Anything>, so an
+        // entity without special queries needs no repository class of its own. The services use the specific
+        // repositories below, which inherit the generic one.
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IAnalysisRepository, AnalysisRepository>();

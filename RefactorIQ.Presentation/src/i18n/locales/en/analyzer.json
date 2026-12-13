@@ -23,7 +23,7 @@
   "upload": {
     "wrongExtension": "Only {{extensions}} files can be uploaded for this language.",
     "tooLarge": "The source code is too large: the limit is {{limit}} characters.",
-    "readFailed": "The file could not be read."
+    "readFailed": "The file could not be read. Make sure it is saved as UTF-8 text."
   },
   "editor": {
     "source": "Source code",

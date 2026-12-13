@@ -11,6 +11,7 @@ namespace RefactorIQ.Business.Services;
 /// History and refactoring services both go through it, so the rule cannot be forgotten in one of them.
 /// </summary>
 public class OwnedAnalysisReader(IAnalysisRepository analyses, ICurrentUser currentUser, IAuditLogService audit)
+    : IOwnedAnalysisReader
 {
     public async Task<Analysis> GetAsync(int id, CancellationToken cancellationToken)
     {

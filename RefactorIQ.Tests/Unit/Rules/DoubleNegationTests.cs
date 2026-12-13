@@ -154,6 +154,48 @@ public class DoubleNegationTests
     }
 
     [Fact]
+    public void Negation_captured_as_a_parenthesised_argument_is_not_fixed()
+    {
+        var source = """
+            using System.Runtime.CompilerServices;
+            public class Sample
+            {
+                public string Run(bool flag) => Describe((!!flag));
+
+                private static string Describe(bool condition, [CallerArgumentExpression(nameof(condition))] string text = "") => text;
+            }
+            """;
+
+        var finding = Assert.Single(FindingsOf(source, RuleId));
+        Assert.Equal(ReasonCodes.CallerArgumentExpression, finding.NotFixableReason);
+        Assert.Equal(source, RefactorAll(source).RefactoredSource);
+    }
+
+    [Fact]
+    public void Negation_inside_a_lambda_stored_as_LambdaExpression_is_not_fixed()
+    {
+        var source = """
+            using System.Linq.Expressions;
+            public class Sample
+            {
+                public LambdaExpression Build() => (bool flag) => !!flag;
+            }
+            """;
+
+        var finding = Assert.Single(FindingsOf(source, RuleId));
+        Assert.Equal(ReasonCodes.InsideExpressionTree, finding.NotFixableReason);
+        Assert.Equal(source, RefactorAll(source).RefactoredSource);
+    }
+
+    [Fact]
+    public void Explicit_cast_stays_part_of_the_operand()
+    {
+        var source = InMethod("return !!(bool)boxed;", parameters: "object boxed");
+
+        Assert.Equal(InMethod("return (bool)boxed;", parameters: "object boxed"), RefactorAll(source).RefactoredSource);
+    }
+
+    [Fact]
     public void Boxing_conversion_of_the_whole_expression_is_unchanged()
     {
         var source = InMethod("object boxed = !!flag; return boxed;", "object");

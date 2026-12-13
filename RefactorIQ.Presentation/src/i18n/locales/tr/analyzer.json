@@ -23,7 +23,7 @@
   "upload": {
     "wrongExtension": "Bu dil için yalnızca {{extensions}} uzantılı dosyalar yüklenebilir.",
     "tooLarge": "Kaynak kod çok büyük: sınır {{limit}} karakterdir.",
-    "readFailed": "Dosya okunamadı."
+    "readFailed": "Dosya okunamadı. Dosyanın UTF-8 metin olarak kaydedildiğinden emin olun."
   },
   "editor": {
     "source": "Kaynak kod",
@@ -114,8 +114,8 @@
   },
   "result": {
     "label": "Son işlemin sonucu",
-    "applyTitle": "Son uygulama",
-    "undoTitle": "Son geri alma",
+    "applyTitle": "Son uygulama işlemi",
+    "undoTitle": "Son geri alma işlemi",
     "applied": "Uygulanan: {{applied}}",
     "rejected": "Reddedilen: {{rejected}}",
     "passes": "Geçiş sayısı: {{passes}}",

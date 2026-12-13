@@ -30,7 +30,7 @@
     "stale_preview": "Analiz değiştiği için önizleme güncel değil. Uygulamadan önce yeni önizlemeyi inceleyin."
   },
   "concurrency": {
-    "conflict": "Bu analiz bu sırada değiştirildi. En güncel sürümü inceleyip tekrar deneyin."
+    "conflict": "Bu analiz bu arada değiştirildi. En güncel sürümü inceleyip tekrar deneyin."
   },
   "server": {
     "not_found": "İstenen adres sunucuda bulunamadı.",

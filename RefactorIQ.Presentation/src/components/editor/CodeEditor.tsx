@@ -123,7 +123,14 @@ export function CodeEditor({
         theme={MONACO_THEME}
         options={options}
         loading={<Spinner label={t('editor.loading')} />}
-        onChange={(next) => onChange?.(next ?? '')}
+        onChange={(next) => {
+          // The wrapper replaces the text of a read-only editor with setValue, which Monaco reports like an
+          // edit. Only a change made by the user counts, and a read-only editor cannot be edited by the user.
+          if (editor?.getOption(monaco.editor.EditorOption.readOnly)) {
+            return;
+          }
+          onChange?.(next ?? '');
+        }}
         onMount={setEditor}
       />
     </div>

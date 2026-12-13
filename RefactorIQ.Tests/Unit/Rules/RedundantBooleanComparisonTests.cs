@@ -125,6 +125,71 @@ public class RedundantBooleanComparisonTests
     }
 
     [Theory]
+    [InlineData("Describe((flag == true))")] // parenthesised argument
+    [InlineData("(flag == true).Explain()")] // receiver of an extension method
+    [InlineData("new Probe()[flag == true]")] // indexer argument
+    public void Comparison_captured_through_any_argument_shape_is_not_fixed(string call)
+    {
+        var source = """
+            using System.Runtime.CompilerServices;
+            public class Sample
+            {
+                public string Run(bool flag) => CALL;
+
+                private static string Describe(bool condition, [CallerArgumentExpression(nameof(condition))] string text = "") => text;
+            }
+
+            public class Probe
+            {
+                public string this[bool condition, [CallerArgumentExpression(nameof(condition))] string text = ""] => text;
+            }
+
+            public static class ProbeExtensions
+            {
+                public static string Explain(this bool condition, [CallerArgumentExpression(nameof(condition))] string text = "") => text;
+            }
+            """.Replace("CALL", call, StringComparison.Ordinal);
+
+        Assert.True(Analyze(source).Validation.CompilationValid);
+        var finding = Assert.Single(FindingsOf(source, RuleId));
+        Assert.Equal(ReasonCodes.CallerArgumentExpression, finding.NotFixableReason);
+        Assert.Equal(source, RefactorAll(source).RefactoredSource);
+    }
+
+    [Fact]
+    public void Argument_of_an_ordinary_parameter_is_still_fixed_next_to_a_captured_one()
+    {
+        var source = """
+            using System.Runtime.CompilerServices;
+            public class Sample
+            {
+                public string Run(bool flag) => Describe(flag, (flag == true));
+
+                private static string Describe(bool condition, bool other, [CallerArgumentExpression(nameof(condition))] string text = "") => text;
+            }
+            """;
+
+        Assert.Contains("Describe(flag, (flag));", RefactorAll(source).RefactoredSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Comparison_inside_a_lambda_stored_as_LambdaExpression_is_not_fixed()
+    {
+        var source = """
+            using System.Linq.Expressions;
+            public class Sample
+            {
+                public LambdaExpression Build() => (bool flag) => flag == true;
+            }
+            """;
+
+        Assert.True(Analyze(source).Validation.CompilationValid);
+        var finding = Assert.Single(FindingsOf(source, RuleId));
+        Assert.Equal(ReasonCodes.InsideExpressionTree, finding.NotFixableReason);
+        Assert.Equal(source, RefactorAll(source).RefactoredSource);
+    }
+
+    [Theory]
     [InlineData("return flag /* keep me */ == true;")]
     [InlineData("return flag ==\n#if DEBUG\n            true;\n#else\n            false;\n#endif")]
     public void Comparison_containing_a_comment_or_directive_is_not_fixed(string body)

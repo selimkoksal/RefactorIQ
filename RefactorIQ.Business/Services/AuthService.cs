@@ -63,7 +63,8 @@ public class AuthService(
 
         if (user is null || verification == PasswordVerificationResult.Failed)
         {
-            // The same answer for "unknown user" and "wrong password", so user names cannot be probed.
+            // The same status and message for "unknown user" and "wrong password": the answer does not say
+            // which one was wrong. (Registration still reports a taken name, by design.)
             await audit.WriteAsync(AuditAction.LoginFailed, false, "Invalid credentials.", userId: user?.Id, userName: login);
             throw new InvalidCredentialsException();
         }
@@ -100,8 +101,9 @@ public class AuthService(
 
     private AuthResponse ToResponse(User user)
     {
-        var token = tokenService.CreateToken(user);
-        return new AuthResponse(token.Value, token.ExpiresAtUtc, ToDto(user));
+        var dto = ToDto(user);
+        var token = tokenService.CreateToken(dto);
+        return new AuthResponse(token.Value, token.ExpiresAtUtc, dto);
     }
 
     // The entity (with its password hash) never leaves this layer; only this DTO does.

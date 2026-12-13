@@ -25,7 +25,7 @@
     "caption": "En son yaptığınız analizler",
     "findings": "Bulgu",
     "applied": "Uygulanan",
-    "empty": "Gösterilecek yeni bir analiz yok."
+    "empty": "Gösterilecek son analiz yok."
   },
   "empty": {
     "title": "Henüz analiz yok",

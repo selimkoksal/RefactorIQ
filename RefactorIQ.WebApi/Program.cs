@@ -131,10 +131,6 @@ builder.Services.AddSwaggerGen(options =>
     {
         [new OpenApiSecuritySchemeReference("bearer", document)] = []
     });
-    foreach (var xmlFile in Directory.EnumerateFiles(AppContext.BaseDirectory, "RefactorIQ.*.xml"))
-    {
-        options.IncludeXmlComments(xmlFile);
-    }
 });
 
 // Catches lifetime mistakes (e.g. a Singleton that captures a Scoped service) at start-up instead of at run time.
@@ -155,9 +151,15 @@ if (!await StartupTasks.PrepareDatabaseAsync(app))
 app.UseExceptionHandler();
 app.Use(async (context, next) =>
 {
-    context.Response.Headers.XContentTypeOptions = "nosniff";
-    context.Response.Headers.XFrameOptions = "DENY";
-    context.Response.Headers["Referrer-Policy"] = "no-referrer";
+    // Set just before the response is sent: the exception handler clears headers that were set earlier,
+    // and error responses must carry them too.
+    context.Response.OnStarting(() =>
+    {
+        context.Response.Headers.XContentTypeOptions = "nosniff";
+        context.Response.Headers.XFrameOptions = "DENY";
+        context.Response.Headers["Referrer-Policy"] = "no-referrer";
+        return Task.CompletedTask;
+    });
     await next();
 });
 

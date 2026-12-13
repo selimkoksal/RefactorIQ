@@ -145,7 +145,24 @@ public class AuthApiTests(IntegrationFixture fixture)
     }
 
     [Fact]
-    public async Task A_disabled_account_can_neither_log_in_nor_keep_using_its_token()
+    public async Task Login_names_with_control_characters_are_refused_before_any_query_or_log_entry()
+    {
+        var client = fixture.Factory.CreateClient();
+
+        foreach (var login in new[] { "admin\nforged log line", "admin\0", "tab\there" })
+        {
+            var response = await client.PostAsync("/api/auth/login", new LoginRequest(login, IntegrationFixture.NewPassword()));
+
+            await response.AssertProblemAsync(HttpStatusCode.BadRequest, ErrorCodes.ValidationFailed);
+        }
+
+        await using var context = fixture.CreateContext();
+        Assert.False(await context.AuditLogs.AnyAsync(log => log.UserName != null && log.UserName.StartsWith("admin\n")));
+    }
+
+    // Stateless JWT: a token issued earlier stays valid on other endpoints until it expires (documented limit).
+    [Fact]
+    public async Task A_disabled_account_cannot_log_in_and_its_session_is_not_restored()
     {
         var session = await fixture.RegisterAsync();
         await using (var context = fixture.CreateContext())
@@ -179,7 +196,7 @@ public class AuthApiTests(IntegrationFixture fixture)
     public async Task Tokens_that_are_forged_expired_or_meant_for_another_audience_are_rejected()
     {
         var session = await fixture.RegisterAsync();
-        var user = new User { Id = session.User.Id, UserName = session.User.UserName, Role = UserRole.Admin };
+        var user = session.User with { Role = nameof(UserRole.Admin) };
 
         string Token(Action<JwtOptions> change)
         {

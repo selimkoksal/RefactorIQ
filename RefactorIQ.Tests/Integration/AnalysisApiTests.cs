@@ -124,6 +124,53 @@ public class AnalysisApiTests(IntegrationFixture fixture)
     }
 
     [Fact]
+    public async Task Binary_data_sent_as_source_gets_a_controlled_error_and_is_not_stored()
+    {
+        var session = await fixture.RegisterAsync();
+
+        // PostgreSQL cannot store the NUL character; without the check this request ended in a 500.
+        var response = await session.Client.PostAsync("/api/analyses", new CreateAnalysisRequest("csharp", "Binary.cs", "class A { }\0"));
+        var history = await (await session.Client.GetAsync("/api/analyses")).ReadAsync<PagedResult<AnalysisSummaryDto>>();
+
+        await response.AssertProblemAsync(HttpStatusCode.BadRequest, ErrorCodes.ValidationFailed);
+        Assert.Equal(0, history.TotalCount);
+    }
+
+    [Fact]
+    public async Task A_very_long_fixable_expression_is_analysed_and_stored_with_a_shortened_suggestion()
+    {
+        var session = await fixture.RegisterAsync();
+        var call = "Check(" + string.Join(", ", Enumerable.Repeat("1", 900)) + ")"; // about 2 700 characters
+        var source = "public class A\n{\n    static bool Check(params int[] values) => values.Length > 0;\n\n"
+            + "    public bool F()\n    {\n        return " + call + " == true;\n    }\n}\n";
+
+        var analysis = await IntegrationFixture.AnalyzeAsync(session, source, "Long.cs");
+        var applied = await (await session.Client.PostAsync(
+            $"/api/analyses/{analysis.Id}/refactor/apply", new RefactorRequest("all", null, analysis.Version, null))).ReadAsync<RefactoringResultDto>();
+
+        var smell = Assert.Single(analysis.Smells);
+        Assert.Equal("RF001", smell.RuleId);
+        Assert.True(smell.IsAutoFixable);
+        Assert.Equal(2000, Assert.Single(smell.Suggestions).SuggestedSnippet!.Length); // display text only
+        Assert.Contains("return " + call + ";", applied.Analysis.RefactoredCode, StringComparison.Ordinal); // the fix itself is complete
+    }
+
+    [Fact]
+    public async Task An_absurd_page_number_returns_an_empty_page_instead_of_an_error()
+    {
+        var session = await fixture.RegisterAsync();
+        await IntegrationFixture.AnalyzeAsync(session, "class A { }", "One.cs");
+        var admin = await fixture.LoginAdminAsync();
+
+        var history = await (await session.Client.GetAsync("/api/analyses?page=2147483647")).ReadAsync<PagedResult<AnalysisSummaryDto>>();
+        var logs = await (await admin.Client.GetAsync("/api/admin/logs?page=2147483647&pageSize=200")).ReadAsync<PagedResult<AuditLogDto>>();
+
+        Assert.Empty(history.Items);
+        Assert.Equal(1, history.TotalCount);
+        Assert.Empty(logs.Items);
+    }
+
+    [Fact]
     public async Task File_name_is_reduced_to_a_safe_display_name()
     {
         var session = await fixture.RegisterAsync();

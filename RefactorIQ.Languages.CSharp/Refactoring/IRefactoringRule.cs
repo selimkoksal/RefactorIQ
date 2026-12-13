@@ -14,7 +14,7 @@ public interface IRefactoringRule : ICodeSmellDetector
     /// <summary>Purely syntactic test: does this node have the shape the rule looks for?</summary>
     bool IsMatch(SyntaxNode node);
 
-    /// <summary>Semantic preconditions: is rewriting this node safe, unsafe (and why), or not a smell at all?</summary>
+    /// <summary>Semantic preconditions: is rewriting this node safe, or unsafe (and why)?</summary>
     FixDecision Evaluate(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken);
 
     /// <summary>Builds the replacement node. Must be pure: same input, same output, nothing else touched.</summary>

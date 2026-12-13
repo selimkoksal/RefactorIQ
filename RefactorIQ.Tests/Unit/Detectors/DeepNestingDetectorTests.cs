@@ -38,6 +38,41 @@ public class DeepNestingDetectorTests
     }
 
     [Fact]
+    public void Top_level_statements_are_measured_like_a_method_body()
+    {
+        // A pasted snippet or a modern console program has no class and no method around its statements.
+        var source = """
+            using System;
+
+            int[] numbers = { 5, 3, 8 };
+            foreach (var first in numbers)
+            {
+                foreach (var second in numbers)
+                {
+                    if (first > second)
+                    {
+                        if (first % 2 == 0) { Console.WriteLine(first); }
+                    }
+                }
+            }
+
+            static int Deep(int number)
+            {
+                if (number > 1) { if (number > 2) { if (number > 3) { if (number > 4) { return number; } } } }
+                return 0;
+            }
+            """;
+
+        var findings = FindingsOf(source, RuleId);
+
+        Assert.Equal(2, findings.Count);
+        Assert.Equal("if (first % 2 == 0)", findings[0].Snippet);
+        Assert.Equal("top-level statements", findings[0].MessageArgs["name"]);
+        Assert.Equal("if (number > 4)", findings[1].Snippet);
+        Assert.Equal("Deep", findings[1].MessageArgs["name"]); // a top-level local function is reported once, under its own name
+    }
+
+    [Fact]
     public void Deeper_levels_inside_a_reported_region_are_not_reported_again()
     {
         var finding = Assert.Single(FindingsOf(Nested(6), RuleId));

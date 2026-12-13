@@ -2,7 +2,7 @@
 
 Single source of truth for where the project stands. Updated at the end of every phase. A new session should read this file, then `CLAUDE.md`, then `docs/IMPLEMENTATION_PLAN.md`.
 
-**Last updated:** 2026-12-13 · **Current phase:** 5 Independent review (in progress) · **Deadline:** presentation in ~2 days
+**Last updated:** 2026-12-13 · **Current phase:** 6 Delivery (documentation, diagrams, presentation) in progress · **Deadline:** presentation in ~2 days
 
 ## Phase overview
 
@@ -14,8 +14,8 @@ Single source of truth for where the project stands. Updated at the end of every
 | 2 | Vertical slice: entities, migration, repositories + UoW + concurrency, Business services, WebApi | Done |
 | 3 | Frontend (foundation, pages, i18n) + integration and architecture tests | Done |
 | 4 | Playwright E2E, Start/Stop/Test/Reset scripts, first full evidence run | Done |
-| 5 | Independent review by seven specialised reviewers, verified fixes, re-test | Not started |
-| 6 | README, Turkish documentation, diagrams, Q&A, demo script, PowerPoint, final report | Not started |
+| 5 | Independent review by nine specialised reviewers, each finding re-checked by a separate skeptic, verified fixes, re-test | Done |
+| 6 | README, Turkish documentation, diagrams, Q&A, demo script, PowerPoint, final report | In progress |
 
 ## Completed tasks
 
@@ -27,15 +27,22 @@ Single source of truth for where the project stands. Updated at the end of every
 
 - **4** `Scripts/Start.ps1` (presentation mode: one process on port 5080 serving the built UI; `-Dev`: API + Vite), `Stop.ps1` (only processes recorded with pid + start time, and our own cluster), `Test.ps1` (build, three test categories, lint, frontend build, secret scan, E2E; real counts into `Evidence/<timestamp>/summary.txt`), `ResetDemoData.ps1` (demo accounts' rows only, database-name guard, confirmation), `Start.cmd` / `Stop.cmd`. Playwright E2E: 18 tests covering the 13 required scenarios, run in Chrome against a separate API instance (port 5081) on the test database. Every audited event is now also written to the application log (identifiers only).
 
+- **5** Independent review: nine reviewers (architecture, Roslyn safety, Roslyn engine, security, database, frontend, tests, academic requirements, scripts) worked read-only; a separate skeptic per area tried to refute every finding. Result: 58 findings - 38 confirmed to fix, 16 to document as limits, 3 ignored, 1 refuted. All 38 were fixed with minimal changes and covered by tests:
+  - *Refactoring safety:* the `[CallerArgumentExpression]` guard now walks the operation tree (parenthesised arguments, extension receivers, indexers were bypassing it); the expression-tree guard also recognises `LambdaExpression`; RF007 measures top-level statements.
+  - *Untrusted input:* source with a NUL character is refused (400), display texts are cut to their column size, absurd page numbers no longer overflow, login names with control characters are refused. Each of these used to end in HTTP 500.
+  - *Requirements / layering:* audit events `AnalysisStarted` and `RefactoringRequested` are written; `ITokenService` takes a `UserDto` (the entity stays in Business); `IOwnedAnalysisReader` interface; security headers also on error responses; dead members removed.
+  - *Frontend:* sign-out no longer keeps the previous user's return address; a read-only editor cannot overwrite a draft on Back navigation; non-UTF-8 uploads are refused; four Turkish texts corrected.
+  - *Scripts:* the secret scan fails when nothing was scanned; `Start.cmd`/`Stop.cmd` keep the window open on failure; mode mix-up, stale pid record, Node version and `pg_ctl stop` exit code are checked.
+  - *Tests:* the three missing cells of the RF001-RF003 safety matrix, the engine's final compilation gate, a real 500 path without internal details, corrected parser-overflow inputs, two vacuous repository assertions.
+
 ## Remaining tasks
 
-- Phase 5: seven-reviewer review with verified fixes.
 - Phase 6: README, Turkish documentation, diagrams, Q&A, demo script, PowerPoint, final report.
 - Before delivery: remove the throw-away accounts created during manual verification from the main database (`smoke_*`, `other_*`, `uitest_*`).
 
 ## Architectural decisions
 
-Recorded in `docs/ARCHITECTURE.md` §3 (D1–D26). Added during phases 0.2–2: D18 two-layer parser stack protection, D19 Business-level analysis runner instead of a middleware limiter, D20 meaning of `Passes`, D21 single ownership check, D22 authenticated-by-default, D23 `--migrate` mode, D24 transitive security pin, D25 provider-neutral DataAccess, D26 handling of the cluster's superuser password.
+Recorded in `docs/ARCHITECTURE.md` §3 (D1–D29). Added during phases 0.2–2: D18 two-layer parser stack protection, D19 Business-level analysis runner instead of a middleware limiter, D20 meaning of `Passes`, D21 single ownership check, D22 authenticated-by-default, D23 `--migrate` mode, D24 transitive security pin, D25 provider-neutral DataAccess, D26 handling of the cluster's superuser password. Added in phase 5: D27 why Business may use `PasswordHasher<User>` (package `Microsoft.Extensions.Identity.Core`, no web framework reference), D28 `ITokenService` receives a DTO, D29 display texts cut to column size and NUL characters refused.
 
 ## Environment facts (verified 2026-12-13)
 
@@ -54,6 +61,14 @@ Resolved package versions: EF Core 10.0.16 · Npgsql.EntityFrameworkCore.Postgre
 
 - A fix rejected by validation in pass 1 is evaluated (and rejected) again in pass 2 when other fixes changed the tree. Harmless: the result is the same; only the fix list shows the rejection per pass.
 - Roslyn's parser cannot be cancelled inside its deep-nesting loops; the worst accepted input (nesting 500) parses in about 9 s, below the 15 s limit.
+- Overload resolution of deeply nested lambdas (about 370 characters of hostile input) is exponential and cannot be cancelled: the caller gets 408, the analysis slot stays occupied until the work ends, and four such requests make analysis answer 429 until restart. Accepted for a local single-user tool.
+- At most 2 000 findings are stored per analysis; `AnalysisResult.Truncated` records the cut but it is not shown in the UI.
+- A fix that replaces a value expression by the variable itself can change behaviour for `in` arguments / struct receivers that mutate the same variable, and changes the inferred element name inside a tuple literal; not detected by the semantic snapshot.
+- A few shapes (`return(x)==true;`, `return!!x;`, `(a == true)!`) are offered as fixable and then rejected by structural validation (code unchanged, reason shown).
+- History search is case-insensitive for ASCII letters only (cluster locale C).
+- Tracked file names must be ASCII: the secret scan reads `git ls-files` output.
+- The tool reports its own code too (2 Long Method, 8 Long Parameter List findings).
+The same list, with explanations, is in `docs/ARCHITECTURE.md` §7.
 
 ## Technical risks
 
@@ -80,7 +95,8 @@ Resolved package versions: EF Core 10.0.16 · Npgsql.EntityFrameworkCore.Postgre
 
 First E2E run had one failure and the secret scan one finding; both were wrong expectations of the new checks (the UI shows the translated label "Unauthorized access"; the scan pattern matched `wrongPassword = ...` in a test) and were corrected, not hidden.
 
+| 2026-12-13, end of phase 5 | `Scripts\Test.ps1` (everything, after the review fixes) | Build PASS · **Unit 274 · Integration 94 · Architecture 33** · lint PASS · frontend build PASS · secret scan PASS (405 files) · **E2E 21 passed, 0 failed, 0 skipped** → 422 tests (`Evidence/20261213-125739/summary.txt`) |
+
 ## Next steps
 
-1. Phase 5: independent review in seven areas, each finding verified before it is fixed; re-run `Scripts\Test.ps1`.
-2. Phase 6: documentation, diagrams, presentation, final evidence and delivery report.
+1. Phase 6: documentation, diagrams, presentation, final evidence and delivery report.

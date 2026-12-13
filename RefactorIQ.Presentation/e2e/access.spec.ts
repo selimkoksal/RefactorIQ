@@ -37,6 +37,32 @@ test.describe('Access control and audit log', () => {
     expect((await apiGet(page, '/api/admin/logs')).status()).toBe(403); // the server decides, not the route guard
   });
 
+  test('12d. signing out forgets the page: the next user starts on their own dashboard', async ({ page }) => {
+    const next = await register(page, newAccount('next'));
+    await logout(page);
+    await register(page, newAccount('owner'));
+    await analyzeSample(page);
+    await logout(page); // signed out while looking at /analyzer/<id>
+
+    // No page.goto here: the login page is used exactly as the sign-out left it.
+    await page.getByTestId(testIds.login.userNameOrEmail).fill(next.userName);
+    await page.getByTestId(testIds.login.password).fill(next.password);
+    await page.getByTestId(testIds.login.submit).click();
+
+    await expect(page.getByTestId(testIds.pages.dashboard)).toBeVisible();
+    await expect(page.getByTestId(testIds.ui.errorState)).toHaveCount(0);
+    expect(new URL(page.url()).pathname).toBe('/');
+
+    // A deep link opened while signed out is still honoured after signing in.
+    await logout(page);
+    await page.goto('/history');
+    await expect(page.getByTestId(testIds.pages.login)).toBeVisible();
+    await page.getByTestId(testIds.login.userNameOrEmail).fill(next.userName);
+    await page.getByTestId(testIds.login.password).fill(next.password);
+    await page.getByTestId(testIds.login.submit).click();
+    await expect(page.getByTestId(testIds.pages.history)).toBeVisible();
+  });
+
   test('13. the administrator sees the audit log, including a refused access attempt', async ({ page }) => {
     // Something worth auditing: one user tries to read the analysis of another.
     await register(page, newAccount('victim'));

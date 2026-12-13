@@ -72,6 +72,7 @@ function Stop-Cluster {
     if (-not (Test-ClusterRunning)) { Write-Ok 'PostgreSQL cluster is not running.'; return }
     $pgCtl = Join-Path (Get-PgBin) 'pg_ctl.exe'
     & $pgCtl stop -D $script:PgDataDir -m fast -w -s
+    if ($LASTEXITCODE -ne 0) { throw "PostgreSQL did not stop. See $($script:PgLogFile)." }
     Write-Ok 'PostgreSQL cluster stopped.'
 }
 
@@ -173,11 +174,12 @@ function Save-ProcessRecord([string]$Name, [Diagnostics.Process]$Process) {
 function Get-OwnProcess([string]$Name) {
     # Returns the process these scripts started under this name, or $null.
     # A process id alone is not trusted: Windows reuses ids, so the start time must match as well.
+    # StartTime is empty for a protected system process that reuses the id - and that is never our process.
     $file = Get-ProcessRecordFile $Name
     if (-not (Test-Path $file)) { return $null }
     $record = Get-Content -Raw -Path $file | ConvertFrom-Json
     $process = Get-Process -Id $record.Id -ErrorAction SilentlyContinue
-    if ($process -and -not $process.HasExited -and $process.StartTime.ToUniversalTime().Ticks -eq [long]$record.StartTicks) { return $process }
+    if ($process -and $process.StartTime -and -not $process.HasExited -and $process.StartTime.ToUniversalTime().Ticks -eq [long]$record.StartTicks) { return $process }
     Remove-Item -Force $file
     return $null
 }

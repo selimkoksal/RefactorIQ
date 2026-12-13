@@ -29,17 +29,13 @@ public enum FixSafety
     Unsafe,
 
     /// <summary>The rule has no automatic fix; the developer must refactor manually.</summary>
-    Manual,
-
-    /// <summary>The code only looks like the pattern; it is not reported at all.</summary>
-    NotApplicable
+    Manual
 }
 
 public readonly record struct FixDecision(FixSafety Safety, string? ReasonCode)
 {
     public static readonly FixDecision Safe = new(FixSafety.Safe, null);
     public static readonly FixDecision Manual = new(FixSafety.Manual, ReasonCodes.ManualRefactoringRequired);
-    public static readonly FixDecision NotApplicable = new(FixSafety.NotApplicable, null);
 
     public static FixDecision Unsafe(string reasonCode) => new(FixSafety.Unsafe, reasonCode);
 }

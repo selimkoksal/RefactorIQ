@@ -4,7 +4,7 @@ using RefactorIQ.Common.Entities;
 namespace RefactorIQ.DataAccess.Interfaces;
 
 /// <summary>
-/// The operations every entity needs - and nothing more (Interface Segregation).
+/// The basic operations shared by all repositories, kept small on purpose (Interface Segregation).
 /// Repositories never save: the caller commits once through <see cref="IUnitOfWork"/>,
 /// so one business operation is one database transaction.
 /// </summary>
@@ -21,6 +21,10 @@ public interface IGenericRepository<TEntity>
 
     void Add(TEntity entity);
 
+    /// <summary>
+    /// Only for an entity that this DbContext did not load (detached). Entities read through a repository are
+    /// tracked: a service changes them and calls <see cref="IUnitOfWork.SaveChangesAsync"/>, nothing else.
+    /// </summary>
     void Update(TEntity entity);
 
     void Remove(TEntity entity);

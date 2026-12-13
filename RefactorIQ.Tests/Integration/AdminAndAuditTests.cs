@@ -59,7 +59,10 @@ public class AdminAndAuditTests(IntegrationFixture fixture)
             .ReadAsync<PagedResult<AuditLogDto>>();
 
         Assert.Equal(
-            ["AnalysisDeleted", "RefactoringUndone", "RefactoringApplied", "AnalysisCompleted", "LoginSucceeded", "UserRegistered"],
+            [
+                "AnalysisDeleted", "RefactoringUndone", "RefactoringApplied", "RefactoringRequested",
+                "AnalysisCompleted", "AnalysisStarted", "LoginSucceeded", "UserRegistered"
+            ],
             page.Items.Select(entry => entry.Action)); // newest first
         Assert.All(page.Items, entry => Assert.True(entry.Success));
         Assert.Equal(analysis.Id, Assert.Single(onlyApplied.Items).EntityId);

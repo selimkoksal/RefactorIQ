@@ -48,8 +48,21 @@ internal static class SyntaxGuards
             }
 
             if (ancestor is LambdaExpressionSyntax lambda
-                && model.GetTypeInfo(lambda, cancellationToken).ConvertedType is INamedTypeSymbol { Name: "Expression" } converted
-                && converted.ContainingNamespace.ToDisplayString() == "System.Linq.Expressions")
+                && IsExpressionTreeType(model.GetTypeInfo(lambda, cancellationToken).ConvertedType))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Expression&lt;T&gt; derives from LambdaExpression, which derives from Expression: all three hold a tree.</summary>
+    private static bool IsExpressionTreeType(ITypeSymbol? type)
+    {
+        for (var current = type; current is not null; current = current.BaseType)
+        {
+            if (current.Name == "Expression" && current.ContainingNamespace.ToDisplayString() == "System.Linq.Expressions")
             {
                 return true;
             }
@@ -64,14 +77,16 @@ internal static class SyntaxGuards
     /// </summary>
     public static bool IsObservedByCallerArgumentExpression(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken)
     {
-        foreach (var argument in node.Ancestors().OfType<ArgumentSyntax>())
-        {
-            if (model.GetOperation(argument, cancellationToken) is not IArgumentOperation { Parameter: { } parameter })
-            {
-                continue;
-            }
+        // The operation tree is walked instead of the syntax tree: it also knows the arguments that have no
+        // ArgumentSyntax of their own shape (parenthesised arguments, extension receivers, indexers, initializers).
+        var operation = node.AncestorsAndSelf()
+            .Select(candidate => model.GetOperation(candidate, cancellationToken))
+            .FirstOrDefault(found => found is not null);
 
-            if (parameter.ContainingSymbol is IMethodSymbol method && method.Parameters.Any(candidate => Captures(candidate, parameter)))
+        for (; operation is not null; operation = operation.Parent)
+        {
+            if (operation is IArgumentOperation { Parameter: { } parameter }
+                && SiblingParameters(parameter).Any(candidate => Captures(candidate, parameter)))
             {
                 return true;
             }
@@ -79,6 +94,13 @@ internal static class SyntaxGuards
 
         return false;
     }
+
+    private static IEnumerable<IParameterSymbol> SiblingParameters(IParameterSymbol parameter) => parameter.ContainingSymbol switch
+    {
+        IMethodSymbol method => method.Parameters,
+        IPropertySymbol indexer => indexer.Parameters,
+        _ => []
+    };
 
     private static bool Captures(IParameterSymbol candidate, IParameterSymbol observed) =>
         candidate.GetAttributes().Any(attribute =>

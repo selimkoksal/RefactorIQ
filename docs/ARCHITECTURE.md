@@ -79,12 +79,15 @@ The runtime call flow is `Presentation → WebApi → Business → DataAccess �
 | D18 | Two-layer protection against parser stack overflow: `SourceNestingGuard` (plain character count of bracket / angle nesting, limit `MaxBracketNesting = 500`) before parsing, and `LargeStackRunner` (every Roslyn entry point runs on a dedicated 256 MB-stack thread) | Measured: Roslyn's lexer/parser recurse without a guard for nested parentheses, generics, tuples, `not not …` patterns and nested interpolated strings; the resulting `StackOverflowException` cannot be caught and kills the process. A large stack alone was not enough (99 000 parentheses still crashed), and a limit of 2 000 allowed ~9 s parses per bracket kind, so the limit is 500. Post-parse `MaxSyntaxDepth = 250` stays as a third check. |
 | D19 | Concurrency and time limits live in `AnalysisRunner` (Business, Singleton) instead of the ASP.NET Core rate limiter | Measured: these parser loops ignore cancellation (a cancel after 1 s still took ~9 s). A middleware limiter would free its slot when the request times out while the work keeps a CPU core. The runner releases a slot only when the work has really ended, so abandoned work cannot pile up. Busy → 429 `analysis.busy`, time limit → 408 `analysis.timeout`. |
 | D20 | `Passes` = number of passes that applied at least one fix (0 when nothing changed) | The number shown to the user means "how many rounds changed the code", not "how often the engine looked". |
-| D21 | The ownership rule lives in one class, `OwnedAnalysisReader` | History and refactoring services cannot forget the check; a foreign id gives 404 and an `UnauthorizedAccess` audit entry. |
+| D21 | The ownership rule lives in one class, `OwnedAnalysisReader` (injected as `IOwnedAnalysisReader`) | History and refactoring services cannot forget the check; a foreign id gives 404 and an `UnauthorizedAccess` audit entry. The static `EnsureVersion` guard next to it refuses stale writes. |
 | D22 | Authorization fallback policy = authenticated user | Secure by default: a new endpoint is protected unless it explicitly allows anonymous access (`register`, `login`, `/health`, the SPA shell). |
 | D23 | `--migrate` start-up mode uses the migrator role and exits; the normal start-up only checks for pending migrations and refuses to run on an outdated schema | The running application never holds DDL rights. |
 | D24 | Central package management with transitive pinning; `Microsoft.Bcl.Cryptography` pinned to 10.0.16 | The version pulled in by JwtBearer 10.0.16 (10.0.2) has a published advisory (GHSA-jhxf-6qff-p2jg). |
 | D25 | DataAccess uses only provider-neutral EF Core APIs (`EF.Functions.Like` + `ToLower`, no `ILike`) | Keeps the "DataAccess does not reference Npgsql" rule true. |
 | D26 | The local superuser password of the dedicated cluster is stored DPAPI-encrypted outside the repository; `Setup.ps1` passes role passwords to `psql` through environment variables | No password in a file, command line, log or commit. |
+| D27 | Password hashing uses `PasswordHasher<User>` from the stand-alone package `Microsoft.Extensions.Identity.Core`, referenced by Business | The type's namespace is `Microsoft.AspNetCore.Identity` for historical reasons, but the package contains no HTTP, MVC or hosting code. Business has no reference to the ASP.NET Core framework; the architecture test checks assembly references, not `using` lines. |
+| D28 | `ITokenService.CreateToken` takes a `UserDto`, not the `User` entity | The entity (with its password hash) never leaves the Business layer, not even towards the token service in WebApi. |
+| D29 | Display texts of a finding (`Description`, `SuggestedSnippet`) are cut to their column size in `AnalysisMapper`; source containing a NUL character is refused with 400 | Untrusted source must never turn a database limit into an HTTP 500. The fix itself is always recomputed from `OriginalCode`, so a shortened display text cannot change the result. |
 
 ## 4. SOLID in the code
 
@@ -94,7 +97,7 @@ The runtime call flow is `Presentation → WebApi → Business → DataAccess �
 | OCP | `CSharpCodeAnalyzer(IEnumerable<ICodeSmellDetector>)`, `CSharpRefactoringEngine(IEnumerable<IRefactoringRule>)`, `LanguageRegistry(IEnumerable<ILanguageProvider>)` — extended by registration, never by editing. |
 | LSP | Any `ICodeSmellDetector` can replace another without the analyzer noticing; `FakeLanguageProvider` in tests replaces the C# provider end to end. |
 | ISP | `ICodeAnalyzer` / `ICodeRefactorer` / `ICodeValidator` are separate; `IGenericRepository<T>` is small; `IRefactoringRule` extends the detector contract only for the three fixable rules. |
-| DIP | Controllers depend on service interfaces, services on repository interfaces and `ILanguageRegistry`; concrete classes are chosen only in `Program.cs`. |
+| DIP | Controllers depend on service interfaces, services on repository interfaces and `ILanguageRegistry`; each layer registers its own implementations in an `Add…()` extension method (`AddRefactorIqData`, `AddDataAccess`, `AddBusiness`, `AddCSharpLanguage`); `Program.cs` (the composition root) calls them and adds the three web-specific bindings. |
 
 Dependency **Inversion** is the design principle (depend on abstractions). Dependency **Injection** is the technique used to supply those abstractions (constructor injection through the ASP.NET Core container).
 
@@ -107,19 +110,23 @@ sequenceDiagram
     participant API as AnalysesController
     participant S as CodeAnalysisService
     participant Reg as LanguageRegistry
+    participant Run as AnalysisRunner
     participant LP as CSharpLanguageProvider
     participant Rep as AnalysisRepository
     participant DB as PostgreSQL
 
     U->>UI: Analyze
     UI->>API: POST /api/analyses {language, sourceCode}
-    API->>S: AnalyzeAsync(request, ct)
+    API->>S: CreateAsync(request, ct)
     S->>Reg: GetRequired("csharp")
     Reg-->>S: ILanguageProvider
-    S->>LP: Analyzer.Analyze(source, ct)
+    S->>Run: RunAsync(work, ct)
+    Note over Run: concurrency slot + time limit
+    Run->>LP: Analyzer.Analyze(source, ct)
     Note over LP: parse → compilation → semantic model → detectors
-    LP-->>S: AnalysisResult (findings, validation)
-    S->>Rep: AddAsync(analysis + smells + suggestions)
+    LP-->>Run: AnalysisResult (findings, validation)
+    Run-->>S: AnalysisResult
+    S->>Rep: Add(analysis + smells + suggestions)
     S->>DB: UnitOfWork.SaveChangesAsync (one transaction)
     S-->>API: AnalysisDetailDto
     API-->>UI: 201 Created
@@ -135,8 +142,9 @@ sequenceDiagram
     participant DB as PostgreSQL
 
     UI->>API: POST /refactor/apply {mode, smellIds, expectedVersion, previewHash}
-    API->>S: ApplyAsync(id, selection, ct)
+    API->>S: ApplyAsync(id, request, ct)
     S->>DB: load analysis (ownership + version check)
+    Note over S,E: every engine and validator call goes through AnalysisRunner.RunAsync
     S->>E: Refactor(OriginalCode, applied ∪ selected, ct)
     loop each target, innermost first
         E->>E: preconditions on fresh SemanticModel
@@ -165,4 +173,15 @@ sequenceDiagram
 
 ## 7. Current limits
 
-Single C# file per analysis; references limited to the local .NET runtime assemblies; no external package resolution; three automatic refactorings; behavioural equivalence is checked by preconditions and semantic comparison, not proven; no refresh tokens or server-side token revocation; localhost only.
+Single C# file per analysis; references limited to the local .NET runtime assemblies; no external package resolution; three automatic refactorings; behavioural equivalence is checked by preconditions and semantic comparison, not proven; no refresh tokens or server-side token revocation (a disabled account is refused at login and at `/api/auth/me`; a token issued earlier stays valid on other endpoints until it expires, 60 minutes); localhost only.
+
+Further known limits, each verified during the independent review:
+
+- **Compiler work that cannot be cancelled.** Overload resolution of deeply nested lambdas (about 18 nested `N(x => …)` calls against three overloads, roughly 370 characters) is exponential and Roslyn does not observe cancellation there. The caller gets 408 after the time limit, but the analysis slot stays occupied until the work really ends; four such requests make analysis answer 429 until the application is restarted. Accepted for a local single-user tool; a real fix needs a killable worker process.
+- **Finding cap.** At most `AnalysisOptions.MaxFindings` (2 000) findings are stored per analysis. The analyzer reports the cut through `AnalysisResult.Truncated`, but the flag is not stored or shown in the UI.
+- **Aliasing and tuple names.** A fix that replaces a value expression by the variable itself (`F(x == true)` → `F(x)`) changes behaviour when the callee takes the argument by `in` reference or is a struct receiver and mutates the same variable; inside a tuple literal the fix changes the inferred element name. The semantic snapshot compares only the rewritten node, so these cases are not detected.
+- **Advertised but rejected fixes.** A few shapes (`return(x)==true;`, `return!!x;`, `(a == true)!`) are offered as fixable and then rejected by the engine's structural validation; the code stays unchanged and the rejection reason is shown.
+- **Detector scope.** RF004 does not measure top-level statements (RF007 does); RF005 does not count primary-constructor parameters; RF006 exempts initializers but not expression-bodied properties. The tool flags its own code as well (2 Long Method, 8 Long Parameter List findings); thresholds are configurable in `AnalysisOptions`.
+- **History search** is case-insensitive for ASCII letters only, because the dedicated cluster uses locale C.
+- **Uploads** must be UTF-8 text; a file in another code page is refused in the browser instead of being altered.
+- **Drafts** live in the browser page only: code that was not analysed yet is lost when the user leaves the analyzer page.

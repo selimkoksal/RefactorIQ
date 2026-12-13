@@ -16,7 +16,7 @@ namespace RefactorIQ.Business.Services;
 /// recomputes it from the original code with the language module's refactorer.
 /// </summary>
 public class RefactoringService(
-    OwnedAnalysisReader reader,
+    IOwnedAnalysisReader reader,
     ILanguageRegistry languages,
     IAnalysisRunner runner,
     IUnitOfWork unitOfWork,
@@ -41,6 +41,7 @@ public class RefactoringService(
     {
         var analysis = await reader.GetAsync(analysisId, cancellationToken);
         OwnedAnalysisReader.EnsureVersion(analysis, request.ExpectedVersion, required: true);
+        await audit.WriteAsync(AuditAction.RefactoringRequested, true, entityType: nameof(Analysis), entityId: analysis.Id);
 
         // Recomputed on the server; code or positions sent by the client are never trusted.
         var plan = await ComputeAsync(analysis, request, cancellationToken);

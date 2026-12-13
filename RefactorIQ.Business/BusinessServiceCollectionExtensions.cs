@@ -16,7 +16,7 @@ public static class BusinessServiceCollectionExtensions
         services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
         // Scoped: use-case services work with the request's repositories and current user.
-        services.AddScoped<OwnedAnalysisReader>();
+        services.AddScoped<IOwnedAnalysisReader, OwnedAnalysisReader>();
         services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ICodeAnalysisService, CodeAnalysisService>();

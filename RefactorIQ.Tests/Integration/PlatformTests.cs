@@ -1,6 +1,12 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text.Json;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using RefactorIQ.Business.Interfaces;
 using RefactorIQ.Common.Dtos;
+using RefactorIQ.Common.Enums;
 using RefactorIQ.Common.Errors;
 using RefactorIQ.Tests.Integration.Support;
 
@@ -64,11 +70,48 @@ public class PlatformTests(IntegrationFixture fixture)
     [Fact]
     public async Task Responses_carry_defensive_headers()
     {
-        var response = await fixture.Factory.CreateClient().GetAsync("/health");
+        var client = fixture.Factory.CreateClient();
+        var ordinary = await client.GetAsync("/health");
+        // This answer is written by the exception handler, which clears the headers set before it ran.
+        var error = await client.PostAsync(
+            "/api/auth/login", new LoginRequest("nobody_" + Guid.NewGuid().ToString("N")[..8], IntegrationFixture.NewPassword()));
 
-        Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
-        Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
-        Assert.Equal("no-referrer", response.Headers.GetValues("Referrer-Policy").Single());
+        Assert.Equal(HttpStatusCode.Unauthorized, error.StatusCode);
+        foreach (var response in new[] { ordinary, error })
+        {
+            Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
+            Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
+            Assert.Equal("no-referrer", response.Headers.GetValues("Referrer-Policy").Single());
+        }
+    }
+
+    [Fact]
+    public async Task An_unexpected_failure_is_answered_with_a_generic_error_and_no_internal_details()
+    {
+        await using var factory = fixture.Factory.WithWebHostBuilder(builder =>
+            builder.ConfigureTestServices(services => services.AddScoped<IDashboardService, FailingDashboardService>()));
+        var session = await fixture.RegisterAsync();
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session.Token);
+
+        var response = await client.GetAsync("/api/dashboard");
+        var body = await response.Content.ReadAsStringAsync();
+
+        await response.AssertProblemAsync(HttpStatusCode.InternalServerError, ErrorCodes.Unexpected);
+        Assert.DoesNotContain(FailingDashboardService.InternalDetail, body, StringComparison.Ordinal);
+        Assert.DoesNotContain(nameof(InvalidOperationException), body, StringComparison.Ordinal);
+
+        await using var context = fixture.CreateContext();
+        Assert.True(await context.AuditLogs.AnyAsync(log => log.Action == AuditAction.ApplicationError && log.UserId == session.User.Id));
+    }
+
+    /// <summary>Stands in for any bug in a service: an exception that is not one of the application's own.</summary>
+    private sealed class FailingDashboardService : IDashboardService
+    {
+        public const string InternalDetail = "internal detail that must stay on the server";
+
+        public Task<DashboardDto> GetAsync(CancellationToken cancellationToken) =>
+            throw new InvalidOperationException(InternalDetail);
     }
 
     [Fact]

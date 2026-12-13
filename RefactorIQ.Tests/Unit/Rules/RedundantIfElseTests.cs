@@ -1,3 +1,4 @@
+using RefactorIQ.Common.Enums;
 using RefactorIQ.Common.Errors;
 using static RefactorIQ.Tests.Support.CSharpTestHost;
 
@@ -138,6 +139,53 @@ public class RedundantIfElseTests
         var source = InMethod("/* before */ if (flag) return true; else return false; // after");
 
         Assert.Equal(InMethod("/* before */ return flag; // after"), RefactorAll(source).RefactoredSource);
+    }
+
+    [Fact]
+    public void Explicit_cast_stays_part_of_the_condition()
+    {
+        var source = InMethod("if ((bool)boxed) return true; else return false;", parameters: "object boxed");
+
+        Assert.Equal(InMethod("return (bool)boxed;", parameters: "object boxed"), RefactorAll(source).RefactoredSource);
+    }
+
+    [Fact]
+    public void Statement_inside_an_expression_tree_cannot_compile_and_is_therefore_never_fixed()
+    {
+        // C# forbids statement lambdas in expression trees (CS0834), so this rule needs no guard of its own:
+        // the source does not compile, and a source with compile errors is never rewritten.
+        var source = """
+            using System;
+            using System.Linq.Expressions;
+            public class Sample
+            {
+                public Expression<Func<bool, bool>> Build() => x => { if (x) return true; else return false; };
+            }
+            """;
+
+        Assert.Equal(SourceStatus.CompilationErrors, Analyze(source).Status);
+        var finding = Assert.Single(FindingsOf(source, RuleId));
+        Assert.Equal(ReasonCodes.SourceHasCompilationErrors, finding.NotFixableReason);
+        Assert.Equal(source, RefactorAll(source).RefactoredSource);
+    }
+
+    [Fact]
+    public void Statement_lambda_captured_as_a_parenthesised_argument_is_not_fixed()
+    {
+        var source = """
+            using System;
+            using System.Runtime.CompilerServices;
+            public class Sample
+            {
+                public string Run() => Describe((x => { if (x) return true; else return false; }));
+
+                private static string Describe(Func<bool, bool> rule, [CallerArgumentExpression(nameof(rule))] string text = "") => text;
+            }
+            """;
+
+        var finding = Assert.Single(FindingsOf(source, RuleId));
+        Assert.Equal(ReasonCodes.CallerArgumentExpression, finding.NotFixableReason);
+        Assert.Equal(source, RefactorAll(source).RefactoredSource);
     }
 
     [Fact]

@@ -43,7 +43,14 @@ public class CodeAnalysisService(
             throw new PayloadTooLargeException(_maxSourceLength);
         }
 
+        // PostgreSQL text cannot store the NUL character; it only appears when a binary file is sent as source.
+        if (source.Contains('\0'))
+        {
+            throw new RequestValidationException(ErrorCodes.ValidationFailed, "The source code contains binary data and cannot be analysed.");
+        }
+
         var fileName = SourceText.NormalizeFileName(request.FileName, provider.Language);
+        await audit.WriteAsync(AuditAction.AnalysisStarted, true, fileName, nameof(Analysis));
 
         var stopwatch = Stopwatch.StartNew();
         AnalysisResult result;

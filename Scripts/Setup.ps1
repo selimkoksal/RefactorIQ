@@ -37,7 +37,7 @@ Write-Step 'Checking tools'
 $sdks = & dotnet --list-sdks
 if (-not ($sdks | Where-Object { $_ -like '10.*' })) { throw '.NET 10 SDK not found. Install it with: winget install Microsoft.DotNet.SDK.10' }
 $nodeVersion = (& node --version).TrimStart('v')
-if ([int]($nodeVersion.Split('.')[0]) -lt 20) { throw "Node.js 20 or newer is required (found $nodeVersion)." }
+if ([version]$nodeVersion -lt [version]'22.12.0') { throw "Node.js 22.12 or newer is required (found $nodeVersion)." }
 $pgBin = Get-PgBin
 Assert-OwnCluster
 Write-Ok ".NET SDK 10, Node $nodeVersion, PostgreSQL binaries at $pgBin"

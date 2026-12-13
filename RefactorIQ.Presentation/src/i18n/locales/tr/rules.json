@@ -77,7 +77,7 @@
     "description": "Koşullar ve döngüler, yapılandırılan sınırdan daha derin iç içe yazılmış.",
     "rationale": "Her iç içe düzey, okuyan kişinin aklında tutması gereken bir koşul daha ekler; derin iç içe kod ana akışı gizler.",
     "suggestion": "Erken return içeren guard clause'lar kullanın veya içteki bloğa Extract Method uygulayın.",
-    "detection": "Derinlik if, for, foreach, while, do, switch ve try deyimlerinde artar. 'else if' aynı düzeyi sürdürür. Yerel fonksiyonlar kendi içinde ölçülür. Sınırı ilk aşan deyim bir kez raporlanır.",
+    "detection": "Derinlik if, for, foreach, while, do, switch ve try deyimlerinde artar. 'else if' aynı düzeyi sürdürür. Yerel fonksiyonlar ve üst düzey deyimler (top-level statements) kendi içinde ölçülür. Sınırı ilk aşan deyim bir kez raporlanır.",
     "message": "'{{name}}' içinde kod {{depth}} düzey iç içe (sınır: {{limit}}).",
     "safety": []
   },

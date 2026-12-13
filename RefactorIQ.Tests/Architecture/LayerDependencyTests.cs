@@ -10,7 +10,7 @@ namespace RefactorIQ.Tests.Architecture;
 
 /// <summary>
 /// The dependency rules of the layered architecture, checked on the compiled assemblies.
-/// A forbidden "using" somewhere in the code makes one of these tests fail - the layers are not just folder names.
+/// A forbidden assembly reference makes one of these tests fail - the layers are not just folder names.
 /// </summary>
 [Trait("Category", "Architecture")]
 public class LayerDependencyTests

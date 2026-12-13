@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using RefactorIQ.Business.Interfaces;
-using RefactorIQ.Common.Entities;
+using RefactorIQ.Common.Dtos;
 
 namespace RefactorIQ.WebApi.Infrastructure;
 
@@ -20,7 +20,7 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options) : ITokenServic
 
     private readonly JwtOptions _options = options.Value;
 
-    public AccessToken CreateToken(User user)
+    public AccessToken CreateToken(UserDto user)
     {
         var expiresAtUtc = DateTime.UtcNow.AddMinutes(_options.LifetimeMinutes);
         var descriptor = new SecurityTokenDescriptor
@@ -33,7 +33,7 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options) : ITokenServic
             [
                 new Claim(UserIdClaim, user.Id.ToString(CultureInfo.InvariantCulture)),
                 new Claim(UserNameClaim, user.UserName),
-                new Claim(RoleClaim, user.Role.ToString())
+                new Claim(RoleClaim, user.Role)
             ]),
             SigningCredentials = new SigningCredentials(
                 new SymmetricSecurityKey(_options.GetKeyBytes()), SecurityAlgorithms.HmacSha256)

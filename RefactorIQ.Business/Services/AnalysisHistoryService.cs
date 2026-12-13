@@ -9,7 +9,7 @@ using RefactorIQ.DataAccess.Interfaces;
 namespace RefactorIQ.Business.Services;
 
 public class AnalysisHistoryService(
-    OwnedAnalysisReader reader,
+    IOwnedAnalysisReader reader,
     IAnalysisRepository analyses,
     ICodeSmellRepository smells,
     IUnitOfWork unitOfWork,

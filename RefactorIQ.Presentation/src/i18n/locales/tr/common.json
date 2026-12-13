@@ -73,7 +73,7 @@
   "toast": {
     "regionLabel": "Bildirimler",
     "sessionExpired": "Oturumunuzun süresi doldu. Devam etmek için yeniden giriş yapın.",
-    "conflictReloaded": "Bu analiz bu sırada değiştirildi. En güncel sürüm yüklendi.",
+    "conflictReloaded": "Bu analiz bu arada değiştirildi. En güncel sürüm yüklendi.",
     "stalePreviewReloaded": "Önizleme hesaplandıktan sonra analiz değişti. En güncel sürüm yüklendi; uygulamadan önce yeniden inceleyin.",
     "noChanges": "Değişiklik yok — kod zaten refactor edilmiş",
     "analysisDeleted": "“{{fileName}}” analizi silindi."

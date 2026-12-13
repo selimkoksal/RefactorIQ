@@ -77,7 +77,7 @@
     "description": "Conditions and loops are nested deeper than the configured limit.",
     "rationale": "Every nesting level adds a condition the reader must keep in mind; deeply nested code hides the main path.",
     "suggestion": "Use guard clauses with early return, or apply Extract Method to the inner block.",
-    "detection": "Depth increases for if, for, foreach, while, do, switch and try. An 'else if' continues the same level. Local functions are measured on their own. The statement that first exceeds the limit is reported once.",
+    "detection": "Depth increases for if, for, foreach, while, do, switch and try. An 'else if' continues the same level. Local functions and top-level statements are measured on their own. The statement that first exceeds the limit is reported once.",
     "message": "Code is nested {{depth}} levels deep in '{{name}}' (limit: {{limit}}).",
     "safety": []
   },

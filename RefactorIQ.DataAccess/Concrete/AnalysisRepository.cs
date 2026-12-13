@@ -20,14 +20,16 @@ public class AnalysisRepository(RefactorDbContext context) : GenericRepository<A
 
     public async Task<PagedResult<AnalysisSummaryDto>> GetSummariesAsync(int userId, AnalysisQuery query, CancellationToken cancellationToken)
     {
-        var page = Math.Max(1, query.Page);
+        // The upper bound keeps (page - 1) * pageSize inside the int range.
+        var page = Math.Clamp(query.Page, 1, int.MaxValue / MaxPageSize);
         var pageSize = Math.Clamp(query.PageSize, 1, MaxPageSize);
 
         var analyses = Set.AsNoTracking().Where(analysis => analysis.UserId == userId);
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
             // The search text is passed as a parameter; LIKE wildcards typed by the user are escaped.
-            // Lower-casing both sides gives a case-insensitive match without any PostgreSQL-specific function.
+            // Lower-casing both sides gives a case-insensitive match without any PostgreSQL-specific function
+            // (for ASCII letters: the dedicated cluster uses locale C).
             var pattern = "%" + EscapeLike(query.Search.Trim().ToLowerInvariant()) + "%";
             analyses = analyses.Where(analysis => EF.Functions.Like(analysis.FileName.ToLower(), pattern, "\\"));
         }

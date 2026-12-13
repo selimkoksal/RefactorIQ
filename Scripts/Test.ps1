@@ -85,6 +85,11 @@ function Invoke-SecretScan {
 
     $findings = @()
     $files = @(& git -C $script:RepoRoot ls-files)
+    if ($LASTEXITCODE -ne 0 -or $files.Count -eq 0) {
+        # Nothing was scanned, so this step must not be reported as passed.
+        Add-Result 'Secret scan' 'FAIL' "git ls-files failed or listed no files (exit code $LASTEXITCODE) - nothing was scanned"
+        return
+    }
     foreach ($file in $files) {
         $name = Split-Path -Leaf $file
         if ($forbiddenNames -contains $name) { $findings += "${file}: a secret file is tracked by git"; continue }
@@ -177,7 +182,8 @@ else {
     Invoke-SimpleStep 'Frontend build' 'npm run build' 'frontend-build.txt' $script:Presentation | Out-Null
 }
 
-Invoke-SecretScan
+try { Invoke-SecretScan }
+catch { Add-Result 'Secret scan' 'FAIL' $_.Exception.Message }
 
 if ($SkipE2E) { Add-Result 'End-to-end tests' 'NOT RUN' 'skipped by parameter' }
 elseif (-not $SkipBackend -and -not $built) { Add-Result 'End-to-end tests' 'NOT RUN' 'the build failed' }
