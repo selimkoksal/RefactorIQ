@@ -56,6 +56,7 @@ Recorded in `docs/ARCHITECTURE.md` §3 (D1–D29). Added during phases 0.2–2: 
 | PostgreSQL | 18.4 binaries in `C:\Program Files\PostgreSQL\18\bin`. **`C:\pgdata\18` (port 5432) is the user's unrelated cluster — never touch it.** |
 | RefactorIQ cluster | `%LOCALAPPDATA%\RefactorIQ\pgdata`, port 5433, migration `20261213010107_InitialCreate` applied to `refactoriq` |
 | API / UI ports | API `http://localhost:5080`, Vite dev server `http://localhost:5173` |
+| Where the cluster and secrets really are | During development the Claude desktop app (a packaged app) redirected `%LOCALAPPDATA%`/`%APPDATA%` to its private storage, so the cluster and the user secrets were invisible to a normal terminal (`Start.ps1`: "cluster does not exist"). On 2026-12-13 both folders were copied to the real profile (`%LOCALAPPDATA%\RefactorIQ`, `%APPDATA%\Microsoft\UserSecrets\refactoriq-webapi-7d1c2f0e`) and `Scripts\Start.ps1` was verified from the user's own terminal. The real copy is authoritative; run the scripts from a normal terminal |
 
 Resolved package versions: EF Core 10.0.16 · Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4 · Microsoft.CodeAnalysis.CSharp 5.0.0 · JwtBearer 10.0.16 · Identity.Core 10.0.16 · Swashbuckle 10.3.1 · xunit 2.9.3 · Mvc.Testing 10.0.16 · React 19.3 · TypeScript 6.0 · Vite 8 · Monaco 0.58 · Playwright 1.66. `dotnet list package --vulnerable --include-transitive`: none.
 
