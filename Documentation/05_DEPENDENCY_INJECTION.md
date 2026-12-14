@@ -85,7 +85,7 @@ Hepsi Scoped: açık generic `IGenericRepository<>` → `GenericRepository<>`, a
 Hepsi Singleton:
 
 - Altyapı: `MetadataReferenceProvider`, `CSharpAnalysisContextFactory`, `SampleCatalog`.
-- Otomatik düzeltmesi olan üç kural, `AddRefactoringRule<T>` ile: `RedundantBooleanComparisonRule`, `RedundantIfElseRule`, `DoubleNegationRule`.
+- Otomatik düzeltmesi olan sekiz kural, `AddRefactoringRule<T>` ile: `RedundantBooleanComparisonRule`, `RedundantIfElseRule`, `DoubleNegationRule`, `UnusedLocalVariableRule`, `RedundantElseRule`, `RedundantCastRule`, `UnusedUsingDirectiveRule`, `RedundantParenthesesRule`.
 - Yalnızca tespit eden dört dedektör, `ICodeSmellDetector` olarak: `LongMethodDetector`, `LongParameterListDetector`, `MagicNumberDetector`, `DeepNestingDetector`.
 - `CSharpCodeValidator`, `CSharpCodeAnalyzer`, `CSharpRefactoringEngine` ve hepsini dışarıya tek kapıdan sunan `ILanguageProvider` → `CSharpLanguageProvider`.
 
@@ -167,8 +167,8 @@ Aynı arayüze birden çok sınıf kaydedilirse, kurucusunda `IEnumerable<Arayü
 
 | Alan sınıf | Aldığı | Sonuç |
 |---|---|---|
-| `CSharpCodeAnalyzer` | `IEnumerable<ICodeSmellDetector>` | Yedi kuralın yedisini de tanımadan çalıştırır |
-| `CSharpRefactoringEngine` | `IEnumerable<IRefactoringRule>` | Düzeltebilen üç kuralı alır |
+| `CSharpCodeAnalyzer` | `IEnumerable<ICodeSmellDetector>` | On iki kuralın hiçbirini tanımadan çalıştırır |
+| `CSharpRefactoringEngine` | `IEnumerable<IRefactoringRule>` | Düzeltebilen sekiz kuralı alır |
 | `CSharpLanguageProvider` | `IEnumerable<ICodeSmellDetector>` | Kural kataloğunu dedektörlerden üretir |
 | `LanguageRegistry` | `IEnumerable<ILanguageProvider>` | Dil kimliğinden sağlayıcıya sözlük kurar |
 
@@ -230,7 +230,7 @@ Tek bir örnek istendiğinde kapsayıcı aynı arayüz için **son** kaydı veri
 | `IDashboardService` | `DashboardService` | Scoped | Repository'leri ve o anki kullanıcıyı kullanır |
 | `IRuleCatalogService` | `RuleCatalogService` | Scoped | Katmanın öteki servisleriyle aynı (yalnızca `ILanguageRegistry` kullanır) |
 | `IDemoAccountSeeder` | `DemoAccountSeeder` | Scoped | Repository ve iş birimi kullanır |
-| `ICodeSmellDetector` (yedi kayıt) | üç kural + dört dedektör | Singleton | Durumsuz strateji nesneleri |
+| `ICodeSmellDetector` (on iki kayıt) | sekiz kural + dört dedektör | Singleton | Durumsuz strateji nesneleri |
 | `IRefactoringRule` (üç kayıt) | `RedundantBooleanComparisonRule`, `RedundantIfElseRule`, `DoubleNegationRule` | Singleton | Dedektör kaydıyla aynı nesne |
 | `ILanguageProvider` | `CSharpLanguageProvider` | Singleton | Durumsuz; içindeki her parça Singleton |
 | `CSharpCodeAnalyzer`, `CSharpRefactoringEngine`, `CSharpCodeValidator` | kendileri | Singleton | İstek durumu tutmazlar |

@@ -25,6 +25,11 @@ public static class CSharpLanguageServiceCollectionExtensions
         services.AddRefactoringRule<RedundantBooleanComparisonRule>();
         services.AddRefactoringRule<RedundantIfElseRule>();
         services.AddRefactoringRule<DoubleNegationRule>();
+        services.AddRefactoringRule<UnusedLocalVariableRule>();
+        services.AddRefactoringRule<RedundantElseRule>();
+        services.AddRefactoringRule<RedundantCastRule>();
+        services.AddRefactoringRule<UnusedUsingDirectiveRule>();
+        services.AddRefactoringRule<RedundantParenthesesRule>();
 
         // Detection-only rules.
         services.AddSingleton<ICodeSmellDetector, LongMethodDetector>();

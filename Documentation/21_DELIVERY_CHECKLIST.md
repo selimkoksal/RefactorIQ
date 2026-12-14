@@ -40,7 +40,8 @@ Test sayıları burada tekrarlanmaz; gerçek sonuçlar [13_TEST_REPORT.md](13_TE
 | C# kaynak kodu yazılabiliyor | Evet | Uçtan uca test 5-6 |
 | `.cs` dosyası yüklenebiliyor | Evet | Uçtan uca test 4 ve 4b |
 | Roslyn ile gerçek analiz yapılıyor | Evet | `CodeAnalyzerTests`; `SampleCatalogTests` |
-| Yedi temel code smell kuralı çalışıyor | Evet | Her kural için ayrı test sınıfı; `PlatformTests.Rule_catalogue_lists_seven_rules_three_of_them_with_an_automatic_fix` |
+| Yedi temel code smell kuralı çalışıyor | Evet | Her kural için ayrı test sınıfı; `PlatformTests.Rule_catalogue_lists_twelve_rules_eight_of_them_with_an_automatic_fix` |
+| Beş ek kural (RF008–RF012) çalışıyor; toplam 12 analiz, 8 otomatik düzeltme kuralı | Evet | `UnusedLocalVariableTests`, `RedundantElseTests`, `RedundantCastTests`, `UnusedUsingDirectiveTests`, `RedundantParenthesesTests`, `RuleInteractionTests`; örnek `Samples/AdvancedRefactoringExample.cs`; Playwright senaryosu "8d"; anlatım [22_ADVANCED_RULES.md](22_ADVANCED_RULES.md) |
 | Üç temel otomatik refactoring kuralı çalışıyor | Evet | `RedundantBooleanComparisonTests`, `RedundantIfElseTests`, `DoubleNegationTests` |
 | Öneriler açıklanabilir | Evet | Her bulgu kural kimliği, ileti ve (düzeltilmiyorsa) gerekçe kodu taşır; `CodeAnalyzerTests.Fixable_findings_carry_the_suggested_code_and_manual_ones_carry_a_reason` |
 | Problem konumları doğru | Evet | Dedektör testleri satır ve sütunu sınar; `CodeAnalyzerTests.Findings_are_ordered_by_position_then_length_then_rule` |

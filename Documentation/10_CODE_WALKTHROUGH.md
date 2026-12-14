@@ -280,7 +280,7 @@ Buradan itibaren `RefactorIQ.Languages.CSharp` projesindeyiz — Roslyn tiplerin
 4. `Analysis/CSharpAnalysisContext.cs` — kurucu `Root`, `Model` (`compilation.GetSemanticModel(tree)` — **anlamsal model (semantic model)**: "bu ifade hangi tipte, bu çağrı hangi metoda bağlanıyor?" sorularını yanıtlar), `SyntaxErrors` ve tembel (lazy) hesaplanan `CompilationErrors` alanlarını doldurur. Bağlam değişmezdir (immutable); kod değişirse yeni bağlam kurulur.
 5. `CSharpCodeValidator.Validate(context)` (`Analysis/CSharpCodeValidator.cs`): sözdizimi hatası varsa `ValidationReport(false, false, ...)`; yoksa derleme hatalarına bakar. `AnalyzeCore` sözdizimi geçersizse **hiç bulgu üretmeden** `SourceStatus.SyntaxErrors` döner. **Neden?** Roslyn hatalı kodda ağacı tahmin ederek tamamlar; tahmin edilmiş ağaç üzerindeki bulgular güvenilmez olurdu.
 
-**Bir kez ayrıştır, herkese paylaştır:** yedi detector da aynı `CSharpAnalysisContext` nesnesini alır. Roslyn kavramlarının ayrıntısı: [07_ROSLYN.md](07_ROSLYN.md).
+**Bir kez ayrıştır, herkese paylaştır:** on iki detector da aynı `CSharpAnalysisContext` nesnesini alır. Roslyn kavramlarının ayrıntısı: [07_ROSLYN.md](07_ROSLYN.md).
 
 ---
 
@@ -355,19 +355,24 @@ Dosya: `RefactorIQ.Languages.CSharp/Detectors/DeepNestingDetector.cs`. Derinlik 
 
 ## 9. Refactoring önerisi nasıl oluşturulur?
 
-Otomatik düzeltilebilen üç kural (RF001–RF003) hem detector hem de düzeltme kuralıdır. Sözleşme: `RefactorIQ.Languages.CSharp/Refactoring/IRefactoringRule.cs` — `ICodeSmellDetector`'a üç metot ekler: `IsMatch` (salt sözdizimsel: "düğüm aradığım biçimde mi?"), `Evaluate` (anlamsal ön koşullar: "değiştirmek güvenli mi, değilse neden?") ve `CreateReplacement` (yeni düğümü kurar; saf fonksiyon). Yalnızca tespit yapan dört detector bu metotları taşımak zorunda kalmaz (ISP).
+Otomatik düzeltilebilen sekiz kural (RF001–RF003 ve RF008–RF012) hem detector hem de düzeltme kuralıdır; bu bölüm RF001 örneğiyle ilerler, beş yeni kural [22_ADVANCED_RULES.md](22_ADVANCED_RULES.md) içindedir. Sözleşme: `RefactorIQ.Languages.CSharp/Refactoring/IRefactoringRule.cs` — `ICodeSmellDetector`'a üç metot ekler: `IsMatch` (salt sözdizimsel: "düğüm aradığım biçimde mi?"), `Evaluate` (anlamsal ön koşullar: "değiştirmek güvenli mi, değilse neden?") ve `CreateEdit` (düzeltmeyi bir `CodeEdit` olarak tarif eder; saf fonksiyon). Bir düğümü tek bir düğümle değiştiren kurallar `RefactoringRuleBase`'ten türer ve bunun yerine yalnızca `CreateReplacement` yazar. Yalnızca tespit yapan dört detector bu metotları taşımak zorunda kalmaz (ISP).
 
-Ortak tespit döngüsü `Refactoring/RefactoringRuleBase.cs` içinde bir kez yazılmıştır (**Şablon Metot / Template Method**):
+Ortak tespit döngüsü `Refactoring/FixableRuleBase.cs` içinde bir kez yazılmıştır (**Şablon Metot / Template Method**):
 
-`RefactorIQ.Languages.CSharp/Refactoring/RefactoringRuleBase.cs`
+`RefactorIQ.Languages.CSharp/Refactoring/FixableRuleBase.cs`
 ```csharp
         foreach (var node in context.Root.DescendantNodes().Where(IsMatch))
         {
             context.CancellationToken.ThrowIfCancellationRequested();
+            if (!IsSmell(node, context.Model, context.CancellationToken))
+            {
+                continue;
+            }
+
             var decision = Evaluate(node, context.Model, context.CancellationToken);
             var (message, args) = Describe(node);
             var suggestedText = decision.Safety == FixSafety.Safe
-                ? CreateReplacement(node, context.Model).ToString()
+                ? CreateEdit(node, context.Model).DisplayText
                 : null;
             smells.Add(new DetectedSmell(node, node.Span, message, args, decision, suggestedText));
         }
@@ -435,14 +440,23 @@ Dosya: `RefactorIQ.Languages.CSharp/Refactoring/CSharpRefactoringEngine.cs`.
             return (context, Result(FixStatus.Rejected, decision.ReasonCode, node.ToString(), null));
         }
 
-        var before = SemanticSafetyVerifier.Capture(node, context.Model, cancellationToken);
-        var stepAnnotation = new SyntaxAnnotation(StepAnnotationKind);
-        var replacement = rule.CreateReplacement(node, context.Model).WithAdditionalAnnotations(stepAnnotation);
-        var candidateContext = contextFactory.WithRoot(context, context.Root.ReplaceNode(node, replacement));
+        var edit = rule.CreateEdit(node, context.Model);
 
+        // A removal leaves no value behind, so there is no value type to compare in that case.
+        IReadOnlyList<SyntaxNode> valueNodes = edit.Replacement.Count == 0 ? [] : [node];
+        var before = SemanticSafetyVerifier.Capture(valueNodes, edit.Preserved, context.Model, cancellationToken);
+
+        var stepAnnotation = new SyntaxAnnotation(StepAnnotationKind);
+        var newRoot = ApplyEdit(context.Root, node, edit, stepAnnotation);
+        if (newRoot is null)
+        {
+            return (context, Result(FixStatus.Rejected, ReasonCodes.StructuralValidationFailed, node.ToString(), null));
+        }
+
+        var candidateContext = contextFactory.WithRoot(context, newRoot);
         var failure = ValidateStep(candidateContext, stepAnnotation, before, cancellationToken);
         return failure is null
-            ? (candidateContext, Result(FixStatus.Applied, null, node.ToString(), replacement.ToString()))
+            ? (candidateContext, Result(FixStatus.Applied, null, node.ToString(), edit.DisplayText))
             : (context, Result(FixStatus.Rejected, failure, node.ToString(), null));
 ```
 
@@ -649,7 +663,7 @@ Gerçek sonuçlar için: [13_TEST_REPORT.md](13_TEST_REPORT.md).
 
 Test, yeni kuralın katalogda göründüğünü, boş sınıfı bulduğunu ve varsayılan kural kümesinin değişmediğini doğrular.
 
-**Otomatik düzeltmeli bir kural** için `RefactoringRuleBase`'ten türetip `IsMatch`, `Evaluate`, `CreateReplacement`, `Describe` metotlarını yazarsınız ve `services.AddRefactoringRule<TKural>()` ile kaydedersiniz; motor adım doğrulamasını ve geri almayı kendiliğinden uygular. Burada asıl iş, [08_REFACTORING.md](08_REFACTORING.md) içindeki güvenlik matrisinin tamamını testle kapatmaktır.
+**Otomatik düzeltmeli bir kural** için `FixableRuleBase`'ten türetip `IsMatch`, `Evaluate`, `CreateEdit`, `Describe` metotlarını (düzeltme bir düğümü tek bir düğümle değiştiriyorsa `RefactoringRuleBase`'ten türetip `CreateEdit` yerine `CreateReplacement` metodunu) yazarsınız ve `services.AddRefactoringRule<TKural>()` ile kaydedersiniz; motor adım doğrulamasını ve geri almayı kendiliğinden uygular. Burada asıl iş, [08_REFACTORING.md](08_REFACTORING.md) içindeki güvenlik matrisinin tamamını testle kapatmaktır.
 
 **Yeni bir dil üç cümlede:** Yalnızca `RefactorIQ.Common`'a başvuran yeni bir `RefactorIQ.Languages.<X>` projesi açılır ve `ILanguageProvider` (dil tanımı, kurallar, örnekler, `ICodeAnalyzer`, `ICodeRefactorer`, `ICodeValidator`) o dilin kendi ayrıştırıcısıyla uygulanır. `Program.cs`'e `AddCSharpLanguage()` satırının yanına bir `Add<X>Language()` satırı eklenir; `LanguageRegistry` yeni sağlayıcıyı `IEnumerable<ILanguageProvider>` içinden kendiliğinden bulur. Business, DataAccess, Data ve veritabanı şeması değişmez — `ExtensibilityTests.A_new_language_works_end_to_end_after_one_registration` testi bunu Roslyn kullanmayan `RefactorIQ.Tests/Support/FakeLanguageProvider.cs` ile uçtan uca gösterir. (Bugün yalnızca C# uygulanmıştır; başka dil için yer tutucu yoktur.)
 
@@ -748,7 +762,7 @@ Durum değiştiren servis metotlarının hepsi ayrıca `IAuditLogService.WriteAs
 
 > "Bir analiz isteğini baştan sona izleyeyim. Tarayıcıda Analyze'a basınca `useAnalyzerWorkspace.analyze`, `http.ts` üzerinden Bearer token'la `POST /api/analyses` gönderir. `AnalysesController.Create` tek satırdır; işi `ICodeAnalysisService`'e devreder, çünkü controller yalnızca HTTP çevirisi yapar. `CodeAnalysisService` girdiyi denetler, `LanguageRegistry`'den dil modülünü alır ve Roslyn'i hiç tanımadan `ICodeAnalyzer.Analyze`'ı `AnalysisRunner`'ın eşzamanlılık ve süre sınırı altında çağırır.
 >
-> C# modülü kodu bir kez ayrıştırır, derleme ve anlamsal modeli kurar; DI'dan gelen yedi detector aynı bağlam üzerinde çalışır ve bulgular konuma göre sıralanır. Kullanıcı kodu hiçbir zaman çalıştırılmaz, `Emit` çağrılmaz.
+> C# modülü kodu bir kez ayrıştırır, derleme ve anlamsal modeli kurar; DI'dan gelen on iki detector aynı bağlam üzerinde çalışır ve bulgular konuma göre sıralanır. Kullanıcı kodu hiçbir zaman çalıştırılmaz, `Emit` çağrılmaz.
 >
 > Sonuç tek bir `Analysis` grafiği olarak repository'ye eklenir ve `UnitOfWork.SaveChangesAsync` ile tek işlemde PostgreSQL'e yazılır; varlık dışarı çıkmaz, `AnalysisMapper` DTO üretir. Tarayıcı DTO'yu Monaco işaretlerine çevirir ve kural metinlerini `rules.<RuleId>` anahtarlarıyla kendi dilinde gösterir.
 >

@@ -2,7 +2,7 @@
 
 ## Bu doküman ne işe yarar?
 
-RefactorIQ'nun C# kodunu nasıl "okuduğunu" anlatır: Roslyn'in temel kavramlarını, bir analiz isteğinin `RefactorIQ.Languages.CSharp` projesi içinde izlediği yolu ve yedi dedektörün (RF001–RF007) tam olarak neyi raporlayıp neyi bilerek raporlamadığını. Otomatik düzeltmelerin nasıl güvenli hâle getirildiği ayrı bir konudur ve [08_REFACTORING.md](08_REFACTORING.md) içinde anlatılır.
+RefactorIQ'nun C# kodunu nasıl "okuduğunu" anlatır: Roslyn'in temel kavramlarını, bir analiz isteğinin `RefactorIQ.Languages.CSharp` projesi içinde izlediği yolu ve ilk yedi dedektörün (RF001–RF007) tam olarak neyi raporlayıp neyi bilerek raporlamadığını. Sonradan eklenen beş kural (RF008–RF012) ve kullandıkları Roslyn mekanizmaları (kontrol akışı analizi, tür ve dönüşüm bilgisi, derleyici tanısı CS8019) [22_ADVANCED_RULES.md](22_ADVANCED_RULES.md) içindedir. Otomatik düzeltmelerin nasıl güvenli hâle getirildiği ayrı bir konudur ve [08_REFACTORING.md](08_REFACTORING.md) içinde anlatılır.
 
 Bu projedeki Roslyn kodunun tamamı tek bir projededir: `RefactorIQ.Languages.CSharp`. Diğer katmanların Roslyn'i hiç tanımaması bir mimari kararıdır; gerekçesi [02_ARCHITECTURE.md](02_ARCHITECTURE.md) ve [17_DESIGN_DECISIONS.md](17_DESIGN_DECISIONS.md) içindedir.
 
@@ -129,12 +129,12 @@ Sözdizimi ağacının anlamca zenginleştirilmiş, dilden bağımsız biçimidi
 | `SyntaxTree`, `CompilationUnitSyntax` | `CSharpAnalysisContext.Tree`, `.Root` |
 | `SyntaxNode`, `SyntaxKind` | bütün dedektörler; kuralların `IsMatch` metotları |
 | `SyntaxToken` | `LongMethodDetector`, `MethodLikeDeclaration`, `DeepNestingDetector.HeaderSpan` |
-| `SyntaxTrivia` | `SyntaxGuards.HasInteriorCommentOrDirective`; kuralların `CreateReplacement` metotları |
+| `SyntaxTrivia` | `SyntaxGuards.HasInteriorCommentOrDirective`; kuralların `CreateReplacement` / `CreateEdit` metotları |
 | `CSharpCompilation`, `MetadataReference` | `CSharpAnalysisContextFactory`, `MetadataReferenceProvider` |
 | `SemanticModel`, semboller | `BooleanExpressions`, `SyntaxGuards`, `SemanticSafetyVerifier`, kuralların `Evaluate` metotları |
 | `IOperation` | `SyntaxGuards.IsObservedByCallerArgumentExpression` |
 | `Diagnostic` | `CSharpAnalysisContext.SyntaxErrors` / `.CompilationErrors`, `CSharpCodeValidator` |
-| `SyntaxFactory`, `SyntaxAnnotation` | kuralların `CreateReplacement` metotları, `CSharpRefactoringEngine` (bkz. [08_REFACTORING.md](08_REFACTORING.md)) |
+| `SyntaxFactory`, `SyntaxAnnotation` | kuralların `CreateReplacement` / `CreateEdit` metotları, `CSharpRefactoringEngine` (bkz. [08_REFACTORING.md](08_REFACTORING.md)) |
 
 Sınıflar arası ilişkiler: ![Analiz motoru sınıf diyagramı](diagrams/02-class-analysis-engine.png)
 
@@ -188,7 +188,7 @@ Aşağıdaki sıra koddaki gerçek çağrı sırasıdır. HTTP ve veritabanı ta
 9. **Sıralama.** Bütün bulgular `(SpanStart, SpanLength, RuleId)` anahtarıyla sıralanır.
 10. **Eşleme.** Her `DetectedSmell`, `RoslynMapper` ile dilden bağımsız `CodeSmellFinding` modeline çevrilir; `MaxFindings` sınırı uygulanır.
 
-Adım 4–6 "bir kez ayrıştır, herkes paylaşsın" ilkesinin uygulamasıdır: `CSharpAnalysisContext` değiştirilemez bir nesnedir ve yedi dedektörün hepsi aynı ağacı ve aynı anlamsal modeli kullanır. Kaynak değiştiğinde (refactoring adımlarında) eski bağlam yeniden kullanılmaz, yenisi üretilir.
+Adım 4–6 "bir kez ayrıştır, herkes paylaşsın" ilkesinin uygulamasıdır: `CSharpAnalysisContext` değiştirilemez bir nesnedir ve on iki dedektörün hepsi aynı ağacı ve aynı anlamsal modeli kullanır. Kaynak değiştiğinde (refactoring adımlarında) eski bağlam yeniden kullanılmaz, yenisi üretilir.
 
 Adım 8–9'un kodu:
 
@@ -234,6 +234,8 @@ Bulguların arayüzdeki görünümü:
 ---
 
 ## 5. Yedi dedektör
+
+> Bu bölüm ilk yedi kuralı (RF001–RF007) anlatır. RF008–RF012 aynı `ICodeSmellDetector` sözleşmesine uyar ve [22_ADVANCED_RULES.md](22_ADVANCED_RULES.md) içinde anlatılır.
 
 Hepsi `ICodeSmellDetector` arayüzünü uygular: bir `Rule` (kural kataloğunda görünen `RuleDescriptor`) ve bir `Detect(CSharpAnalysisContext)` metodu. Sözleşme gereği dedektörler yan etkisizdir, "bir şey bulamadım" için istisna fırlatmaz ve durum tutmaz (bu yüzden Singleton olarak kaydedilirler).
 
@@ -394,4 +396,4 @@ Aynı kaynak + aynı kurallar + aynı yapılandırma her zaman aynı bulguları,
 
 ## Hocaya nasıl anlatırım?
 
-"Roslyn, C# derleyicisinin kütüphane olarak kullanılabilen hâlidir; biz yalnızca ön yüzünü kullanıyoruz, kullanıcı kodunu hiçbir zaman çalıştırmıyoruz. Kaynak bir kez ayrıştırılıp sözdizimi ağacına, sonra yerel .NET başvurularıyla bir derlemeye ve anlamsal modele dönüştürülüyor; bu üçü `CSharpAnalysisContext` içinde tutuluyor ve yedi dedektör aynı nesneyi paylaşıyor. Sözdizimi ağacı bana kodun biçimini, anlamsal model ise türleri ve hangi operatörün bağlandığını söylüyor; Regex kullanmamamın nedeni tam olarak bu: `x == true` metni `bool` için gereksiz, `bool?` için anlamlıdır ve farkı yalnızca tür bilgisi gösterir. Her dedektör `ICodeSmellDetector` arayüzünü uygulayan ayrı bir sınıftır ve eşiğini `AnalysisOptions`'tan alır; analizör onları `IEnumerable` olarak alıp sonuçları konum, uzunluk ve kural kimliğine göre sıraladığı için sonuç her çalıştırmada aynıdır. Sözdizimi hatalı kodda hiç tespit yapmıyorum, derleme hatalı kodda tespit yapıp düzeltmeyi kapatıyorum. Roslyn türleri bu projenin dışına çıkmıyor; sınırda `RoslynMapper` onları `CodeSmellFinding` gibi düz modellere çeviriyor."
+"Roslyn, C# derleyicisinin kütüphane olarak kullanılabilen hâlidir; biz yalnızca ön yüzünü kullanıyoruz, kullanıcı kodunu hiçbir zaman çalıştırmıyoruz. Kaynak bir kez ayrıştırılıp sözdizimi ağacına, sonra yerel .NET başvurularıyla bir derlemeye ve anlamsal modele dönüştürülüyor; bu üçü `CSharpAnalysisContext` içinde tutuluyor ve on iki dedektör aynı nesneyi paylaşıyor. Sözdizimi ağacı bana kodun biçimini, anlamsal model ise türleri ve hangi operatörün bağlandığını söylüyor; Regex kullanmamamın nedeni tam olarak bu: `x == true` metni `bool` için gereksiz, `bool?` için anlamlıdır ve farkı yalnızca tür bilgisi gösterir. Her dedektör `ICodeSmellDetector` arayüzünü uygulayan ayrı bir sınıftır ve eşiğini `AnalysisOptions`'tan alır; analizör onları `IEnumerable` olarak alıp sonuçları konum, uzunluk ve kural kimliğine göre sıraladığı için sonuç her çalıştırmada aynıdır. Sözdizimi hatalı kodda hiç tespit yapmıyorum, derleme hatalı kodda tespit yapıp düzeltmeyi kapatıyorum. Roslyn türleri bu projenin dışına çıkmıyor; sınırda `RoslynMapper` onları `CodeSmellFinding` gibi düz modellere çeviriyor."

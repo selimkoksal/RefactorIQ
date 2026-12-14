@@ -39,7 +39,7 @@ public class PlatformTests(IntegrationFixture fixture)
     }
 
     [Fact]
-    public async Task Rule_catalogue_lists_seven_rules_three_of_them_with_an_automatic_fix()
+    public async Task Rule_catalogue_lists_twelve_rules_eight_of_them_with_an_automatic_fix()
     {
         var session = await fixture.RegisterAsync();
 
@@ -47,11 +47,15 @@ public class PlatformTests(IntegrationFixture fixture)
         var unsupported = await session.Client.GetAsync("/api/rules?language=java");
         var samples = await (await session.Client.GetAsync("/api/languages/csharp/samples")).ReadAsync<List<CodeSampleDto>>();
 
-        Assert.Equal(["RF001", "RF002", "RF003", "RF004", "RF005", "RF006", "RF007"], rules.Select(rule => rule.Id));
-        Assert.Equal(["RF001", "RF002", "RF003"], rules.Where(rule => rule.SupportsAutoFix).Select(rule => rule.Id));
+        Assert.Equal(
+            ["RF001", "RF002", "RF003", "RF004", "RF005", "RF006", "RF007", "RF008", "RF009", "RF010", "RF011", "RF012"],
+            rules.Select(rule => rule.Id));
+        Assert.Equal(
+            ["RF001", "RF002", "RF003", "RF008", "RF009", "RF010", "RF011", "RF012"],
+            rules.Where(rule => rule.SupportsAutoFix).Select(rule => rule.Id));
         Assert.All(rules, rule => Assert.False(string.IsNullOrWhiteSpace(rule.Description)));
         await unsupported.AssertProblemAsync(HttpStatusCode.BadRequest, ErrorCodes.LanguageUnsupported);
-        Assert.Equal(12, samples.Count);
+        Assert.Equal(13, samples.Count);
     }
 
     [Fact]

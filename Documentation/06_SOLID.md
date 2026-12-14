@@ -14,7 +14,7 @@ Bir sınıfın değişmesi için yalnızca tek bir neden olmalıdır. "Tek metot
 
 ### 1.1 Her kod kokusu (code smell) için ayrı bir dedektör sınıfı
 
-`RefactorIQ.Languages.CSharp/Detectors/` klasöründe dört dedektör vardır: `LongMethodDetector` (RF004), `LongParameterListDetector` (RF005), `MagicNumberDetector` (RF006), `DeepNestingDetector` (RF007). Otomatik düzeltilebilen üç kural `RefactorIQ.Languages.CSharp/Refactoring/` altındadır: `RedundantBooleanComparisonRule` (RF001), `RedundantIfElseRule` (RF002), `DoubleNegationRule` (RF003). Yedi kural, yedi sınıf.
+`RefactorIQ.Languages.CSharp/Detectors/` klasöründe dört dedektör vardır: `LongMethodDetector` (RF004), `LongParameterListDetector` (RF005), `MagicNumberDetector` (RF006), `DeepNestingDetector` (RF007). Otomatik düzeltilebilen sekiz kural `RefactorIQ.Languages.CSharp/Refactoring/` altındadır: `RedundantBooleanComparisonRule` (RF001), `RedundantIfElseRule` (RF002), `DoubleNegationRule` (RF003), `UnusedLocalVariableRule` (RF008), `RedundantElseRule` (RF009), `RedundantCastRule` (RF010), `UnusedUsingDirectiveRule` (RF011), `RedundantParenthesesRule` (RF012). On iki kural, on iki sınıf.
 
 `RefactorIQ.Languages.CSharp/Detectors/LongMethodDetector.cs`:
 
@@ -27,7 +27,7 @@ public sealed class LongMethodDetector(IOptions<AnalysisOptions> options) : ICod
 
 Bu sınıf yalnızca "uzun metot" tanımı değişirse değişir. Eşik değeri bile sınıfın içinde değildir; `RefactorIQ.Common/Options/AnalysisOptions.cs` dosyasından gelir.
 
-**Çiğnenseydi:** Yedi kuralın tamamı tek bir `CodeSmellDetector.DetectAll` metodunda olurdu. Sihirli sayı kuralındaki bir düzeltme uzun metot kuralını bozabilir, her kuralın testi diğerlerinin kurulumunu taşımak zorunda kalırdı.
+**Çiğnenseydi:** On iki kuralın tamamı tek bir `CodeSmellDetector.DetectAll` metodunda olurdu. Sihirli sayı kuralındaki bir düzeltme uzun metot kuralını bozabilir, her kuralın testi diğerlerinin kurulumunu taşımak zorunda kalırdı.
 
 ### 1.2 Denetleyiciler (controller) yalnızca HTTP çevirisi yapar
 
@@ -114,7 +114,7 @@ switch (ruleId)
 
 ### 2.2 `CSharpRefactoringEngine(IEnumerable<IRefactoringRule>)`
 
-`RefactorIQ.Languages.CSharp/Refactoring/CSharpRefactoringEngine.cs` kuralları kurucusundan alır ve yalnızca `IRefactoringRule` üyelerini çağırır (`Rule`, `Detect`, `IsMatch`, `Evaluate`, `CreateReplacement`). Ön koşulun yeniden denetlenmesi, doğrulama ve geri alma motorun işidir; yeni bir düzeltme kuralı bunları bedavaya alır. Motorun adım adım çalışması [08_REFACTORING.md](08_REFACTORING.md) dosyasındadır.
+`RefactorIQ.Languages.CSharp/Refactoring/CSharpRefactoringEngine.cs` kuralları kurucusundan alır ve yalnızca `IRefactoringRule` üyelerini çağırır (`Rule`, `Detect`, `IsMatch`, `Evaluate`, `CreateEdit`). Ön koşulun yeniden denetlenmesi, doğrulama ve geri alma motorun işidir; yeni bir düzeltme kuralı bunları bedavaya alır. Motorun adım adım çalışması [08_REFACTORING.md](08_REFACTORING.md) dosyasındadır.
 
 **Çiğnenseydi:** Motorun içinde `if (rule is DoubleNegationRule) … else if (rule is RedundantIfElseRule) …` zinciri olurdu; dördüncü kural, en riskli sınıfın (kodu yeniden yazan sınıfın) değiştirilmesi demek olurdu.
 
@@ -178,7 +178,7 @@ public interface ICodeSmellDetector
 }
 ```
 
-Yedi uygulamanın hepsi buna uyar: bir şey bulamayınca boş liste döner, istisna fırlatmaz (tek istisna iptal isteğidir: `ThrowIfCancellationRequested`); ortak durum tutmaz. Otomatik düzeltmesi olmayan dedektör "desteklemiyorum" diye hata vermez, bulguyu `FixDecision.Manual` ile işaretler. Analizcinin hiçbir yerinde `if (detector is …)` yoktur. `RefactorIQ.Tests/Unit/Engine/DeterminismTests.cs` içindeki `Detector_registration_order_does_not_change_the_result` testi dedektörlerin kayıt sırasını ters çevirir ve sonucun aynı kaldığını gösterir.
+On iki uygulamanın hepsi buna uyar: bir şey bulamayınca boş liste döner, istisna fırlatmaz (tek istisna iptal isteğidir: `ThrowIfCancellationRequested`); ortak durum tutmaz. Otomatik düzeltmesi olmayan dedektör "desteklemiyorum" diye hata vermez, bulguyu `FixDecision.Manual` ile işaretler. Analizcinin hiçbir yerinde `if (detector is …)` yoktur. `RefactorIQ.Tests/Unit/Engine/DeterminismTests.cs` içindeki `Detector_registration_order_does_not_change_the_result` testi dedektörlerin kayıt sırasını ters çevirir ve sonucun aynı kaldığını gösterir.
 
 **Çiğnenseydi:** Bir dedektör bulgu yokken `null` döndürse ya da `NotSupportedException` fırlatsa, analizci o dedektöre özel bir `try/catch` ya da tür denetimi eklemek zorunda kalırdı; bu da OCP'yi bozardı.
 
@@ -250,17 +250,20 @@ public interface IRefactoringRule : ICodeSmellDetector
     /// <summary>Purely syntactic test: does this node have the shape the rule looks for?</summary>
     bool IsMatch(SyntaxNode node);
 
-    /// <summary>Semantic preconditions: is rewriting this node safe, or unsafe (and why)?</summary>
+    /// <summary>
+    /// Semantic preconditions: is rewriting this node safe, or unsafe (and why)? The engine calls this again on a
+    /// fresh semantic model right before the fix, so a node that is no longer a smell must not be reported as safe.
+    /// </summary>
     FixDecision Evaluate(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken);
 
-    /// <summary>Builds the replacement node. Must be pure: same input, same output, nothing else touched.</summary>
-    SyntaxNode CreateReplacement(SyntaxNode node, SemanticModel model);
+    /// <summary>Describes the fix for this node. Must be pure: same input, same output, nothing else touched.</summary>
+    CodeEdit CreateEdit(SyntaxNode node, SemanticModel model);
 }
 ```
 
-RF001–RF003 bu arayüzü uygular; RF004–RF007 yalnızca `ICodeSmellDetector`'ı. `AddRefactoringRule<TRule>` aynı nesneyi iki arayüz altında kaydeder: analizci onu dedektör olarak, motor kural olarak görür.
+RF001–RF003 ve RF008–RF012 bu arayüzü uygular; RF004–RF007 yalnızca `ICodeSmellDetector`'ı. `CodeEdit`, düzeltmenin biçimini taşıyan küçük bir kayıttır (tek düğüm, birkaç deyim ya da silme); ayrıntısı [22_ADVANCED_RULES.md](22_ADVANCED_RULES.md) bölüm 2'dedir. `AddRefactoringRule<TRule>` aynı nesneyi iki arayüz altında kaydeder: analizci onu dedektör olarak, motor kural olarak görür.
 
-**Çiğnenseydi:** `ICodeSmellDetector` içinde `CreateReplacement` de olurdu ve `LongMethodDetector` onu `throw new NotSupportedException()` ile "uygulamak" zorunda kalırdı. Bu aynı anda hem ISP hem LSP ihlalidir.
+**Çiğnenseydi:** `ICodeSmellDetector` içinde `CreateEdit` de olurdu ve `LongMethodDetector` onu `throw new NotSupportedException()` ile "uygulamak" zorunda kalırdı. Bu aynı anda hem ISP hem LSP ihlalidir.
 
 Diğer küçük arayüzler: `IOwnedAnalysisReader` ve `ITokenService` tek metotludur; `IAuditLogRepository` iki metotludur (`AppendAsync`, `GetPageAsync`); `ICurrentUser` dört salt okunur özellikten oluşur.
 
@@ -330,7 +333,7 @@ Durum tutmayan parçalar (dedektörler, kurallar, dil sağlayıcısı, `Language
 
 ## 6. DRY, KISS, YAGNI
 
-**DRY (Don't Repeat Yourself — kendini tekrar etme).** Üç düzeltme kuralının bulgu arama döngüsü aynıdır; bu döngü bir kez, `RefactorIQ.Languages.CSharp/Refactoring/RefactoringRuleBase.cs` içindeki `Detect` metodunda yazılmıştır (Şablon Metot / Template Method). Somut kural yalnızca `IsMatch`, `Evaluate`, `CreateReplacement` ve `Describe` adımlarını verir. Benzer biçimde `MethodLikeDeclaration` "metot gibi davranan düğüm" tanımını `LongMethodDetector` ve `DeepNestingDetector` için tek yerde tutar; `RefactorIQ.Languages.CSharp/Refactoring/Safety/` klasöründeki `SyntaxGuards` ve `BooleanExpressions` üç kuralın ortak güvenlik sorularını barındırır.
+**DRY (Don't Repeat Yourself — kendini tekrar etme).** Sekiz düzeltme kuralının bulgu arama döngüsü aynıdır; bu döngü bir kez, `RefactorIQ.Languages.CSharp/Refactoring/FixableRuleBase.cs` içindeki `Detect` metodunda yazılmıştır (Şablon Metot / Template Method). Somut kural yalnızca `IsMatch`, `Evaluate`, `CreateEdit` ve `Describe` adımlarını verir; bir düğümü tek bir düğümle değiştiren kurallar (RF001–RF003, RF012) ara sınıf `RefactoringRuleBase` sayesinde yalnızca `CreateReplacement` yazar. Benzer biçimde `MethodLikeDeclaration` "metot gibi davranan düğüm" tanımını `LongMethodDetector` ve `DeepNestingDetector` için tek yerde tutar; `RefactorIQ.Languages.CSharp/Refactoring/Safety/` klasöründeki `SyntaxGuards` ve `BooleanExpressions` kuralların ortak güvenlik sorularını barındırır.
 
 **KISS (Keep It Simple — basit tut).** Motorda "geri alma" için ayrı bir mekanizma yoktur. Roslyn ağaçları değişmezdir (immutable); başarısız adımda eski ağaç elde tutulur, o kadar. `CSharpRefactoringEngine.ApplyPass` içindeki yorum bunu tek cümleyle söyler: adım başarısızsa `context` değiştirilmez, geri alma budur. Aynı anlayışla eşleme elle yazılmıştır (`AnalysisMapper`), AutoMapper yoktur; `LanguageRegistry` bir sözlükten ibarettir.
 
@@ -363,11 +366,11 @@ Kod kusursuz değildir; hocanın bulabileceği noktaları önce biz söyleyelim.
 | LSP | `RefactorIQ.Tests/Support/FakeLanguageProvider.cs` | "Düzeltme yapamayan sağlayıcı istisna fırlatmaz, 'değişmedi' sonucu döner; bu yüzden C# sağlayıcısının yerine geçebilir." |
 | ISP | `RefactorIQ.Common/Analysis/Contracts.cs` | "Analiz, yeniden yazma ve doğrulama üç ayrı tek metotlu arayüzdür; yalnızca doğrulayan sınıf diğer ikisini görmez." |
 | ISP | `RefactorIQ.DataAccess/Interfaces/IGenericRepository.cs` | "Genel depo yedi metottur; `SaveChanges` ve toplu silme yoktur, bir mimari test bu sayıyı sabit tutar." |
-| ISP | `RefactorIQ.Languages.CSharp/Refactoring/IRefactoringRule.cs` | "Yeniden yazma metotları yalnızca düzeltilebilen üç kuraldadır; diğer dört dedektör boş metot taşımaz." |
+| ISP | `RefactorIQ.Languages.CSharp/Refactoring/IRefactoringRule.cs` | "Yeniden yazma metotları yalnızca düzeltilebilen sekiz kuraldadır; diğer dört dedektör boş metot taşımaz." |
 | DIP | `RefactorIQ.Business/Services/RefactoringService.cs` | "Kurucudaki beş parametrenin beşi de arayüz; servis EF Core'u da Roslyn'i de tanımaz." |
 | DIP | `RefactorIQ.Business/Interfaces/ITokenService.cs` + `RefactorIQ.WebApi/Infrastructure/JwtTokenService.cs` | "Arayüzün sahibi Business, uygulaması WebApi; bağımlılığın yönü tersine çevrilmiştir, bağlama `Program.cs`'tedir." |
 | DI ≠ DIP | `RefactorIQ.WebApi/Program.cs` | "DIP prensiptir: soyutlamaya bağlan. DI tekniktir: kapsayıcı o soyutlamayı kurucudan verir." |
-| DRY | `RefactorIQ.Languages.CSharp/Refactoring/RefactoringRuleBase.cs` | "Üç kuralın ortak arama döngüsü Şablon Metot ile bir kez yazıldı." |
+| DRY | `RefactorIQ.Languages.CSharp/Refactoring/FixableRuleBase.cs` | "Sekiz kuralın ortak arama döngüsü Şablon Metot ile bir kez yazıldı." |
 | Özeleştiri | `RefactorIQ.Business/Services/RefactoringService.cs` | "En büyük sınıfımız bu; sahiplik, motor ve eşleme dışarı alındı, kalanını bölmek tek tüketicili sınıflar üretirdi." |
 
 Daha fazla soru-cevap için [11_EXAM_QUESTIONS.md](11_EXAM_QUESTIONS.md), sınıfların tek tek gezintisi için [10_CODE_WALKTHROUGH.md](10_CODE_WALKTHROUGH.md).

@@ -88,6 +88,8 @@ The runtime call flow is `Presentation → WebApi → Business → DataAccess �
 | D27 | Password hashing uses `PasswordHasher<User>` from the stand-alone package `Microsoft.Extensions.Identity.Core`, referenced by Business | The type's namespace is `Microsoft.AspNetCore.Identity` for historical reasons, but the package contains no HTTP, MVC or hosting code. Business has no reference to the ASP.NET Core framework; the architecture test checks assembly references, not `using` lines. |
 | D28 | `ITokenService.CreateToken` takes a `UserDto`, not the `User` entity | The entity (with its password hash) never leaves the Business layer, not even towards the token service in WebApi. |
 | D29 | Display texts of a finding (`Description`, `SuggestedSnippet`) are cut to their column size in `AnalysisMapper`; source containing a NUL character is refused with 400 | Untrusted source must never turn a database limit into an HTTP 500. The fix itself is always recomputed from `OriginalCode`, so a shortened display text cannot change the result. |
+| D30 | A fix is described by a `CodeEdit` (`Substitute`, `SubstituteKeeping`, `Unfold`, `Remove`) returned from `IRefactoringRule.CreateEdit`; `FixableRuleBase` holds the shared detection loop (2026-12-14, with RF008–RF012) | The first three rules only replaced one node by one node. Removing a declaration or a using and unfolding an else block need other tree operations, and they belong in the engine once, not in five rules. The engine keeps the same step order (re-evaluate, edit, validate, roll back); it was extended, not rewritten. A removal has nothing for the semantic comparison to compare, so its safety rests on the rule's preconditions plus the compile check. |
+| D31 | RF011 takes the compiler's own CS8019 diagnostic from a compilation of the file without the analysis' implicit global usings | With the implicit usings present, `using System;` would look unused in every file and its removal would break the file as soon as it is compiled on its own. A file that does not compile alone gets no RF011 finding at all. |
 
 ## 4. SOLID in the code
 
@@ -96,7 +98,7 @@ The runtime call flow is `Presentation → WebApi → Business → DataAccess �
 | SRP | One detector class per smell; `AnalysesController` only translates HTTP; `AnalysisRepository` only queries; `CSharpCodeValidator` only validates. |
 | OCP | `CSharpCodeAnalyzer(IEnumerable<ICodeSmellDetector>)`, `CSharpRefactoringEngine(IEnumerable<IRefactoringRule>)`, `LanguageRegistry(IEnumerable<ILanguageProvider>)` — extended by registration, never by editing. |
 | LSP | Any `ICodeSmellDetector` can replace another without the analyzer noticing; `FakeLanguageProvider` in tests replaces the C# provider end to end. |
-| ISP | `ICodeAnalyzer` / `ICodeRefactorer` / `ICodeValidator` are separate; `IGenericRepository<T>` is small; `IRefactoringRule` extends the detector contract only for the three fixable rules. |
+| ISP | `ICodeAnalyzer` / `ICodeRefactorer` / `ICodeValidator` are separate; `IGenericRepository<T>` is small; `IRefactoringRule` extends the detector contract only for the eight fixable rules. |
 | DIP | Controllers depend on service interfaces, services on repository interfaces and `ILanguageRegistry`; each layer registers its own implementations in an `Add…()` extension method (`AddRefactorIqData`, `AddDataAccess`, `AddBusiness`, `AddCSharpLanguage`); `Program.cs` (the composition root) calls them and adds the three web-specific bindings. |
 
 Dependency **Inversion** is the design principle (depend on abstractions). Dependency **Injection** is the technique used to supply those abstractions (constructor injection through the ASP.NET Core container).
@@ -165,7 +167,9 @@ sequenceDiagram
 
 **New code smell (detection only):** add a class implementing `ICodeSmellDetector` in `RefactorIQ.Languages.CSharp/Detectors`, register it in `AddCSharpLanguage()`, add `rules.<RuleId>` texts to the `en` and `tr` locale files, add unit tests. No service changes.
 
-**New automatic refactoring:** implement `IRefactoringRule` (`IsMatch`, `Evaluate`, `CreateReplacement`), register it, cover the full safety matrix with tests. The engine applies validation and rollback automatically.
+**New automatic refactoring:** derive from `FixableRuleBase` (`IsMatch`, optional `IsSmell`, `Evaluate`, `CreateEdit`, `Describe`) — or from `RefactoringRuleBase` (`CreateReplacement`) when the fix turns one node into one node — register it with `AddRefactoringRule<T>()`, add the locale texts, cover the safety cases with tests. The engine applies validation and rollback automatically. RF008–RF012 were added exactly this way; no analyzer, service, controller, schema or React component changed.
+
+**Edit kinds (`CodeEdit`):** a rule describes its fix as `Substitute` (node → node, the whole old node keeps its meaning), `SubstituteKeeping` (node → node, only the named part is compared: a removed cast type), `Unfold` (statement → several statements) or `Remove` (the node goes with its own line; lines above it are kept). The engine performs the edit, marks the new nodes and runs the same validation for all kinds. For a removal nothing is "preserved", so the semantic comparison has nothing to compare: its safety rests on the rule's preconditions and the compile check. That is why RF008 only removes declarations whose initializer provably does nothing and RF011 relies on the compiler's own CS8019 diagnostic, taken from a compilation of the file on its own (without the implicit global usings).
 
 **New programming language:** create `RefactorIQ.Languages.<X>` referencing only Common, implement `ILanguageProvider` (descriptor, rules, samples, analyzer, refactorer, validator) with the language's own parser, add `Add<X>Language()` to `Program.cs`. The database already stores `Language` per analysis; the SPA reads languages and the Monaco language id from `GET /api/languages`.
 
@@ -173,7 +177,7 @@ sequenceDiagram
 
 ## 7. Current limits
 
-Single C# file per analysis; references limited to the local .NET runtime assemblies; no external package resolution; three automatic refactorings; behavioural equivalence is checked by preconditions and semantic comparison, not proven; no refresh tokens or server-side token revocation (a disabled account is refused at login and at `/api/auth/me`; a token issued earlier stays valid on other endpoints until it expires, 60 minutes); localhost only.
+Single C# file per analysis; references limited to the local .NET runtime assemblies; no external package resolution; eight automatic refactorings (four rules are detection-only); behavioural equivalence is checked by preconditions and semantic comparison, not proven; no refresh tokens or server-side token revocation (a disabled account is refused at login and at `/api/auth/me`; a token issued earlier stays valid on other endpoints until it expires, 60 minutes); localhost only.
 
 Further known limits, each verified during the independent review:
 

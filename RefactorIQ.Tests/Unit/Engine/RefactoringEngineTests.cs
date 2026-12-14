@@ -325,7 +325,7 @@ public class RefactoringEngineTests
         var provider = CSharpTestHost.CreateProvider(configureServices: services => services.AddRefactoringRule<DropsMethodCallRule>());
 
         Assert.Contains(provider.Rules, rule => rule.Id == "TX01");
-        Assert.Equal(8, provider.Rules.Count);
+        Assert.Equal(13, provider.Rules.Count);
     }
 
     // ---- resource protection ----

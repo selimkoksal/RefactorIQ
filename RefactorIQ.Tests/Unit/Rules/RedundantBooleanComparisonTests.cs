@@ -58,7 +58,7 @@ public class RedundantBooleanComparisonTests
     [InlineData("return (flag && other) == true;", "return flag && other;")]
     [InlineData("return (flag && other) == false;", "return !(flag && other);")]
     [InlineData("return flag && other == true;", "return flag && other;")]
-    [InlineData("return (flag == true) && other;", "return (flag) && other;")]
+    [InlineData("return (flag == true) && other;", "return flag && other;")] // RF012 then drops the parentheses around the bare name
     [InlineData("return (flag || other) == true && flag;", "return (flag || other) && flag;")]
     [InlineData("return Check(flag) == false;", "return !Check(flag);")]
     [InlineData("return (flag ? other : flag) == false;", "return !(flag ? other : flag);")]
@@ -169,7 +169,8 @@ public class RedundantBooleanComparisonTests
             }
             """;
 
-        Assert.Contains("Describe(flag, (flag));", RefactorAll(source).RefactoredSource, StringComparison.Ordinal);
+        // RF001 removes the comparison, RF012 the parentheses that are left around the bare name.
+        Assert.Contains("Describe(flag, flag);", RefactorAll(source).RefactoredSource, StringComparison.Ordinal);
     }
 
     [Fact]

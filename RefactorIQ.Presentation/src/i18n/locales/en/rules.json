@@ -81,6 +81,82 @@
     "message": "Code is nested {{depth}} levels deep in '{{name}}' (limit: {{limit}}).",
     "safety": []
   },
+  "RF008": {
+    "name": "Unused Local Variable",
+    "description": "A local variable or local constant is declared but never used.",
+    "rationale": "An unused variable makes the reader search for a use that does not exist, and is often the leftover of an unfinished change.",
+    "suggestion": "Remove the declaration. If its initializer calls something that must still run, keep the call as a statement of its own.",
+    "detection": "A local declaration whose variable is not referenced anywhere in the enclosing member: not read, not assigned, not captured, not named in nameof. Out variables, pattern variables, deconstructions and loop variables are not reported.",
+    "message": "The local variable '{{name}}' is never used.",
+    "safety": [
+      "The variable has no initializer, or the initializer is a constant, 'default', 'this' or a plain read of a local or parameter.",
+      "The initializer calls nothing and creates nothing: methods, constructors, properties, indexers and user-defined conversions may have effects or throw.",
+      "It is not a 'using' declaration: removing it would skip the Dispose call at the end of the scope.",
+      "No comment or preprocessor directive shares the line with the declaration, and no code of the member is switched off by #if (the variable might be used there).",
+      "After the removal the whole file still compiles without errors."
+    ]
+  },
+  "RF009": {
+    "name": "Redundant Else",
+    "description": "An else follows an if-branch that always returns, throws, breaks or continues.",
+    "rationale": "The else branch is the only way to continue anyway. Without the else, the main path of the method is less indented and easier to follow (guard clause style).",
+    "suggestion": "Remove the else keyword and its braces and place the statements after the if statement.",
+    "detection": "An if statement with an else clause where the compiler's control-flow analysis shows that the end of the if-branch cannot be reached. If-else statements that only return true and false belong to RF002 and are not reported here.",
+    "message": "The if-branch always leaves this block, so the else is redundant.",
+    "safety": [
+      "The if statement stands directly in a block or switch section, so the moved statements have a place to go.",
+      "The if statement and the else block are written on lines of their own, so the statements can be moved with their layout.",
+      "No variable or local function declared in the else block has a name that also occurs elsewhere in the enclosing member: outside the else block the names would collide or change meaning.",
+      "The else block contains no using declaration (its Dispose call would move to the end of the enclosing block), and its variables do not meet goto in the same member.",
+      "No comment or preprocessor directive is attached to the else keyword or its braces.",
+      "Every moved statement keeps its text, and after the fix the code compiles and calls the same members in the same order."
+    ]
+  },
+  "RF010": {
+    "name": "Redundant Cast",
+    "description": "An expression is cast to the type it already has.",
+    "rationale": "A cast tells the reader that a conversion happens. When none happens, it only hides the real type of the expression.",
+    "suggestion": "Remove the cast and use the expression directly.",
+    "detection": "A cast expression '(T)e' where the compiler classifies the conversion as an identity conversion and 'e' has exactly the type T (same nullability, same tuple element names). Casts that convert, box, unbox or call a user-defined conversion are not reported.",
+    "message": "The expression already has the type '{{type}}'; the cast is redundant.",
+    "safety": [
+      "The operand has a type of its own (it is not null, default, a lambda or an interpolated string that could bind differently).",
+      "The cast is not the receiver of a member or element access on a value type: there the cast produces a copy.",
+      "After the fix the expression has the same type and converted type, and every name binds to the same symbol and overload.",
+      "No comment or preprocessor directive lies inside the cast.",
+      "The cast is not part of an expression tree and is not captured by a [CallerArgumentExpression] parameter."
+    ]
+  },
+  "RF011": {
+    "name": "Unused Using Directive",
+    "description": "A using directive that no code in this file needs.",
+    "rationale": "Unused directives suggest dependencies the file does not have and hide the ones it really has.",
+    "suggestion": "Remove the directive.",
+    "detection": "A using directive that the compiler reports as unnecessary (CS8019) when this file is compiled on its own, without implicit global usings. Only this single file is analysed: 'unused' means unused here. A file that does not compile on its own is not judged, because an unresolved name might need the directive.",
+    "message": "The using directive for '{{name}}' is not needed in this file.",
+    "safety": [
+      "The compiler confirms that no name, extension method or query in the file was bound through the directive.",
+      "The file compiles without errors before and after the removal.",
+      "It is not a 'global using': that directive also serves the other files of a project, which this analysis cannot see.",
+      "No comment or preprocessor directive shares the line with the directive.",
+      "The file has no code switched off by #if and no cref link in a documentation comment: both may need the directive although the compiler does not count them."
+    ]
+  },
+  "RF012": {
+    "name": "Redundant Parentheses",
+    "description": "Parentheses surround an expression that no operator competes with.",
+    "rationale": "Parentheses promise that grouping matters. When it does not, the reader looks for a reason that is not there.",
+    "suggestion": "Remove the parentheses. Keep the ones that make operator precedence visible.",
+    "detection": "A parenthesised expression that (1) directly wraps another parenthesised expression, (2) wraps a name, literal, member access, call or element access, or (3) is the whole expression of a return, throw, initializer, assignment, argument, expression body or if/while/do condition. Parentheses around operands of other operators are not reported.",
+    "message": "These parentheses do not change how the expression is evaluated; remove them.",
+    "safety": [
+      "The code without the parentheses parses back to exactly the same tree, so precedence and evaluation order are unchanged.",
+      "The expression keeps its type and its converted type, and every name binds to the same symbol and overload.",
+      "No comment or preprocessor directive sits next to the parentheses.",
+      "The expression is not part of an expression tree or LINQ query.",
+      "The expression is not captured by a [CallerArgumentExpression] parameter."
+    ]
+  },
   "parameters": {
     "maxLines": "Maximum meaningful lines",
     "maxParameters": "Maximum parameters",

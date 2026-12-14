@@ -97,7 +97,7 @@ Numaralar `docs/ARCHITECTURE.md` ile aynıdır; burada konu sırasına göre diz
 ```
 
 ### D6 — Dedektörler ve kurallar Strateji (Strategy) nesneleri
-- **Karar:** Her koku bir `ICodeSmellDetector`, düzeltilebilen üç kural ayrıca bir `IRefactoringRule` sınıfıdır. Analizör ve motor bunları `IEnumerable<…>` olarak alır.
+- **Karar:** Her koku bir `ICodeSmellDetector`, düzeltilebilen sekiz kural ayrıca bir `IRefactoringRule` sınıfıdır (düzeltmesini `CodeEdit` ile tarif eder). Analizör ve motor bunları `IEnumerable<…>` olarak alır.
 - **Gerekçe:** Yeni kural = yeni sınıf + bir kayıt satırı (OCP); her sınıfın tek sorumluluğu vardır (SRP); yalnızca tespit eden kurallar yeniden yazma metotlarını taşımak zorunda kalmaz (ISP).
 - **Seçilmeyen yol:** Bütün kuralları tek bir analizör sınıfında kural kimliğine göre dallandırmak; ya da yansıma (reflection) ile eklenti yüklemek.
 - **Kodda:** `Detectors/ICodeSmellDetector.cs`, `Refactoring/IRefactoringRule.cs`, `CSharpCodeAnalyzer`, `CSharpRefactoringEngine`, `CSharpLanguageServiceCollectionExtensions.AddCSharpLanguage`; test: `ExtensibilityTests.A_new_rule_is_picked_up_after_one_registration`. Ayrıntı: [06_SOLID.md](06_SOLID.md).

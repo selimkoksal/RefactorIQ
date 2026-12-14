@@ -16,15 +16,15 @@ namespace RefactorIQ.Languages.CSharp.Refactoring;
 public sealed record CodeEdit(IReadOnlyList<SyntaxNode> Replacement, IReadOnlyList<SyntaxNode> Preserved)
 {
     /// <summary>The matched node becomes <paramref name="replacement"/>; everything it meant must be kept.</summary>
-    public static CodeEdit Replace(SyntaxNode matched, SyntaxNode replacement) => new([replacement], [matched]);
+    public static CodeEdit Substitute(SyntaxNode matched, SyntaxNode replacement) => new([replacement], [matched]);
 
     /// <summary>The matched node becomes <paramref name="replacement"/>; only <paramref name="preserved"/> must keep its meaning.</summary>
-    public static CodeEdit ReplaceKeeping(SyntaxNode preserved, SyntaxNode replacement) => new([replacement], [preserved]);
+    public static CodeEdit SubstituteKeeping(SyntaxNode preserved, SyntaxNode replacement) => new([replacement], [preserved]);
 
     /// <summary>The matched statement becomes several statements; everything it meant must be kept.</summary>
     public static CodeEdit Unfold(SyntaxNode matched, IReadOnlyList<SyntaxNode> replacement) => new(replacement, [matched]);
 
-    /// <summary>The matched node is deleted together with its own line. Nothing of it is kept.</summary>
+    /// <summary>The matched node is deleted together with its own line; the lines above it stay. Nothing of the node is kept.</summary>
     public static CodeEdit Remove() => new([], []);
 
     /// <summary>The text shown to the user as the suggested result (empty for a removal).</summary>

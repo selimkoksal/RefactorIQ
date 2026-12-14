@@ -2,7 +2,7 @@
 
 ## Bu doküman ne işe yarar?
 
-Sunumda hocanın sorabileceği, RefactorIQ'ya özel 80 soruyu (kolay, orta, zor), hocanın doğrudan koda işaret ettiği 14 senaryoyu ve dürüst cevabı bir sınırlama olan 8 tuzak soruyu içerir. Her cevabın altında açılacak gerçek dosya ile gösterilecek sınıf ve metot yazılıdır; soru geldiğinde o dosyayı açıp cevabı kodun üzerinden vermek mümkündür. Kavramların uzun anlatımı diğer dokümanlardadır; burada yalnızca sözlü sınavda söylenecek kadarı vardır ve gerektiğinde ilgili dokümana bağlantı verilir.
+Sunumda hocanın sorabileceği, RefactorIQ'ya özel 80 soruyu (kolay, orta, zor), hocanın doğrudan koda işaret ettiği 14 senaryoyu ve dürüst cevabı bir sınırlama olan 8 tuzak soruyu içerir. Sonradan eklenen beş kuralla (RF008–RF012) ilgili 16 soru ve kısa cevapları ayrı bir dokümandadır: [22_ADVANCED_RULES.md](22_ADVANCED_RULES.md#11-hocanın-sorabileceği-sorular). Her cevabın altında açılacak gerçek dosya ile gösterilecek sınıf ve metot yazılıdır; soru geldiğinde o dosyayı açıp cevabı kodun üzerinden vermek mümkündür. Kavramların uzun anlatımı diğer dokümanlardadır; burada yalnızca sözlü sınavda söylenecek kadarı vardır ve gerektiğinde ilgili dokümana bağlantı verilir.
 
 ## Nasıl çalışılır?
 
@@ -176,7 +176,7 @@ Sunumda hocanın sorabileceği, RefactorIQ'ya özel 80 soruyu (kolay, orta, zor)
 
 ### S23. Refactoring nedir?
 
-- **Kısa sözlü cevap:** Kodun dışarıdan görünen davranışını değiştirmeden iç yapısını iyileştirmektir. Proje bunu üç kural için otomatik yapıyor, ama yalnızca güvenli olduğunu doğrulayabildiği yerde.
+- **Kısa sözlü cevap:** Kodun dışarıdan görünen davranışını değiştirmeden iç yapısını iyileştirmektir. Proje bunu sekiz kural için otomatik yapıyor, ama yalnızca güvenli olduğunu doğrulayabildiği yerde.
 - **Ayrıntı:** Yeniden düzenleme (refactoring) akışı dört adımdır: analiz → önizleme → uygulama → geri alma. Önizleme hiçbir şey kaydetmez, farkı ve doğrulama sonucunu gösterir; uygulama sonucu sunucuda yeniden hesaplar ve tek transaction ile kaydeder; geri alma son uygulamayı iptal eder. Projenin iddiası "davranış aynıdır" değildir; düzeltmeler "ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmış"tır. Ayrıntı: [08_REFACTORING.md](08_REFACTORING.md).
 - **Dosya:** `RefactorIQ.Business/Interfaces/IRefactoringService.cs`, `RefactorIQ.Business/Services/RefactoringService.cs`
 - **Sınıf / metot:** `RefactoringService.PreviewAsync`, `RefactoringService.ApplyAsync`, `RefactoringService.UndoAsync`
@@ -202,9 +202,9 @@ Sunumda hocanın sorabileceği, RefactorIQ'ya özel 80 soruyu (kolay, orta, zor)
 ### S26. Interface ile abstract class farkı nedir?
 
 - **Kısa sözlü cevap:** Interface yalnızca sözleşmedir, içinde ortak kod ve durum taşımaz; soyut sınıf ise ortak kodu ve alanları alt sınıflarıyla paylaşır. Bir sınıf birçok interface'i gerçekleştirebilir ama tek bir sınıftan türeyebilir.
-- **Ayrıntı:** Projede ikisi yan yana durur. `IRefactoringRule` bir arayüzdür: motorun bir kuraldan beklediği üç metodu (`IsMatch`, `Evaluate`, `CreateReplacement`) söyler. `RefactoringRuleBase` ise soyut sınıftır (abstract class): üç kural için birebir aynı olan `Detect` döngüsünü bir kez yazar ve kurala özgü adımları `abstract` bırakır; bu Şablon Metot (Template Method) desenidir. Diğer soyut sınıf örnekleri: `BaseEntity` (`Id` ve `CreatedAtUtc` alanlarını paylaştırır) ve `AppException` (her hataya `Code` özelliğini verir). Çoklu arayüz örneği: düzeltilebilir bir kural DI'a hem `ICodeSmellDetector` hem `IRefactoringRule` olarak kaydedilir.
-- **Dosya:** `RefactorIQ.Languages.CSharp/Refactoring/IRefactoringRule.cs`, `RefactorIQ.Languages.CSharp/Refactoring/RefactoringRuleBase.cs`, `RefactorIQ.Common/Entities/BaseEntity.cs`
-- **Sınıf / metot:** `IRefactoringRule`, `RefactoringRuleBase.Detect`, `BaseEntity`
+- **Ayrıntı:** Projede ikisi yan yana durur. `IRefactoringRule` bir arayüzdür: motorun bir kuraldan beklediği üç metodu (`IsMatch`, `Evaluate`, `CreateEdit`) söyler. `FixableRuleBase` ise soyut sınıftır (abstract class): sekiz kural için birebir aynı olan `Detect` döngüsünü bir kez yazar ve kurala özgü adımları `abstract` bırakır; bu Şablon Metot (Template Method) desenidir. Diğer soyut sınıf örnekleri: `BaseEntity` (`Id` ve `CreatedAtUtc` alanlarını paylaştırır) ve `AppException` (her hataya `Code` özelliğini verir). Çoklu arayüz örneği: düzeltilebilir bir kural DI'a hem `ICodeSmellDetector` hem `IRefactoringRule` olarak kaydedilir.
+- **Dosya:** `RefactorIQ.Languages.CSharp/Refactoring/IRefactoringRule.cs`, `RefactorIQ.Languages.CSharp/Refactoring/FixableRuleBase.cs`, `RefactorIQ.Common/Entities/BaseEntity.cs`
+- **Sınıf / metot:** `IRefactoringRule`, `FixableRuleBase.Detect`, `BaseEntity`
 
 ### S27. Generic Repository neden kullandın?
 
@@ -237,14 +237,14 @@ Sunumda hocanın sorabileceği, RefactorIQ'ya özel 80 soruyu (kolay, orta, zor)
 ### S31. LSP'yi nasıl sağladın?
 
 - **Kısa sözlü cevap:** Bir arayüzü gerçekleştiren her sınıf aynı sözleşmeye uyuyor; birini diğerinin yerine koyduğumda çağıran kod farkı anlamıyor.
-- **Ayrıntı:** Liskov yerine geçme prensibi (Liskov Substitution Principle) için sözleşme `ICodeSmellDetector` üzerindeki açıklamada yazılıdır: yan etki yok, "bir şey bulamadım" için istisna yok, sonuç yalnızca verilen bağlama bağlı. Analizör yedi detector'ı aynı döngüde, tiplerine bakmadan çalıştırır. `RefactoringRuleBase`'ten türeyen üç kural da motor tarafından aynı şekilde sürülür. En güçlü kanıt testtedir: `FakeLanguageProvider`, gerçek C# sağlayıcısının yanına ikinci bir `ILanguageProvider` olarak takılır ve kayıt, analiz, saklama ve önizleme uçtan uca çalışır.
+- **Ayrıntı:** Liskov yerine geçme prensibi (Liskov Substitution Principle) için sözleşme `ICodeSmellDetector` üzerindeki açıklamada yazılıdır: yan etki yok, "bir şey bulamadım" için istisna yok, sonuç yalnızca verilen bağlama bağlı. Analizör on iki detector'ı aynı döngüde, tiplerine bakmadan çalıştırır. `FixableRuleBase`'ten türeyen sekiz kural da motor tarafından aynı şekilde sürülür. En güçlü kanıt testtedir: `FakeLanguageProvider`, gerçek C# sağlayıcısının yanına ikinci bir `ILanguageProvider` olarak takılır ve kayıt, analiz, saklama ve önizleme uçtan uca çalışır.
 - **Dosya:** `RefactorIQ.Languages.CSharp/Detectors/ICodeSmellDetector.cs`, `RefactorIQ.Tests/Support/FakeLanguageProvider.cs`
 - **Sınıf / metot:** `ICodeSmellDetector` (sözleşme açıklaması), `ExtensibilityTests.A_new_language_works_end_to_end_after_one_registration`
 
 ### S32. ISP neden önemlidir? Projede nerede var?
 
 - **Kısa sözlü cevap:** Bir sınıfı kullanmayacağı metotları gerçekleştirmeye zorlamamak için. Büyük tek bir arayüz yerine küçük ve amaca özel arayüzler kullandım.
-- **Ayrıntı:** Arayüz ayrımı prensibi (Interface Segregation Principle) örnekleri: analiz, refactoring ve doğrulama üç ayrı arayüzdür (`ICodeAnalyzer`, `ICodeRefactorer`, `ICodeValidator`); yalnızca doğrulama yapan bir çağıran diğer ikisine bağlanmaz. `IRefactoringRule` yalnızca üç düzeltilebilir kural tarafından gerçekleştirilir; RF004–RF007 detector'ları yazamayacakları `CreateReplacement` metodunu taşımak zorunda kalmaz. `IAuditLogRepository` yalnızca `AppendAsync` ve `GetPageAsync` sunar; güncelleme ve silme bilerek yoktur. `IGenericRepository<TEntity>` yedi metotla sınırlıdır.
+- **Ayrıntı:** Arayüz ayrımı prensibi (Interface Segregation Principle) örnekleri: analiz, refactoring ve doğrulama üç ayrı arayüzdür (`ICodeAnalyzer`, `ICodeRefactorer`, `ICodeValidator`); yalnızca doğrulama yapan bir çağıran diğer ikisine bağlanmaz. `IRefactoringRule` yalnızca sekiz düzeltilebilir kural tarafından gerçekleştirilir; RF004–RF007 detector'ları yazamayacakları `CreateEdit` metodunu taşımak zorunda kalmaz. `IAuditLogRepository` yalnızca `AppendAsync` ve `GetPageAsync` sunar; güncelleme ve silme bilerek yoktur. `IGenericRepository<TEntity>` yedi metotla sınırlıdır.
 - **Dosya:** `RefactorIQ.Common/Analysis/Contracts.cs`, `RefactorIQ.Languages.CSharp/Refactoring/IRefactoringRule.cs`, `RefactorIQ.DataAccess/Interfaces/IAuditLogRepository.cs`
 - **Sınıf / metot:** `ICodeValidator`, `IRefactoringRule`, `IAuditLogRepository`
 
@@ -313,7 +313,7 @@ Sunumda hocanın sorabileceği, RefactorIQ'ya özel 80 soruyu (kolay, orta, zor)
 
 ### S42. Her code smell otomatik düzeltilebilir mi?
 
-- **Kısa sözlü cevap:** Hayır. Yedi kuraldan yalnızca üçünün otomatik düzeltmesi var; onlarda bile güvenliği doğrulayamadığım durumda bulguyu raporlayıp koda dokunmuyorum.
+- **Kısa sözlü cevap:** Hayır. On iki kuraldan sekizinin otomatik düzeltmesi var; onlarda bile güvenliği doğrulayamadığım durumda bulguyu raporlayıp koda dokunmuyorum.
 - **Ayrıntı:** RF004–RF007 (uzun metot, uzun parametre listesi, sihirli sayı, derin iç içelik) bir tasarım kararı gerektirir: metodu nereden böleceğim, sabite ne ad vereceğim. Bunu bir araç güvenle veremez; bu detector'lar `FixDecision.Manual` döndürür ve gerekçe kodu `ManualRefactoringRequired` olur. RF001–RF003 için de karar üç değerlidir: `Safe`, `Unsafe` (nedeniyle birlikte) ya da `Manual`. Güvensiz sayılan durumlar `Samples/UnsafeRefactoringExample.cs` dosyasında örneklenmiştir: `bool?`, `dynamic`, kullanıcı tanımlı operatör, örtük dönüşüm, expression tree, ifadenin içindeki yorum, `[CallerArgumentExpression]`. Ekran görüntüsü: [08-unsafe-fixes-refused-en.png](screenshots/08-unsafe-fixes-refused-en.png).
 - **Dosya:** `RefactorIQ.Languages.CSharp/Detectors/ICodeSmellDetector.cs`, `Samples/UnsafeRefactoringExample.cs`
 - **Sınıf / metot:** `FixSafety`, `FixDecision`, `SampleCatalogTests.Unsafe_sample_reports_every_case_with_its_reason_and_fixes_none`
@@ -342,7 +342,7 @@ Sunumda hocanın sorabileceği, RefactorIQ'ya özel 80 soruyu (kolay, orta, zor)
 ### S46. Unit test ve integration test farkı nedir?
 
 - **Kısa sözlü cevap:** Unit test tek bir parçayı, veritabanı ve HTTP olmadan dener. Integration test parçaları birlikte dener; bizde gerçek uygulama gerçek PostgreSQL üzerinde çalıştırılıyor.
-- **Ayrıntı:** Birim testleri `RefactorIQ.Tests/Unit` altındadır: detector'lar, üç kuralın güvenlik matrisi, motor, determinizm ve idempotentlik. `CSharpTestHost`, C# modülünü uygulamadaki DI kaydının aynısıyla kurar. Entegrasyon testleri `RefactorIQ.Tests/Integration` altındadır: `IntegrationFixture`, `refactoriq_test` veritabanının şemasını silip migration'larla yeniden kurar ve `ApiFactory` ile gerçek `Program.cs`'i bellekte başlatır. EF InMemory ya da sahte veritabanı kullanılmaz. Yıkıcı işlemden önce `TestDatabaseGuard`, veritabanı adının `_test` ile bittiğini hem ayardan hem sunucuya sorarak doğrular. Testler `[Trait("Category", ...)]` ile ayrılır. Gerçek sonuçlar: [13_TEST_REPORT.md](13_TEST_REPORT.md).
+- **Ayrıntı:** Birim testleri `RefactorIQ.Tests/Unit` altındadır: detector'lar, ilk üç kuralın güvenlik matrisi, beş yeni kuralın güvenli/güvensiz durumları, kural etkileşimleri, motor, determinizm ve idempotentlik. `CSharpTestHost`, C# modülünü uygulamadaki DI kaydının aynısıyla kurar. Entegrasyon testleri `RefactorIQ.Tests/Integration` altındadır: `IntegrationFixture`, `refactoriq_test` veritabanının şemasını silip migration'larla yeniden kurar ve `ApiFactory` ile gerçek `Program.cs`'i bellekte başlatır. EF InMemory ya da sahte veritabanı kullanılmaz. Yıkıcı işlemden önce `TestDatabaseGuard`, veritabanı adının `_test` ile bittiğini hem ayardan hem sunucuya sorarak doğrular. Testler `[Trait("Category", ...)]` ile ayrılır. Gerçek sonuçlar: [13_TEST_REPORT.md](13_TEST_REPORT.md).
 - **Dosya:** `RefactorIQ.Tests/Support/CSharpTestHost.cs`, `RefactorIQ.Tests/Integration/Support/IntegrationFixture.cs`, `RefactorIQ.Tests/Integration/Support/TestDatabaseGuard.cs`
 - **Sınıf / metot:** `CSharpTestHost.CreateProvider`, `IntegrationFixture.InitializeAsync`, `TestDatabaseGuard.EnsureTestDatabaseName`
 
@@ -384,7 +384,7 @@ Sunumda hocanın sorabileceği, RefactorIQ'ya özel 80 soruyu (kolay, orta, zor)
 ### S52. Yeni bir detector eklemek isteseydin ne yapardın?
 
 - **Kısa sözlü cevap:** Bir sınıf yazarım, bir satırla kaydederim, iki dil dosyasına metnini eklerim ve testini yazarım. Analizöre, servislere, veritabanına ve API'ye dokunmam.
-- **Ayrıntı:** Adımlar: (1) `RefactorIQ.Languages.CSharp/Detectors` altında `ICodeSmellDetector`'ı gerçekleştiren bir sınıf: `Rule` özelliği kuralı tanıtır, `Detect` bulguları döndürür. (2) `AddCSharpLanguage()` içine `services.AddSingleton<ICodeSmellDetector, YeniDetector>();` satırı. (3) Arayüzde `locales/en/rules.json` ve `locales/tr/rules.json` dosyalarına `<RuleId>` metinleri. (4) Pozitif, negatif, sınır ve yanlış-pozitif testleri. Otomatik düzeltmesi de olacaksa sınıf `RefactoringRuleBase`'ten türer ve `AddRefactoringRule<T>()` ile kaydedilir; doğrulama ve geri almayı motor kendiliğinden uygular.
+- **Ayrıntı:** Adımlar: (1) `RefactorIQ.Languages.CSharp/Detectors` altında `ICodeSmellDetector`'ı gerçekleştiren bir sınıf: `Rule` özelliği kuralı tanıtır, `Detect` bulguları döndürür. (2) `AddCSharpLanguage()` içine `services.AddSingleton<ICodeSmellDetector, YeniDetector>();` satırı. (3) Arayüzde `locales/en/rules.json` ve `locales/tr/rules.json` dosyalarına `<RuleId>` metinleri. (4) Pozitif, negatif, sınır ve yanlış-pozitif testleri. Otomatik düzeltmesi de olacaksa sınıf `FixableRuleBase`'ten (ya da bir düğümü tek düğümle değiştiriyorsa `RefactoringRuleBase`'ten) türer ve `AddRefactoringRule<T>()` ile kaydedilir; doğrulama ve geri almayı motor kendiliğinden uygular.
 - **Dosya:** `RefactorIQ.Languages.CSharp/CSharpLanguageServiceCollectionExtensions.cs`, `RefactorIQ.Languages.CSharp/Detectors/ICodeSmellDetector.cs`, `RefactorIQ.Tests/Architecture/ExtensibilityTests.cs`
 - **Sınıf / metot:** `CSharpLanguageServiceCollectionExtensions.AddCSharpLanguage`, `ExtensibilityTests.A_new_rule_is_picked_up_after_one_registration`
 
@@ -605,7 +605,7 @@ Sunumda hocanın sorabileceği, RefactorIQ'ya özel 80 soruyu (kolay, orta, zor)
 
 ### S78. Uygulamanın sınırlamaları nelerdir?
 
-- **Kısa sözlü cevap:** Tek bir C# dosyasını analiz ediyor, dış paketleri çözmüyor, yalnızca üç kuralı otomatik düzeltiyor ve yalnızca localhost'ta çalışıyor. En önemlisi: davranış eşdeğerliği kanıtlanmıyor, ön koşullar ve anlamsal karşılaştırmayla denetleniyor.
+- **Kısa sözlü cevap:** Tek bir C# dosyasını analiz ediyor, dış paketleri çözmüyor, on iki kuraldan sekizini otomatik düzeltiyor (dördü yalnızca öneri veriyor) ve yalnızca localhost'ta çalışıyor. En önemlisi: davranış eşdeğerliği kanıtlanmıyor, ön koşullar ve anlamsal karşılaştırmayla denetleniyor.
 - **Ayrıntı:** Bilinen diğer sınırlar: iptal edilemeyen derleyici işi yuvayı yeniden başlatmaya kadar tutabilir; JWT sunucu tarafında iptal edilemez; bulgu sayısı 2 000 ile sınırlıdır ve bu kesinti arayüzde gösterilmez; takma ad (aliasing) ve demet (tuple) adı durumları anlamsal karşılaştırmanın dışında kalır; bazı şekiller düzeltilebilir diye sunulup motorca reddedilir; geçmiş araması yalnızca ASCII harflerde büyük/küçük harf duyarsızdır; yüklenen dosya UTF-8 olmalıdır; analiz edilmemiş taslak sayfadan çıkınca kaybolur. Her birinin dürüst cevabı aşağıdaki "Tuzak sorular" bölümündedir; tam liste `docs/ARCHITECTURE.md` bölüm 7 ve [18_KNOWN_LIMITATIONS.md](18_KNOWN_LIMITATIONS.md) içindedir.
 - **Dosya:** `docs/ARCHITECTURE.md` (bölüm 7 "Current limits")
 - **Sınıf / metot:** `AnalysisOptions` (sınır değerleri), `AnalysisResult.Truncated`

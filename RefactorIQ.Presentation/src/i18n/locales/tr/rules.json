@@ -81,6 +81,82 @@
     "message": "'{{name}}' içinde kod {{depth}} düzey iç içe (sınır: {{limit}}).",
     "safety": []
   },
+  "RF008": {
+    "name": "Kullanılmayan Yerel Değişken",
+    "description": "Bir yerel değişken veya yerel sabit tanımlanmış ama hiç kullanılmamış.",
+    "rationale": "Kullanılmayan bir değişken, okuyana var olmayan bir kullanımı aratır; çoğu zaman da yarım kalmış bir değişikliğin artığıdır.",
+    "suggestion": "Tanımı kaldırın. Başlangıç değeri mutlaka çalışması gereken bir çağrı içeriyorsa, çağrıyı ayrı bir deyim olarak bırakın.",
+    "detection": "Değişkenine, içinde bulunduğu üyenin hiçbir yerinde başvurulmayan bir yerel tanım: okunmuyor, atanmıyor, bir lambda tarafından yakalanmıyor, nameof içinde geçmiyor. Out değişkenleri, desen (pattern) değişkenleri, ayrıştırmalar (deconstruction) ve döngü değişkenleri raporlanmaz.",
+    "message": "'{{name}}' yerel değişkeni hiç kullanılmıyor.",
+    "safety": [
+      "Değişkenin başlangıç değeri yoktur ya da bu değer bir sabit, 'default', 'this' veya bir yerel değişkenin/parametrenin düz okunmasıdır.",
+      "Başlangıç değeri hiçbir şey çağırmaz ve hiçbir şey oluşturmaz: metotlar, kurucular, property'ler, indexer'lar ve kullanıcı tanımlı dönüşümler yan etki yapabilir veya exception fırlatabilir.",
+      "Tanım bir 'using' bildirimi değildir: kaldırılırsa kapsam sonundaki Dispose çağrısı atlanırdı.",
+      "Tanımla aynı satırda yorum veya önişlemci yönergesi bulunmaz; üyenin hiçbir kodu #if ile devre dışı bırakılmamıştır (değişken orada kullanılıyor olabilir).",
+      "Kaldırma işleminden sonra dosyanın tamamı hâlâ hatasız derlenir."
+    ]
+  },
+  "RF009": {
+    "name": "Gereksiz Else",
+    "description": "Her zaman return, throw, break veya continue ile biten bir if dalından sonra else kullanılmış.",
+    "rationale": "Devam etmenin tek yolu zaten else dalıdır. Else olmadan metodun ana akışı daha az girintili ve daha kolay izlenir olur (guard clause tarzı).",
+    "suggestion": "Else anahtar sözcüğünü ve süslü parantezlerini kaldırın; içindeki deyimleri if deyiminden sonraya yerleştirin.",
+    "detection": "Else dalı bulunan ve derleyicinin kontrol akışı analizine göre if dalının sonuna ulaşılamayan bir if deyimi. Yalnızca true ve false döndüren if-else deyimleri RF002'ye aittir ve burada raporlanmaz.",
+    "message": "If dalı bu bloğu her zaman terk ediyor; bu yüzden else gereksiz.",
+    "safety": [
+      "If deyimi doğrudan bir bloğun veya switch bölümünün içindedir; böylece taşınan deyimlerin gideceği bir yer vardır.",
+      "If deyimi ve else bloğu kendi satırlarına yazılmıştır; böylece deyimler düzenleriyle birlikte taşınabilir.",
+      "Else bloğunda tanımlanan hiçbir değişkenin veya yerel fonksiyonun adı, kodu içeren üyenin başka bir yerinde geçmez: else bloğunun dışında adlar çakışır veya anlam değiştirirdi.",
+      "Else bloğunda using bildirimi yoktur (Dispose çağrısı dıştaki bloğun sonuna kayardı) ve bloğun değişkenleri aynı üyede goto ile bir arada bulunmaz.",
+      "Else anahtar sözcüğüne veya süslü parantezlerine bağlı yorum ya da önişlemci yönergesi yoktur.",
+      "Taşınan her deyim metnini korur; düzeltmeden sonra kod derlenir ve aynı üyeleri aynı sırayla çağırır."
+    ]
+  },
+  "RF010": {
+    "name": "Gereksiz Tür Dönüşümü (Cast)",
+    "description": "Bir ifade, zaten sahip olduğu türe dönüştürülmüş.",
+    "rationale": "Cast, okuyana bir dönüşüm yapıldığını söyler. Dönüşüm yoksa yalnızca ifadenin gerçek türünü gizler.",
+    "suggestion": "Cast'i kaldırın ve ifadeyi doğrudan kullanın.",
+    "detection": "Derleyicinin dönüşümü kimlik (identity) dönüşümü olarak sınıflandırdığı ve 'e' ifadesinin türünün tam olarak T olduğu (aynı null olabilirlik, aynı tuple eleman adları) bir '(T)e' cast ifadesi. Gerçekten dönüştüren, boxing/unboxing yapan veya kullanıcı tanımlı dönüşüm çağıran cast'ler raporlanmaz.",
+    "message": "İfade zaten '{{type}}' türünde; cast gereksiz.",
+    "safety": [
+      "İşlenenin kendine ait bir türü vardır (null, default, lambda veya farklı bağlanabilecek bir interpolated string değildir).",
+      "Cast, bir değer türü üzerindeki üye veya eleman erişiminin alıcısı değildir: orada cast bir kopya üretir.",
+      "Düzeltmeden sonra ifade aynı türe ve aynı dönüştürülmüş türe sahiptir; her ad aynı sembole ve aynı overload'a bağlanır.",
+      "Cast'in içinde yorum veya önişlemci yönergesi bulunmaz.",
+      "Cast bir expression tree'nin parçası değildir ve [CallerArgumentExpression] ile işaretli bir parametre tarafından yakalanmaz."
+    ]
+  },
+  "RF011": {
+    "name": "Kullanılmayan Using Yönergesi",
+    "description": "Bu dosyadaki hiçbir kodun ihtiyaç duymadığı bir using yönergesi.",
+    "rationale": "Kullanılmayan yönergeler dosyanın sahip olmadığı bağımlılıkları ima eder ve gerçek bağımlılıklarını gizler.",
+    "suggestion": "Yönergeyi kaldırın.",
+    "detection": "Bu dosya tek başına, örtük global using'ler olmadan derlendiğinde derleyicinin gereksiz olarak bildirdiği (CS8019) bir using yönergesi. Yalnızca bu tek dosya analiz edilir: 'kullanılmıyor' demek 'burada kullanılmıyor' demektir. Tek başına derlenmeyen bir dosya hakkında karar verilmez; çünkü çözümlenemeyen bir ad o yönergeye ihtiyaç duyuyor olabilir.",
+    "message": "'{{name}}' için yazılan using yönergesine bu dosyada ihtiyaç yok.",
+    "safety": [
+      "Derleyici, dosyadaki hiçbir adın, extension metodun veya sorgunun bu yönerge üzerinden bağlanmadığını doğrular.",
+      "Dosya, kaldırma işleminden önce de sonra da hatasız derlenir.",
+      "Yönerge bir 'global using' değildir: o yönerge projenin, bu analizin göremediği diğer dosyalarına da hizmet eder.",
+      "Yönergeyle aynı satırda yorum veya önişlemci yönergesi bulunmaz.",
+      "Dosyada #if ile devre dışı bırakılmış kod ve dokümantasyon yorumlarında cref bağlantısı yoktur: derleyici saymasa da ikisi de yönergeye ihtiyaç duyuyor olabilir."
+    ]
+  },
+  "RF012": {
+    "name": "Gereksiz Parantez",
+    "description": "Hiçbir operatörle rekabet etmeyen bir ifade paranteze alınmış.",
+    "rationale": "Parantez, gruplamanın önemli olduğunu vaat eder. Önemli değilse okuyan, var olmayan bir neden arar.",
+    "suggestion": "Parantezleri kaldırın. Operatör önceliğini görünür kılan parantezleri koruyun.",
+    "detection": "Şu durumlardan birindeki parantezli ifade: (1) doğrudan başka bir parantezli ifadeyi sarar, (2) bir adı, sabiti, üye erişimini, çağrıyı veya eleman erişimini sarar, (3) bir return, throw, başlangıç değeri, atama, argüman, ifade gövdesi ya da if/while/do koşulunun tamamıdır. Başka operatörlerin işlenenlerini saran parantezler raporlanmaz.",
+    "message": "Bu parantezler ifadenin nasıl değerlendirildiğini değiştirmiyor; kaldırın.",
+    "safety": [
+      "Parantezsiz kod yeniden ayrıştırıldığında tam olarak aynı ağacı verir; böylece öncelik ve değerlendirme sırası değişmez.",
+      "İfade türünü ve dönüştürülmüş türünü korur; her ad aynı sembole ve aynı overload'a bağlanır.",
+      "Parantezlerin hemen yanında yorum veya önişlemci yönergesi bulunmaz.",
+      "İfade bir expression tree'nin veya LINQ sorgusunun parçası değildir.",
+      "İfade, [CallerArgumentExpression] ile işaretli bir parametre tarafından yakalanmaz."
+    ]
+  },
   "parameters": {
     "maxLines": "En fazla anlamlı satır sayısı",
     "maxParameters": "En fazla parametre sayısı",

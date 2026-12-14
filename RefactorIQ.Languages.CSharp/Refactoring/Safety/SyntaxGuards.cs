@@ -35,6 +35,26 @@ internal static class SyntaxGuards
     }
 
     /// <summary>
+    /// True when part of the code is switched off by #if. The compiler never looked at that text, so a name
+    /// that seems unused - a variable, a using directive - may be needed there in another build configuration.
+    /// </summary>
+    public static bool ContainsDisabledCode(SyntaxNode scope) =>
+        scope.DescendantTrivia().Any(trivia => trivia.IsKind(SyntaxKind.DisabledTextTrivia));
+
+    /// <summary>
+    /// For fixes that delete a whole line: true when a comment shares that line with the node, or when a
+    /// preprocessor directive is attached to it. Comments on the lines above are kept by the engine and are fine.
+    /// </summary>
+    public static bool HasCommentOnItsLineOrDirective(SyntaxNode node)
+    {
+        var leading = node.GetLeadingTrivia();
+        var lastLineBreak = leading.LastOrDefault(trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia));
+        var sameLine = leading.Skip(leading.IndexOf(lastLineBreak) + 1).Concat(node.GetTrailingTrivia());
+
+        return sameLine.Any(IsSignificant) || leading.Any(trivia => trivia.IsDirective) || HasInteriorCommentOrDirective(node);
+    }
+
+    /// <summary>
     /// True when the node is inside a lambda that is compiled to an expression tree (or inside a LINQ query).
     /// Such code is data inspected at run time, for example by a database provider, so its exact shape is observable.
     /// </summary>

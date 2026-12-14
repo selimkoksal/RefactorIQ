@@ -446,7 +446,7 @@ Bu doküman tek tek dosyaları anlatır. Kavramların tanımı için [19_CONCEPT
 | Çalışma sırası | `LargeStackRunner.Run` içinde: bağlamı oluştur → doğrula → sözdizim hatası varsa bulgu üretmeden dön → her dedektörü çalıştır → `(SpanStart, SpanLength, RuleId)` sırasına diz → `MaxFindings` ile sınırla → `AnalysisResult`. Kod derlenmiyorsa bulgular raporlanır ama otomatik düzeltme kapatılır (`SourceHasCompilationErrors`). |
 | SOLID | OCP (yeni dedektör bu sınıfı değiştirmez), DIP, SRP. |
 | Kaldırılırsa | Hiçbir bulgu üretilemez. |
-| Neden başka tasarım değil? | Her dedektörün kaynağı kendisinin ayrıştırması aynı işi yedi kez yaptırırdı. Sözdizim hatalı kodda bulgu üretilmez, çünkü Roslyn hatalı kodu tahminle onarır ve tahmin edilmiş ağaç üzerindeki bulgular güvenilmezdir. Ayrıntı: [07_ROSLYN.md](07_ROSLYN.md). |
+| Neden başka tasarım değil? | Her dedektörün kaynağı kendisinin ayrıştırması aynı işi on iki kez yaptırırdı. Sözdizim hatalı kodda bulgu üretilmez, çünkü Roslyn hatalı kodu tahminle onarır ve tahmin edilmiş ağaç üzerindeki bulgular güvenilmezdir. Ayrıntı: [07_ROSLYN.md](07_ROSLYN.md). |
 
 ### 27. `RefactorIQ.Languages.CSharp/Analysis/CSharpAnalysisContextFactory.cs`
 
@@ -498,21 +498,37 @@ Bu doküman tek tek dosyaları anlatır. Kavramların tanımı için [19_CONCEPT
 
 ![Güvensiz düzeltmelerin reddi](screenshots/08-unsafe-fixes-refused-en.png)
 
-### 30. `RefactorIQ.Languages.CSharp/Refactoring/RefactoringRuleBase.cs`
+### 30. `RefactorIQ.Languages.CSharp/Refactoring/FixableRuleBase.cs` (ve `RefactoringRuleBase.cs`)
 
 | Soru | Cevap |
 |---|---|
-| Nedir? | Üç düzeltilebilir kuralın ortak tespit döngüsünü içeren soyut taban sınıf. |
-| Neden var? | Aynı döngüyü üç kuralda tekrar yazmamak için (DRY). |
+| Nedir? | Sekiz düzeltilebilir kuralın ortak tespit döngüsünü içeren soyut taban sınıf. |
+| Neden var? | Aynı döngüyü sekiz kuralda tekrar yazmamak için (DRY). `RefactoringRuleBase` bu sınıfın küçük bir alt sınıfıdır: bir düğümü tek bir düğümle değiştiren kuralların (RF001–RF003, RF012) yalnızca `CreateReplacement` yazmasını sağlar. |
 | Katman / neden orada? | Languages.CSharp/`Refactoring`. |
-| İlişkili sınıflar | `IRefactoringRule`, `ICodeSmellDetector`, `DetectedSmell`, `CSharpAnalysisContext`; türeyenler RF001–RF003 kuralları. |
+| İlişkili sınıflar | `IRefactoringRule`, `ICodeSmellDetector`, `DetectedSmell`, `CSharpAnalysisContext`; `CodeEdit`; türeyenler sekiz düzeltme kuralı (RF001–RF003, RF008–RF012). |
 | Uyguladığı arayüz | `IRefactoringRule` (o da `ICodeSmellDetector`'dan türer). |
 | Kurucu bağımlılıkları | Yok. |
-| Metotlar | Soyut: `Rule`, `IsMatch`, `Evaluate`, `CreateReplacement`, `Describe`. Gövdeli: `Detect`. |
-| Çalışma sırası (`Detect`) | Ağaçta `IsMatch`'e uyan her düğüm için: iptal denetimi → `Evaluate` → `Describe` → karar güvenliyse önerilen metni `CreateReplacement` ile üret → `DetectedSmell` ekle. |
+| Metotlar | Soyut: `Rule`, `IsMatch`, `Evaluate`, `CreateEdit`, `Describe`. Sanal: `IsSmell` (varsayılan `true`). Gövdeli: `Detect`. |
+| Çalışma sırası (`Detect`) | Ağaçta `IsMatch`'e uyan her düğüm için: iptal denetimi → `IsSmell` (değilse atla) → `Evaluate` → `Describe` → karar güvenliyse önerilen metni `CreateEdit(...).DisplayText` ile üret → `DetectedSmell` ekle. |
 | SOLID | OCP (yeni kural tabanı değiştirmez), LSP, ISP (yalnızca düzeltilebilir kurallar bu yükü taşır). Desen: Şablon Metot (Template Method). |
-| Kaldırılırsa | Üç kural aynı döngüyü ayrı ayrı içerir; birinde yapılan düzeltme diğerlerinde unutulabilir. |
+| Kaldırılırsa | Sekiz kural aynı döngüyü ayrı ayrı içerir; birinde yapılan düzeltme diğerlerinde unutulabilir. |
 | Neden başka tasarım değil? | Yalnızca arayüz yetmezdi, çünkü ortak **kod** var. "Yalnızca tespit" dedektörleri bu tabandan türemez: dönüşüm metotları onlar için anlamsız olurdu. Karşılaştırma tablosu: [19_CONCEPTS.md](19_CONCEPTS.md), 4. başlık. |
+
+### 30b. Yeni kural dosyaları (RF008–RF012) ve `CodeEdit.cs`
+
+Hepsi `RefactorIQ.Languages.CSharp/Refactoring/` klasöründedir. Ayrıntılı anlatım: [22_ADVANCED_RULES.md](22_ADVANCED_RULES.md).
+
+| Dosya | Nedir? | Kaldırılırsa |
+|---|---|---|
+| `CodeEdit.cs` | Bir düzeltmenin biçimini taşıyan kayıt: `Substitute`, `SubstituteKeeping`, `Unfold`, `Remove`. Motor bu kayda göre düğümü değiştirir, deyimlere açar ya da siler. | Kurallar yalnızca "bir düğüm → bir düğüm" düzeltmesi yapabilir; silme ve açma mümkün olmaz. |
+| `UnusedLocalVariableRule.cs` | RF008: sembol başvurularıyla kullanılmayan yerel değişkeni bulur; başlangıç değeri etkisizse tanımı siler. | Yalnızca RF008 kaybolur. |
+| `RedundantElseRule.cs` | RF009: kontrol akışı analiziyle "if dalı her zaman çıkıyor" durumunu bulur; `else` bloğunu satır satır açar. | Yalnızca RF009 kaybolur. |
+| `RedundantCastRule.cs` | RF010: tür ve dönüşüm bilgisiyle kimlik dönüşümü olan cast'i bulur ve kaldırır. | Yalnızca RF010 kaybolur. |
+| `UnusedUsingDirectiveRule.cs` | RF011: derleyicinin CS8019 tanısıyla gereksiz `using` satırını bulur ve siler. | Yalnızca RF011 kaybolur. |
+| `RedundantParenthesesRule.cs` | RF012: hiçbir operatörle rekabet etmeyen parantezi kaldırır (`RefactoringRuleBase`'ten türer). | Yalnızca RF012 kaybolur. |
+| `Samples/AdvancedRefactoringExample.cs` (depo kökünde) | Beş yeni kuralı gösteren öğretici örnek; arayüzdeki "Sample code" listesinde çıkar. | Demo örneği eksilir; kurallar çalışmaya devam eder. |
+
+Her birinin testi `RefactorIQ.Tests/Unit/Rules/` altında aynı adla durur; kuralların birlikte çalışması `RefactorIQ.Tests/Unit/Engine/RuleInteractionTests.cs` içindedir.
 
 ### 31. `RefactorIQ.Languages.CSharp/Refactoring/CSharpRefactoringEngine.cs`
 
@@ -620,7 +636,7 @@ Zaman azsa dosyaları bu sırayla açın. Sıra bir isteğin yolunu izler: önce
 | 6 | `RefactorIQ.DataAccess/Concrete/UnitOfWork.cs` | Transaction ve eşzamanlılık sorusunun cevabı. | "Bir operasyon = bir işlem; çakışma 409." |
 | 7 | `RefactorIQ.Data/RefactorDbContext.cs` ve `Configurations/AnalysisConfiguration.cs` | EF Core ve PostgreSQL sorularının cevabı. | "Model burada, sorgu repository'de; `xmin` satır sürümü." |
 | 8 | `RefactorIQ.Languages.CSharp/Analysis/CSharpCodeAnalyzer.cs` | Strateji deseni ve OCP'nin en kısa örneği. | "Dedektörleri tanımaz, yalnızca listeyi gezer." |
-| 9 | `RefactorIQ.Languages.CSharp/Refactoring/RedundantBooleanComparisonRule.cs` ve `RefactoringRuleBase.cs` | Bir kuralın üç adımı ve arayüz–soyut sınıf farkı. | "Biçim sözdizimle, güvenlik anlamsal modelle, dönüşüm saf fonksiyonla." |
+| 9 | `RefactorIQ.Languages.CSharp/Refactoring/RedundantBooleanComparisonRule.cs` ve `FixableRuleBase.cs` | Bir kuralın üç adımı ve arayüz–soyut sınıf farkı. | "Biçim sözdizimle, güvenlik anlamsal modelle, dönüşüm saf fonksiyonla." |
 | 10 | `RefactorIQ.Languages.CSharp/Refactoring/CSharpRefactoringEngine.cs` | Güvenli refactoring'in kalbi. | "Tek tek uygula, doğrula, başarısızsa geri al, sabit noktaya kadar tekrarla." |
 
 Vakit kalırsa sıradaki üç dosya: `RefactoringService.cs` (durum yönetimi ve geri alma), `OwnedAnalysisReader.cs` (kaynak sahipliği), `GlobalExceptionHandler.cs` (hata biçimi).

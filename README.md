@@ -23,8 +23,15 @@ Otomatik düzeltmeler için projenin iddiası şudur: **"ön koşulu denetlenmi�
 | RF005 | Long Parameter List | Tespit + öneri |
 | RF006 | Magic Number | Tespit + öneri |
 | RF007 | Deep Nesting | Tespit + öneri |
+| RF008 | Unused Local Variable | Tespit + otomatik düzeltme |
+| RF009 | Redundant Else | Tespit + otomatik düzeltme |
+| RF010 | Redundant Cast | Tespit + otomatik düzeltme |
+| RF011 | Unused Using Directive | Tespit + otomatik düzeltme |
+| RF012 | Redundant Parentheses | Tespit + otomatik düzeltme |
 
-- **Analiz:** kod yapıştırma, `.cs` dosyası yükleme veya `Samples/` klasöründeki 12 örnekten birini açma. Eşik değerleri koda gömülü değildir; `AnalysisOptions` sınıfından (`RefactorIQ.WebApi/appsettings.json` içindeki `Analysis` bölümü) gelir.
+Toplam **12 analiz kuralı**, bunların **8'i otomatik düzeltmeli**. Otomatik düzeltmeli kurallarda da güvenliği doğrulanamayan bulgu düzeltilmez; gerekçesiyle birlikte yalnızca raporlanır.
+
+- **Analiz:** kod yapıştırma, `.cs` dosyası yükleme veya `Samples/` klasöründeki 13 örnekten birini açma. Eşik değerleri koda gömülü değildir; `AnalysisOptions` sınıfından (`RefactorIQ.WebApi/appsettings.json` içindeki `Analysis` bölümü) gelir.
 - **Yeniden düzenleme (refactoring):** tek bir bulgu veya "tüm güvenli düzeltmeler" için önizleme (diff), uygulama ve geri alma. "Tümünü uygula" geçiş sınırı olan bir sabit noktaya (fixed point) kadar çalışır; ikinci kez uygulamak kodu değiştirmez (idempotence).
 - **Kimlik doğrulama ve yetkilendirme:** kayıt ve giriş, JWT Bearer, `User` / `Admin` rolleri; her kullanıcı yalnızca kendi analizlerini görür.
 - **Geçmiş ve raporlama:** analiz geçmişi (arama, sayfalama, silme, özgün / düzeltilmiş kodu indirme), kontrol paneli, kural kataloğu, yöneticiye özel denetim kayıtları (audit log).
@@ -209,7 +216,7 @@ RefactorIQ/
 ├── RefactorIQ.WebApi/            Denetleyiciler, JWT ve hata yönetimi altyapısı, Program.cs (composition root)
 ├── RefactorIQ.Presentation/      React + TypeScript arayüzü (src/), Playwright testleri (e2e/)
 ├── RefactorIQ.Tests/             Unit/, Integration/, Architecture/ testleri
-├── Samples/                      Arayüzden açılabilen 12 örnek C# dosyası
+├── Samples/                      Arayüzden açılabilen 13 örnek C# dosyası
 ├── Scripts/                      Setup, Start, Stop, Test, ResetDemoData, GenerateDocs betikleri, sql/ ve DocTools/
 ├── Evidence/                     Test çalıştırmalarının ham çıktıları ve özetleri
 ├── Documentation/                Türkçe akademik dokümanlar, diagrams/, screenshots/
@@ -250,6 +257,7 @@ Dosya dosya açıklama: [Documentation/20_FILE_GUIDE.md](Documentation/20_FILE_G
 | [19_CONCEPTS](Documentation/19_CONCEPTS.md) | Temel kavramlar sözlüğü |
 | [20_FILE_GUIDE](Documentation/20_FILE_GUIDE.md) | Klasör ve dosya rehberi |
 | [21_DELIVERY_CHECKLIST](Documentation/21_DELIVERY_CHECKLIST.md) | Teslim kontrol listesi: her maddenin gerçek durumu ve kanıtı |
+| [22_ADVANCED_RULES](Documentation/22_ADVANCED_RULES.md) | Yeni kurallar RF008–RF012: mantık, sınıflar, Roslyn mekanizmaları, SOLID ilişkisi, olası sorular |
 | [RefactorIQ_Sunum.pptx](Documentation/RefactorIQ_Sunum.pptx) | Türkçe sunum (konuşmacı notlarıyla) |
 
 ### Üretilen dokümanları yeniden oluşturmak
@@ -272,7 +280,7 @@ Betik varsayılan olarak **her adımı geçmiş en yeni** kanıt klasörünü ku
 
 - Her analiz **tek bir C# dosyasıdır**; çok dosyalı proje / solution analizi ve NuGet paket çözümleme yoktur.
 - Yalnızca C# desteklenir; mimari başka dillere açıktır, ancak başka bir dil uygulanmamıştır.
-- Yedi kuraldan yalnızca üçü (RF001–RF003) otomatik düzeltilir; RF004–RF007 yalnızca tespit edilir ve öneri sunulur.
+- On iki kuraldan sekizi (RF001–RF003 ve RF008–RF012) otomatik düzeltilir; RF004–RF007 yalnızca tespit edilir ve öneri sunulur. Düzeltmeli kurallarda da güvenliği doğrulanamayan bulgu düzeltilmez (ör. `else if` zinciri, başlangıç değeri metot çağıran kullanılmayan değişken, `global using`).
 - Davranışsal eşdeğerlik ön koşul denetimi ve anlamsal karşılaştırmayla sınanır, **kanıtlanmaz**.
 - Sözdizimi hatası olan kodda tespit yapılmaz; derleme hatası olan kodda yalnızca tespit yapılır, otomatik düzeltme gerekçesiyle birlikte kapatılır.
 - Yenileme belirteci (refresh token) ve sunucu taraflı belirteç iptali yoktur; uygulama yalnızca `localhost` için tasarlanmıştır.
@@ -294,4 +302,4 @@ Bu depo bir üniversite yazılım mühendisliği dersi için hazırlanmış akad
 
 ## Hocaya nasıl anlatırım?
 
-"RefactorIQ, C# kodunu çalıştırmadan Roslyn ile analiz eden ve yedi kod kokusunu tespit edip üçünü güvenli biçimde düzelten katmanlı bir web uygulamasıdır. Referanslar tek yönlüdür: Common, Data, DataAccess, Business ve en dışta WebApi; Roslyn ise yalnızca Languages.CSharp projesindedir ve iş katmanı onu `ILanguageProvider` arayüzü üzerinden tanır. Veriler EF Core Code First ile PostgreSQL'de tutulur; uygulama şemayı değiştiremeyen bir rolle bağlanır, migration'ları ayrı bir rol uygular. Düzeltmeler için eşdeğerlik kanıtı iddia etmiyoruz: her adım ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmıştır; doğrulanamayan düzeltme uygulanmaz. Tek komutla kurulur (`Scripts\Setup.ps1`), tek komutla çalışır (`Scripts\Start.ps1`) ve tek komutla test edilir (`Scripts\Test.ps1`)."
+"RefactorIQ, C# kodunu çalıştırmadan Roslyn ile analiz eden ve on iki kod kokusunu tespit edip sekizini güvenli biçimde düzelten katmanlı bir web uygulamasıdır. Referanslar tek yönlüdür: Common, Data, DataAccess, Business ve en dışta WebApi; Roslyn ise yalnızca Languages.CSharp projesindedir ve iş katmanı onu `ILanguageProvider` arayüzü üzerinden tanır. Veriler EF Core Code First ile PostgreSQL'de tutulur; uygulama şemayı değiştiremeyen bir rolle bağlanır, migration'ları ayrı bir rol uygular. Düzeltmeler için eşdeğerlik kanıtı iddia etmiyoruz: her adım ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmıştır; doğrulanamayan düzeltme uygulanmaz. Tek komutla kurulur (`Scripts\Setup.ps1`), tek komutla çalışır (`Scripts\Start.ps1`) ve tek komutla test edilir (`Scripts\Test.ps1`)."

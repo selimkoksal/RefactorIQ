@@ -55,10 +55,10 @@ Projedeki diğer arayüz grupları: `RefactorIQ.Common/Analysis/Contracts.cs` (d
 
 Soyut sınıf, doğrudan `new` ile örneklenemeyen, **bir kısmı yazılmış bir kısmı alt sınıfa bırakılmış** taban sınıftır. Ortak kod tek yerde durur, farklılaşan adımlar `abstract` üyelerle alt sınıflara zorunlu kılınır.
 
-**Bu projede nerede?** `RefactorIQ.Languages.CSharp/Refactoring/RefactoringRuleBase.cs`:
+**Bu projede nerede?** `RefactorIQ.Languages.CSharp/Refactoring/FixableRuleBase.cs`:
 
 ```csharp
-public abstract class RefactoringRuleBase : IRefactoringRule
+public abstract class FixableRuleBase : IRefactoringRule
 {
     public abstract RuleDescriptor Rule { get; }
 
@@ -66,24 +66,24 @@ public abstract class RefactoringRuleBase : IRefactoringRule
 
     public abstract FixDecision Evaluate(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken);
 
-    public abstract SyntaxNode CreateReplacement(SyntaxNode node, SemanticModel model);
+    public abstract CodeEdit CreateEdit(SyntaxNode node, SemanticModel model);
 
     protected abstract (string Message, IReadOnlyDictionary<string, string> Args) Describe(SyntaxNode node);
 ```
 
-Bu beş üyenin altında, gövdesi yazılmış tek metot `Detect` durur: ağaçtaki düğümleri gezer, `IsMatch` → `Evaluate` → `Describe` → (güvenliyse) `CreateReplacement` sırasını işletir. Bu, Şablon Metot (Template Method) desenidir. Diğer soyut sınıflar: `RefactorIQ.Common/Entities/BaseEntity.cs` (`Id`, `CreatedAtUtc`) ve `RefactorIQ.Common/Errors/AppExceptions.cs` içindeki `AppException`.
+Bu beş üyenin altında, gövdesi yazılmış tek metot `Detect` durur: ağaçtaki düğümleri gezer, `IsMatch` → `IsSmell` → `Evaluate` → `Describe` → (güvenliyse) `CreateEdit` sırasını işletir. Bu, Şablon Metot (Template Method) desenidir. Sekiz düzeltme kuralının hepsi bu sınıftan türer; bir düğümü tek bir düğümle değiştiren dördü, araya giren ikinci soyut sınıf `RefactoringRuleBase` üzerinden (o da `CreateEdit`'i `CreateReplacement` cinsinden bir kez yazar). Diğer soyut sınıflar: `RefactorIQ.Common/Entities/BaseEntity.cs` (`Id`, `CreatedAtUtc`) ve `RefactorIQ.Common/Errors/AppExceptions.cs` içindeki `AppException`.
 
 **Arayüz mü, soyut sınıf mı? Bizim iki örneğimizle karşılaştırma**
 
-| Soru | Arayüz: `ICodeSmellDetector` | Soyut sınıf: `RefactoringRuleBase` |
+| Soru | Arayüz: `ICodeSmellDetector` | Soyut sınıf: `FixableRuleBase` |
 |---|---|---|
 | Ne söyler? | Yalnızca "ne yapılacak": `Rule` ve `Detect` | "Ne yapılacak" + ortak kısmın "nasıl yapılacağı": `Detect` döngüsü hazır |
 | Gövde ve durum | Gövde yok, alan yok (C# varsayılan gövdeye izin verir; projede kullanılmıyor) | `Detect` gövdeli, beş üye `abstract` |
 | Çoklu kullanım | Bir sınıf birden çok arayüz uygulayabilir (`AnalysisRunner : IAnalysisRunner, IDisposable`) | Bir sınıf tek bir taban sınıftan türeyebilir |
-| Kimler kullanıyor? | Dört "yalnızca tespit" dedektörü doğrudan, üç düzeltilebilir kural dolaylı olarak | Yalnızca üç düzeltilebilir kural (RF001–RF003) |
+| Kimler kullanıyor? | Dört "yalnızca tespit" dedektörü doğrudan, sekiz düzeltilebilir kural dolaylı olarak | Yalnızca sekiz düzeltilebilir kural (RF001–RF003, RF008–RF012) |
 | Neden bu seçim? | Dedektörlerin ortak **kodu** yok, yalnızca ortak **sözleşmesi** var | Üç kuralın tespit döngüsü birebir aynı; tekrar etmemek (DRY) için tabana alındı |
 
-Kısa cevap: *ortak sözleşme gerekiyorsa arayüz, ortak kod da gerekiyorsa soyut sınıf.* Bizde ikisi birlikte kullanılır: `RefactoringRuleBase` de bir arayüzü (`IRefactoringRule`) uygular.
+Kısa cevap: *ortak sözleşme gerekiyorsa arayüz, ortak kod da gerekiyorsa soyut sınıf.* Bizde ikisi birlikte kullanılır: `FixableRuleBase` de bir arayüzü (`IRefactoringRule`) uygular.
 
 ### 5. Kalıtım (Inheritance)
 
@@ -112,7 +112,7 @@ Aynı çağrının, nesnenin gerçek türüne göre farklı davranmasıdır. Ça
             .ToList();
 ```
 
-`_detectors` listesinde yedi farklı sınıf vardır; analizci hiçbirinin adını bilmez. Kodda `if (ruleId == "RF004")` gibi bir dal yoktur — çok biçimlilik bunu gereksiz kılar.
+`_detectors` listesinde on iki farklı sınıf vardır; analizci hiçbirinin adını bilmez. Kodda `if (ruleId == "RF004")` gibi bir dal yoktur — çok biçimlilik bunu gereksiz kılar.
 
 ### 7. Kapsülleme (Encapsulation)
 
@@ -509,7 +509,7 @@ Beş nesne yönelimli tasarım ilkesinin baş harfleridir. Her biri için tek c�
 - **S — Tek sorumluluk (Single Responsibility):** bir sınıfın değişmek için tek nedeni olur; `LongMethodDetector` yalnızca RF004'ü bilir.
 - **O — Açık/kapalı (Open/Closed):** yeni davranış mevcut kodu değiştirmeden eklenir; `CSharpCodeAnalyzer`, `IEnumerable<ICodeSmellDetector>` aldığı için yeni kuralda değişmez.
 - **L — Liskov yerine geçme (Liskov Substitution):** her uygulama aynı sözleşmeye uyar; testlerdeki `FakeLanguageProvider` gerçek sağlayıcının yerine uçtan uca çalışır.
-- **I — Arayüz ayrımı (Interface Segregation):** küçük arayüzler; `ICodeAnalyzer`, `ICodeRefactorer`, `ICodeValidator` ayrıdır ve `IRefactoringRule`'u yalnızca üç düzeltilebilir kural uygular.
+- **I — Arayüz ayrımı (Interface Segregation):** küçük arayüzler; `ICodeAnalyzer`, `ICodeRefactorer`, `ICodeValidator` ayrıdır ve `IRefactoringRule`'u yalnızca sekiz düzeltilebilir kural uygular.
 - **D — Bağımlılıkların tersine çevrilmesi (Dependency Inversion):** 18. başlık.
 
 ---
@@ -580,7 +580,7 @@ Başvurular yalnızca yerel .NET çalışma zamanı derlemeleridir (`MetadataRef
 
 Çalışan ama okunması, değiştirilmesi ya da test edilmesi zor olan kod yapısıdır. Hata değildir; tasarımın iyileştirilebileceğine dair işarettir.
 
-**Bu projede nerede?** Yedi kural: RF001 Gereksiz Boolean Karşılaştırması, RF002 Gereksiz If-Else, RF003 Çift Olumsuzlama (tespit + otomatik düzeltme); RF004 Uzun Metot, RF005 Uzun Parametre Listesi, RF006 Sihirli Sayı, RF007 Derin İç İçelik (yalnızca tespit ve öneri). Eşikler `RefactorIQ.Common/Options/AnalysisOptions.cs` içindedir, dedektörlere gömülü değildir. Bir bulgu motor içinde `DetectedSmell`, katmanlar arasında `CodeSmellFinding`, veritabanında `CodeSmell` olarak yaşar.
+**Bu projede nerede?** On iki kural: RF001 Gereksiz Boolean Karşılaştırması, RF002 Gereksiz If-Else, RF003 Çift Olumsuzlama, RF008 Kullanılmayan Yerel Değişken, RF009 Gereksiz Else, RF010 Gereksiz Tür Dönüşümü, RF011 Kullanılmayan Using Yönergesi, RF012 Gereksiz Parantez (tespit + otomatik düzeltme); RF004 Uzun Metot, RF005 Uzun Parametre Listesi, RF006 Sihirli Sayı, RF007 Derin İç İçelik (yalnızca tespit ve öneri). Eşikler `RefactorIQ.Common/Options/AnalysisOptions.cs` içindedir, dedektörlere gömülü değildir. Bir bulgu motor içinde `DetectedSmell`, katmanlar arasında `CodeSmellFinding`, veritabanında `CodeSmell` olarak yaşar.
 
 ![Bulgular ekranı](screenshots/04-analyzer-findings-en.png)
 
@@ -688,4 +688,4 @@ Uygulamayı gerçek bir kullanıcı gibi, tarayıcı üzerinden baştan sona sı
 
 ## Hocaya nasıl anlatırım?
 
-"Projede her kavramın somut bir karşılığı var. Arayüz dediğimde `ICodeSmellDetector`'ı, soyut sınıf dediğimde `RefactoringRuleBase`'i gösteririm: dedektörlerin yalnızca sözleşmesi ortak olduğu için arayüz, üç düzeltme kuralının tespit döngüsü de ortak olduğu için soyut sınıf kullandık. Bağımlılık enjeksiyonu teknik, bağımlılıkların tersine çevrilmesi ilkedir; örneğin `ITokenService` iş katmanında tanımlı, JWT'yi bilen `JwtTokenService` ise Web API'de. Veri tarafında repository sorguyu, `UnitOfWork` işlemi (transaction) sahiplenir; servis bir operasyonda tek kez `SaveChangesAsync` çağırır. Analiz tarafında sözdizim ağacı kodun biçimini, anlamsal model anlamını verir; güvenli düzeltme kararını anlamsal modelle veririz ve kullanıcı kodunu hiçbir zaman çalıştırmayız. Davranışın aynı kaldığını kanıtladığımızı söylemiyoruz; düzeltmelerimiz ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmıştır."
+"Projede her kavramın somut bir karşılığı var. Arayüz dediğimde `ICodeSmellDetector`'ı, soyut sınıf dediğimde `FixableRuleBase`'i gösteririm: dedektörlerin yalnızca sözleşmesi ortak olduğu için arayüz, sekiz düzeltme kuralının tespit döngüsü de ortak olduğu için soyut sınıf kullandık. Bağımlılık enjeksiyonu teknik, bağımlılıkların tersine çevrilmesi ilkedir; örneğin `ITokenService` iş katmanında tanımlı, JWT'yi bilen `JwtTokenService` ise Web API'de. Veri tarafında repository sorguyu, `UnitOfWork` işlemi (transaction) sahiplenir; servis bir operasyonda tek kez `SaveChangesAsync` çağırır. Analiz tarafında sözdizim ağacı kodun biçimini, anlamsal model anlamını verir; güvenli düzeltme kararını anlamsal modelle veririz ve kullanıcı kodunu hiçbir zaman çalıştırmayız. Davranışın aynı kaldığını kanıtladığımızı söylemiyoruz; düzeltmelerimiz ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmıştır."

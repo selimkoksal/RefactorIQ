@@ -1,0 +1,5 @@
+
+> refactoriq-presentation@1.0.0 lint
+> eslint . && node scripts/check-i18n.mjs
+
+i18n check passed: 11 files, 532 keys, en and tr are in sync.

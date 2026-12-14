@@ -55,9 +55,11 @@ test.describe('Account and main screen', () => {
 
     await page.getByTestId(testIds.nav.rules).click();
     await expect(page.getByTestId(testIds.pages.rules)).toBeVisible();
-    for (const ruleId of ['RF001', 'RF002', 'RF003', 'RF004', 'RF005', 'RF006', 'RF007']) {
+    const ruleIds = Array.from({ length: 12 }, (_, index) => `RF${String(index + 1).padStart(3, '0')}`);
+    for (const ruleId of ruleIds) {
       await expect(page.getByTestId(testIds.rules.card(ruleId))).toBeVisible();
     }
+    await expect(page.getByTestId(testIds.rules.list).locator('article')).toHaveCount(12);
   });
 
   test('3b. the interface language switches to Turkish and the choice is remembered', async ({ page }) => {

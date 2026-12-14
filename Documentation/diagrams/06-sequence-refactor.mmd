@@ -31,7 +31,7 @@ sequenceDiagram
         Rule-->>Eng: FixDecision
         opt FixSafety.Safe
             Eng->>Ver: Capture(node, model) - önceki anlam
-            Eng->>Rule: CreateReplacement(node, model)
+            Eng->>Rule: CreateEdit(node, model)
             Note over Eng: WithRoot - yeni ağaç, taze model
             Note over Eng: ValidateStep 1 - yapı
             Eng->>Ver: ValidateStep 2 - Capture(newNode, model), Matches

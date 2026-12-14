@@ -15,5 +15,11 @@
   "NoLongerApplicable": "Düzeltme artık geçerli değil: kod önceki bir düzeltmeden sonra değişti ya da code smell zaten giderildi.",
   "StructuralValidationFailed": "Yeniden yazılan kod yapısal denetimden geçemedi; bu düzeltme geri alındı.",
   "SemanticMismatch": "Değişiklik öncesi ve sonrası anlamsal karşılaştırma eşleşmedi; bu düzeltme geri alındı.",
-  "CompilationValidationFailed": "Değişiklik yeni derleyici hatalarına yol açacaktı; bu düzeltme geri alındı."
+  "CompilationValidationFailed": "Değişiklik yeni derleyici hatalarına yol açacaktı; bu düzeltme geri alındı.",
+  "InitializerHasSideEffects": "Başlangıç değeri bir şey çağırıyor veya oluşturuyor (metot, kurucu, property ya da dönüşüm). Değişkeni kaldırmak bu kodu ve yaptığı işi ya da fırlatabileceği exception'ı da kaldıracağı için tanım korunuyor.",
+  "ResourceLifetime": "Düzeltme bir şeyin yaşam süresini değiştirirdi: bir 'using' bildiriminin Dispose çağrısının yeri değişir ya da çağrı kaybolurdu; veya bir değişken, blok her çalıştığında yeniden oluşan bir değişken olmaktan çıkardı (goto içeren kod). Hiçbir şey değiştirilmedi.",
+  "NeedsEnclosingBlock": "Deyim, bir bloğun içinde kendi satırlarına yazılmış bir blok düzeninde değil (örneğin 'else if' zinciri, tek satırlık if-else veya üst düzey deyim); bu yüzden satır satır yeniden yazılamıyor.",
+  "NameConflictInScope": "Burada tanımlanan bir ad aynı üyenin başka bir yerinde de geçiyor. Tanımı taşımak adların çakışmasına veya hangi değişkenin kastedildiğinin değişmesine yol açardı.",
+  "CastChangesMeaning": "Türler aynı, ancak cast burada yine de bir iş görüyor: bir değer türünün kopyasını üretiyor veya hangi overload'ın çağrılacağını belirliyor. Yerinde bırakıldı.",
+  "AffectsOtherFiles": "'global using' projenin diğer dosyalarına da hizmet eder. Yalnızca bu dosya analiz edildiği için yönerge kaldırılmıyor."
 }

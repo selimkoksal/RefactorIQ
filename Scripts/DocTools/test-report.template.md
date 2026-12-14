@@ -30,7 +30,9 @@ Veritabanı ya da HTTP kullanmaz; analiz motorunu ve iş katmanının saf parça
 
 {{unit.table}}
 
-Düzeltme yapan üç kural için güvenlik matrisinin her satırı (nullable, `dynamic`, kullanıcı tanımlı operatör, dönüşümler, expression tree, operatör önceliği, parantezler, yan etkiler, overload çözümleme, yorum ve boşluklar, önişlemci direktifleri, `CallerArgumentExpression`) ayrı testlerle korunur. Matrisin kendisi [08_REFACTORING.md](08_REFACTORING.md) içinde anlatılır.
+Beş yeni kuralın (RF008–RF012) her biri için pozitif, negatif, güvenli düzeltme, güvensiz düzeltme ve regresyon testleri vardır; `RuleInteractionTests` sekiz düzeltme kuralının aynı kaynakta birlikte çalışmasını, sonucun sabit nokta olmasını ve silme / açma düzenlemelerinin geri alınmasını sınar (anlatım: [22_ADVANCED_RULES.md](22_ADVANCED_RULES.md)).
+
+İlk üç düzeltme kuralı (RF001–RF003) için güvenlik matrisinin her satırı (nullable, `dynamic`, kullanıcı tanımlı operatör, dönüşümler, expression tree, operatör önceliği, parantezler, yan etkiler, overload çözümleme, yorum ve boşluklar, önişlemci direktifleri, `CallerArgumentExpression`) ayrı testlerle korunur. Matrisin kendisi [08_REFACTORING.md](08_REFACTORING.md) içinde anlatılır.
 
 ## 3. Bütünleşik testler (`RefactorIQ.Tests/Integration`)
 
@@ -107,4 +109,4 @@ Bütünleşik ve mimari testlerin bir bölümü veritabanına bağlanır; bu yü
 
 ## Hocaya nasıl anlatırım?
 
-"Testleri dört düzeyde yazdım. Birim testleri analiz motorunu, özellikle üç düzeltme kuralının güvenlik matrisini sınıyor. Bütünleşik testler gerçek PostgreSQL üzerinde çalışıyor; sahte bellek içi veritabanı kullanmadım, çünkü kısıtları ve eşzamanlılığı ancak gerçek veritabanı gösterir. Mimari testleri katman kurallarını derlenmiş assembly'ler üzerinden denetliyor. Uçtan uca testler de tarayıcıda gerçek kullanıcı senaryolarını yürütüyor. Hepsi tek komutla çalışıyor ve ham çıktılar tarih damgalı bir klasöre yazılıyor; bu rapordaki sayılar o klasörden üretildi."
+"Testleri dört düzeyde yazdım. Birim testleri analiz motorunu, özellikle sekiz düzeltme kuralının güvenli ve güvensiz durumlarını sınıyor. Bütünleşik testler gerçek PostgreSQL üzerinde çalışıyor; sahte bellek içi veritabanı kullanmadım, çünkü kısıtları ve eşzamanlılığı ancak gerçek veritabanı gösterir. Mimari testleri katman kurallarını derlenmiş assembly'ler üzerinden denetliyor. Uçtan uca testler de tarayıcıda gerçek kullanıcı senaryolarını yürütüyor. Hepsi tek komutla çalışıyor ve ham çıktılar tarih damgalı bir klasöre yazılıyor; bu rapordaki sayılar o klasörden üretildi."

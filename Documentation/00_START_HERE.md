@@ -60,7 +60,7 @@ Sunum dosyasında 17 ana slayt ve 7 yedek slayt vardır. Yedek slaytlar yalnızc
 
 | Bölüm | Slaytlar | Süre | Ne yapıyorum? |
 |---|---|---|---|
-| Giriş | 1–4 | 2 dk | Problem, kod kokusu ve yedi kural, teknolojiler |
+| Giriş | 1–4 | 2 dk | Problem, kod kokusu ve on iki kural, teknolojiler |
 | Mimari ve tasarım | 5–8 | 4 dk | Katmanlar, veritabanı, repository ve DI, SOLID. **En çok soru buradan gelir; acele etmeyin.** |
 | Analiz ve refactoring | 9–11 | 2,5 dk | Roslyn motoru, güvenli refactoring döngüsü, önce ve sonra |
 | Güvenlik ve kanıt | 12–14 | 1,5 dk | Kimlik doğrulama, gerçek ekranlar, gerçek test sonuçları |
@@ -108,6 +108,7 @@ Toplam yaklaşık 9–10 saatlik bir çalışma planıdır. Her adımda yalnızc
 |---|---|---|---|
 | 7 | 30 dk | [03_DATABASE.md](03_DATABASE.md) | Beş tabloyu ve ilişkilerini söylemek; migration'ın ne olduğunu ve nasıl eklendiğini anlatmak |
 | 8 | 60 dk | [07_ROSLYN.md](07_ROSLYN.md) · [08_REFACTORING.md](08_REFACTORING.md) | "Neden Regex değil?" ve "Bu düzeltme neden yapılmadı?" sorularını yanıtlamak |
+| 8b | 30 dk | [22_ADVANCED_RULES.md](22_ADVANCED_RULES.md) | Sonradan eklenen beş kuralın (RF008–RF012) ne aradığını ve ne zaman düzeltmediğini söylemek |
 | 9 | 30 dk | [09_SECURITY.md](09_SECURITY.md) | Parola, JWT, rol ve sahiplik denetiminin nerede yapıldığını göstermek |
 | 10 | 30 dk | [17_DESIGN_DECISIONS.md](17_DESIGN_DECISIONS.md) · [18_KNOWN_LIMITATIONS.md](18_KNOWN_LIMITATIONS.md) · [14_TEACHER_COMPARISON.md](14_TEACHER_COMPARISON.md) | "Neden böyle yaptın?" ve "Neyi yapamıyor?" sorularına dürüst yanıt vermek |
 | 11 | 90 dk | [11_EXAM_QUESTIONS.md](11_EXAM_QUESTIONS.md) | Kolay ve orta soruların kısa cevaplarını sesli söylemek; "Hoca koda işaret ederse" ve "Tuzak sorular" bölümlerini bir kez okumak |

@@ -131,6 +131,33 @@ test.describe('Analysis and refactoring', () => {
     await expect(page.getByTestId(analyzer.editor)).not.toContainText('IsReady');
   });
 
+  test('8d. the advanced sample: the five newer rules are fixed and the unsafe cases stay, each with a reason', async ({ page }) => {
+    const source = await readFile(new URL('../../Samples/AdvancedRefactoringExample.cs', import.meta.url), 'utf8');
+    const id = await analyzeSample(page, 'AdvancedRefactoringExample.cs', source);
+    const stored = await storedAnalysis(page, id);
+
+    expect([...new Set(stored.smells.map((smell) => smell.ruleId))].sort()).toEqual(['RF001', 'RF008', 'RF009', 'RF010', 'RF011', 'RF012']);
+    await expect(page.getByTestId(analyzer.smellCount)).toHaveText('16');
+    await expect(page.getByTestId(analyzer.autoFixableCount)).toHaveText('13');
+
+    await page.getByTestId(analyzer.applyAllButton).click();
+    await expect(page.getByTestId(analyzer.appliedCount)).toHaveText('13');
+
+    const applied = await storedAnalysis(page, id);
+    expect(applied.refactoredCode).not.toContain('using System.Text;');
+    expect(applied.refactoredCode).not.toContain('int retries');
+    expect(applied.refactoredCode).toContain('return count * price;');
+    expect(applied.refactoredCode).toContain('var over = count > limit;');
+    // Not provably safe, so still there: a call in an initializer, an else-if chain, a cast that copies a struct.
+    expect(applied.refactoredCode).toContain('var started = DateTime.Now;');
+    expect(applied.refactoredCode).toContain('else if (left > right)');
+    expect(applied.refactoredCode).toContain('((Counter)counter).Next()');
+
+    await page.getByTestId(analyzer.applyAllButton).click();
+    await expect(page.getByTestId(testIds.ui.toast('info'))).toBeVisible();
+    expect((await storedAnalysis(page, id)).refactoredCode).toBe(applied.refactoredCode);
+  });
+
   test('8b. a single fix is applied on its own', async ({ page }) => {
     const id = await analyzeSample(page);
     const doubleNegation = (await storedAnalysis(page, id)).smells.find((smell) => smell.ruleId === 'RF003');

@@ -15,5 +15,11 @@
   "NoLongerApplicable": "The fix no longer applies: the code changed after an earlier fix, or the smell is already gone.",
   "StructuralValidationFailed": "The rewritten code did not pass the structural check, so this fix was rolled back.",
   "SemanticMismatch": "The semantic comparison before and after the change did not match, so this fix was rolled back.",
-  "CompilationValidationFailed": "The change would have introduced new compiler errors, so this fix was rolled back."
+  "CompilationValidationFailed": "The change would have introduced new compiler errors, so this fix was rolled back.",
+  "InitializerHasSideEffects": "The initializer calls or creates something (a method, constructor, property or conversion). Removing the variable would also remove that code and whatever it does or throws, so the declaration is kept.",
+  "ResourceLifetime": "The fix would change how long something lives: the Dispose call of a 'using' declaration would move or disappear, or a variable would no longer be a fresh one each time the block runs (code with goto). Nothing is changed.",
+  "NeedsEnclosingBlock": "The statement is not laid out as a block on lines of its own inside a block (for example an 'else if' chain, a one-line if-else or a top-level statement), so it cannot be rewritten line by line.",
+  "NameConflictInScope": "A name declared here also occurs elsewhere in the same member. Moving the declaration would make the names collide or change which variable is meant.",
+  "CastChangesMeaning": "The types are identical, but the cast still matters here: it produces a copy of a value type, or decides which overload is called. It is left in place.",
+  "AffectsOtherFiles": "A 'global using' also serves the other files of the project. Only this file was analysed, so the directive is not removed."
 }

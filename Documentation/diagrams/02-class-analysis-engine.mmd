@@ -62,11 +62,21 @@ classDiagram
         <<interface>>
         +IsMatch(node) bool
         +Evaluate(node, model, cancellationToken) FixDecision
-        +CreateReplacement(node, model) SyntaxNode
+        +CreateEdit(node, model) CodeEdit
+    }
+    class FixableRuleBase {
+        <<abstract>>
+        +Detect(context) IReadOnlyList~DetectedSmell~
+        #IsSmell(node, model, cancellationToken) bool
     }
     class RefactoringRuleBase {
         <<abstract>>
-        +Detect(context) IReadOnlyList~DetectedSmell~
+        +CreateReplacement(node, model) SyntaxNode
+    }
+    class CodeEdit {
+        <<record>>
+        +Replacement
+        +Preserved
     }
     class RedundantBooleanComparisonRule {
         <<RF001>>
@@ -76,6 +86,21 @@ classDiagram
     }
     class DoubleNegationRule {
         <<RF003>>
+    }
+    class UnusedLocalVariableRule {
+        <<RF008>>
+    }
+    class RedundantElseRule {
+        <<RF009>>
+    }
+    class RedundantCastRule {
+        <<RF010>>
+    }
+    class UnusedUsingDirectiveRule {
+        <<RF011>>
+    }
+    class RedundantParenthesesRule {
+        <<RF012>>
     }
     class LongMethodDetector {
         <<RF004>>
@@ -119,10 +144,17 @@ classDiagram
     ICodeSmellDetector ..> CSharpAnalysisContext : Detect
 
     ICodeSmellDetector <|-- IRefactoringRule
-    IRefactoringRule <|.. RefactoringRuleBase
+    IRefactoringRule <|.. FixableRuleBase
+    IRefactoringRule ..> CodeEdit : CreateEdit
+    FixableRuleBase <|-- RefactoringRuleBase
     RefactoringRuleBase <|-- RedundantBooleanComparisonRule
     RefactoringRuleBase <|-- RedundantIfElseRule
     RefactoringRuleBase <|-- DoubleNegationRule
+    RefactoringRuleBase <|-- RedundantParenthesesRule
+    FixableRuleBase <|-- UnusedLocalVariableRule
+    FixableRuleBase <|-- RedundantElseRule
+    FixableRuleBase <|-- RedundantCastRule
+    FixableRuleBase <|-- UnusedUsingDirectiveRule
     ICodeSmellDetector <|.. LongMethodDetector
     ICodeSmellDetector <|.. LongParameterListDetector
     ICodeSmellDetector <|.. MagicNumberDetector

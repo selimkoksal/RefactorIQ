@@ -7,7 +7,7 @@ Detailed material lives in: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) · [doc
 
 RefactorIQ is a local full-stack web application that statically analyses **C#** source code, detects code smells and applies **safe, deterministic, idempotent** refactorings. It is a university software-engineering project: the instructor will open the code and ask about SOLID, layering, interfaces, repositories, DI, EF Core and PostgreSQL. Every class must be simple enough for a student to explain.
 
-- In scope: single-file C# analysis; rules RF001–RF007; auto-fix for RF001–RF003; auth; history; audit log; bilingual UI.
+- In scope: single-file C# analysis; rules RF001–RF012; auto-fix for RF001–RF003 and RF008–RF012; auth; history; audit log; bilingual UI.
 - Out of scope: multi-file/solution analysis, NuGet resolution, other languages (architecture must allow them), any AI/LLM, any cloud or paid service, executing user code.
 - Priority: a complete, tested analyze → preview → apply → undo flow beats any additional feature.
 
@@ -71,15 +71,17 @@ Also DRY, KISS, YAGNI. Do not add an interface, layer, pattern or package withou
 
 - Parse once per analysis into a shared `CSharpAnalysisContext` (tree, compilation, semantic model). Rebuild the context whenever the source changes — never reuse stale nodes or spans.
 - Never use Regex or `string.Replace` to analyse or transform code. Never use the Formatter or `NormalizeWhitespace`; preserve trivia and line endings byte for byte.
-- Rules: RF001 Redundant Boolean Comparison, RF002 Redundant If-Else, RF003 Double Negation (detect + auto-fix); RF004 Long Method, RF005 Long Parameter List, RF006 Magic Number, RF007 Deep Nesting (detect + suggest only). Thresholds come from `AnalysisOptions`, never hard-coded in detectors.
+- Rules: RF001 Redundant Boolean Comparison, RF002 Redundant If-Else, RF003 Double Negation (detect + auto-fix); RF004 Long Method, RF005 Long Parameter List, RF006 Magic Number, RF007 Deep Nesting (detect + suggest only); RF008 Unused Local Variable, RF009 Redundant Else, RF010 Redundant Cast, RF011 Unused Using Directive, RF012 Redundant Parentheses (detect + auto-fix). Thresholds come from `AnalysisOptions`, never hard-coded in detectors.
 - Determinism: findings ordered by `(SpanStart, SpanLength, RuleId)`; no clocks, GUIDs, randomness or unordered-collection iteration inside the engine.
+- A fixable rule derives from `FixableRuleBase` (or `RefactoringRuleBase` when one node becomes one node) and describes its fix as a `CodeEdit` (`Substitute`, `SubstituteKeeping`, `Unfold`, `Remove`). A removal is not covered by the engine's semantic comparison: the rule's own preconditions must prove that the removed code has no effect.
+- RF011 judges a file compiled on its own, without the implicit global usings the analysis assumes; never report a using as unused on the strength of those.
 - Idempotence: `Refactor(Refactor(x)) == Refactor(x)`; "apply all" runs to a fixed point with a pass limit.
 
 ## 8. Refactoring safety requirements
 
 - **Never execute user code. Never call `Emit` in production code.** Validation uses Roslyn diagnostics only.
 - A successful compilation is **not** proof of behavioural equivalence. Never claim equivalence in code, UI or docs; the claim is "precondition-checked, semantically compared and compiler-validated".
-- Auto-fix only when every precondition is verified with the `SemanticModel`. If safety cannot be verified: report the finding, explain why, do **not** fix. Cases that must be handled and regression-tested for each fixable rule: nullable types, `dynamic`, user-defined operators, implicit/explicit conversions, expression trees, operator precedence, parenthesised expressions, side effects, overload resolution, trivia/comments, preprocessor directives, `CallerArgumentExpression` contexts.
+- Auto-fix only when every precondition is verified with the `SemanticModel`. If safety cannot be verified: report the finding, explain why, do **not** fix. Cases that must be handled and regression-tested for each fixable rule (where they can occur): nullable types, `dynamic`, user-defined operators, implicit/explicit conversions, expression trees, operator precedence, parenthesised expressions, side effects, overload resolution, trivia/comments, preprocessor directives, `CallerArgumentExpression` contexts.
 - Each transformation step: re-evaluate preconditions on a fresh semantic model → rewrite → validate (syntax, structural round-trip, semantic comparison before/after, no new compile errors) → on failure roll that step back and record the reason.
 - The original source is immutable. Results are always recomputed from `OriginalCode` on the server; never trust code or positions sent back by the client.
 - Source with syntax errors: no detection. Source with compile errors: detection only, auto-fix disabled with an explicit reason.

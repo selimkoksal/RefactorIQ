@@ -45,7 +45,7 @@ Projenin doğruluk iddiası bilinçli olarak sınırlıdır: bir dönüşüm **"
 
 Arayüz iki dillidir (İngilizce varsayılan, Türkçe); dil değiştirici bütün menüleri, bulgu metinlerini ve hata iletilerini kapsar.
 
-## 4. Yedi kural
+## 4. On iki kural
 
 | Kimlik | Ad | Tespit | Otomatik düzeltme | Tek cümleyle |
 |---|---|---|---|---|
@@ -56,9 +56,16 @@ Arayüz iki dillidir (İngilizce varsayılan, Türkçe); dil değiştirici büt�
 | RF005 | Long Parameter List | Evet | Hayır | 4'ten fazla parametre; öneri: Introduce Parameter Object |
 | RF006 | Magic Number | Evet | Hayır | Adı olmayan sayısal sabit (-1, 0, 1 hariç); öneri: adlandırılmış sabit |
 | RF007 | Deep Nesting | Evet | Hayır | 3'ten derin iç içe koşul/döngü; öneri: erken dönüş ya da Extract Method |
+| RF008 | Unused Local Variable | Evet | **Evet** | Hiç kullanılmayan yerel değişken: tanım satırı silinir (başlangıç değeri bir şey çağırıyorsa silinmez) |
+| RF009 | Redundant Else | Evet | **Evet** | `if` dalı her zaman `return`/`throw` ile bitiyorsa `else` açılır, deyimler `if`'in arkasına taşınır |
+| RF010 | Redundant Cast | Evet | **Evet** | İfade zaten o türdeyse cast kalkar: `(int)count` → `count` |
+| RF011 | Unused Using Directive | Evet | **Evet** | Dosyada hiçbir kodun ihtiyaç duymadığı `using` satırı silinir (`global using` silinmez) |
+| RF012 | Redundant Parentheses | Evet | **Evet** | Hiçbir operatörle rekabet etmeyen parantez kalkar: `return (x);` → `return x;` |
 
 - RF001–RF003, `RefactorIQ.Languages.CSharp/Refactoring/` klasöründeki `RedundantBooleanComparisonRule`, `RedundantIfElseRule` ve `DoubleNegationRule` sınıflarıdır; hem tespit eder hem düzeltir (`IRefactoringRule`).
 - RF004–RF007, `RefactorIQ.Languages.CSharp/Detectors/` klasöründeki `LongMethodDetector`, `LongParameterListDetector`, `MagicNumberDetector` ve `DeepNestingDetector` sınıflarıdır; yalnızca tespit eder ve öneri verir (`ICodeSmellDetector`).
+- RF008–RF012 yine `RefactorIQ.Languages.CSharp/Refactoring/` klasöründedir: `UnusedLocalVariableRule`, `RedundantElseRule`, `RedundantCastRule`, `UnusedUsingDirectiveRule` ve `RedundantParenthesesRule`; hem tespit eder hem düzeltir. Ayrıntılı anlatım: [22_ADVANCED_RULES.md](22_ADVANCED_RULES.md).
+- "Otomatik düzeltme: Evet" her bulgunun düzeltildiği anlamına gelmez: sekiz kuralın hepsi, güvenliği doğrulanamayan bulguyu gerekçesiyle raporlar ve kodu değiştirmez.
 - Eşikler (30 satır, 4 parametre, 3 düzey, izinli sayılar) koda gömülü değildir; `RefactorIQ.Common/Options/AnalysisOptions.cs` içinden gelir. Bunlar açıklanabilir sezgisel değerlerdir, mutlak kalite ölçüsü değildir.
 
 Kuralların iç işleyişi: [07_ROSLYN.md](07_ROSLYN.md) ve [08_REFACTORING.md](08_REFACTORING.md).
@@ -99,7 +106,7 @@ Sürümler tek yerden sabitlenir: `Directory.Packages.props` (NuGet), `global.js
 | `RefactorIQ.WebApi` | Controller'lar, JWT, hata yönetimi, Swagger ve `Program.cs` (bağımlılıkların birleştirildiği yer — composition root) |
 | `RefactorIQ.Presentation` | React + TypeScript arayüzü; API ile yalnızca HTTP üzerinden konuşur |
 | `RefactorIQ.Tests` | `Unit/`, `Integration/` (gerçek PostgreSQL), `Architecture/` testleri |
-| `Samples/` | On iki örnek `.cs` dosyası; arayüzdeki "örnek seç" listesine gömülü kaynak olarak girer |
+| `Samples/` | On üç örnek `.cs` dosyası; arayüzdeki "örnek seç" listesine gömülü kaynak olarak girer |
 | `Scripts/` | `Setup.ps1`, `Start.ps1`, `Stop.ps1`, `Test.ps1`, `ResetDemoData.ps1` ve `sql/` |
 | `Evidence/` | `Scripts\Test.ps1` çalıştırmalarının ham çıktıları |
 | `docs/` | İngilizce mühendislik başvurusu (gereksinimler, mimari kararlar, plan) |
@@ -146,4 +153,4 @@ Demo hesaplarının parolaları hiçbir dosyada yazmaz; `Scripts\Setup.ps1 -Show
 
 ## Hocaya nasıl anlatırım?
 
-"RefactorIQ, C# kodunu çalıştırmadan Roslyn ile analiz eden, yedi kod kokusunu bulan ve bunlardan üçünü güvenli biçimde kendisi düzelten yerel bir web uygulaması. Kod bir metin gibi değil, sözdizimi ağacı ve anlam modeli olarak işleniyor; bu yüzden `bool?` ya da kullanıcı tanımlı operatör gibi durumlarda araç düzeltmeyi reddedip nedenini söylüyor. Mimari katmanlı: Common, Data, DataAccess, Business ve WebApi; Roslyn'i yalnızca ayrı bir dil modülü tanıyor ve bu kural mimari testleriyle denetleniyor. Aynı girdi her zaman aynı çıktıyı veriyor ve düzeltilmiş kodu yeniden düzeltmek hiçbir şeyi değiştirmiyor. Davranışın korunduğunu *kanıtladığımızı* söylemiyoruz; söylediğimiz şey, her dönüşümün ön koşulunun denetlendiği, anlamsal olarak karşılaştırıldığı ve derleyiciyle doğrulandığıdır."
+"RefactorIQ, C# kodunu çalıştırmadan Roslyn ile analiz eden, on iki kod kokusunu bulan ve bunlardan sekizini güvenli biçimde kendisi düzelten yerel bir web uygulaması. Kod bir metin gibi değil, sözdizimi ağacı ve anlam modeli olarak işleniyor; bu yüzden `bool?` ya da kullanıcı tanımlı operatör gibi durumlarda araç düzeltmeyi reddedip nedenini söylüyor. Mimari katmanlı: Common, Data, DataAccess, Business ve WebApi; Roslyn'i yalnızca ayrı bir dil modülü tanıyor ve bu kural mimari testleriyle denetleniyor. Aynı girdi her zaman aynı çıktıyı veriyor ve düzeltilmiş kodu yeniden düzeltmek hiçbir şeyi değiştirmiyor. Davranışın korunduğunu *kanıtladığımızı* söylemiyoruz; söylediğimiz şey, her dönüşümün ön koşulunun denetlendiği, anlamsal olarak karşılaştırıldığı ve derleyiciyle doğrulandığıdır."

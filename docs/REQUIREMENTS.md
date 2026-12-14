@@ -28,8 +28,13 @@ A local web application (Chrome/Edge → ASP.NET Core API → PostgreSQL, all on
 | RF005 Long Parameter List | yes | yes | no | > 4 parameters |
 | RF006 Magic Number | yes | yes | no | allowed: -1, 0, 1 |
 | RF007 Deep Nesting | yes | yes | no | depth > 3 |
+| RF008 Unused Local Variable | yes | yes | yes | — |
+| RF009 Redundant Else | yes | yes | yes | — |
+| RF010 Redundant Cast | yes | yes | yes | — |
+| RF011 Unused Using Directive | yes | yes | yes | — |
+| RF012 Redundant Parentheses | yes | yes | yes | — |
 
-Severities and thresholds are documented heuristics, not absolute quality measures. Thresholds are configurable centrally (`AnalysisOptions`); each rule's severity is fixed in its `RuleDescriptor`. Optional rules RF008–RF010 are out of scope unless everything else is finished.
+Severities and thresholds are documented heuristics, not absolute quality measures. Thresholds are configurable centrally (`AnalysisOptions`); each rule's severity is fixed in its `RuleDescriptor`. RF008–RF012 were added after the first delivery (2026-12-14): 12 analysis rules, 8 of them with an automatic fix. For every fixable rule, a finding whose fix cannot be verified as safe is reported with a reason and left unchanged.
 
 ### 2.3 Refactoring
 - FR-R1 Preview: compute the refactored code without persisting; show a side-by-side diff and real validation results.
@@ -38,6 +43,7 @@ Severities and thresholds are documented heuristics, not absolute quality measur
 - FR-R4 Download original or refactored code.
 - FR-R5 Original code is never modified.
 - FR-R6 Safety pipeline per fix: rule preconditions (semantic) → rewrite → syntax validation → structural round-trip → semantic comparison (types, conversions, symbols, side-effect order) → compilation validation → rollback on any failure with a recorded reason.
+- FR-R8 Safety cases covered for RF008–RF012: side effects, exception behaviour and object lifetime of a removed initializer (RF008); control flow, variable scope, name shadowing and `using` lifetime when an else block is unfolded (RF009); value-type copies, overload resolution and binding when a cast is removed (RF010); the single-file limit, implicit global usings, `global using` and disabled code (RF011); operator precedence and evaluation order, guaranteed by the structural round-trip (RF012). Comments, preprocessor directives, expression trees and `CallerArgumentExpression` contexts are handled wherever they can occur.
 - FR-R7 Safety cases covered for RF001–RF003: nullable types, `dynamic`, user-defined operators, implicit/explicit conversions, expression trees, operator precedence, parenthesised expressions, side effects, overload resolution, trivia/comments, preprocessor directives, `CallerArgumentExpression` contexts.
 - FR-R8 Determinism: same source + same rule versions + same configuration ⇒ same findings, positions, suggestions, order and refactored source (operational metadata excluded).
 - FR-R9 Idempotence: refactoring already-refactored code changes nothing.
@@ -100,7 +106,7 @@ Architecture
 - [ ] Core has no Roslyn dependency; fake language provider test passes.
 
 Core features
-- [ ] Type / paste / upload `.cs`; real Roslyn analysis; seven rules work; three auto-fixes work.
+- [ ] Type / paste / upload `.cs`; real Roslyn analysis; twelve rules work; eight auto-fixes work.
 - [ ] Positions correct; suggestions explainable.
 - [ ] Syntax validation, semantic preconditions, semantic comparison and compilation validation run for real.
 - [ ] Unsafe transformations are refused with a reason.

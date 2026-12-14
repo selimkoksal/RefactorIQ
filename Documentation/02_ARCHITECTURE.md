@@ -123,7 +123,7 @@ Kullanıcı **Analyze** düğmesine bastığında (`POST /api/analyses`):
 2. ASP.NET Core ara katmanı (middleware) belirteci doğrular; `AnalysesController.Create`, `ICodeAnalysisService.CreateAsync` metodunu çağırır.
 3. `CodeAnalysisService`: `ICurrentUser` ile kullanıcıyı, `ILanguageRegistry.GetRequired` ile dil sağlayıcısını bulur; boş kaynak, boyut sınırı (`MaxSourceLength`), NUL karakteri ve dosya adını denetler; `IAuditLogService.WriteAsync(AnalysisStarted)` yazar.
 4. Analiz `IAnalysisRunner.RunAsync` içinde çalışır (eşzamanlılık yuvası ve süre sınırı; dolu ise 429 `analysis.busy`, süre aşılırsa 408 `analysis.timeout`).
-5. `CSharpCodeAnalyzer.Analyze`, işi `LargeStackRunner` üzerinde yürütür: `CSharpAnalysisContextFactory.Create` önce `SourceNestingGuard` denetimini yapar, sonra kodu bir kez ayrıştırır; sözdizimi hatası yoksa kayıtlı yedi dedektörün her biri aynı bağlam üzerinde `Detect` çağrılır ve bulgular `(SpanStart, SpanLength, RuleId)` sırasına dizilir.
+5. `CSharpCodeAnalyzer.Analyze`, işi `LargeStackRunner` üzerinde yürütür: `CSharpAnalysisContextFactory.Create` önce `SourceNestingGuard` denetimini yapar, sonra kodu bir kez ayrıştırır; sözdizimi hatası yoksa kayıtlı on iki dedektörün her biri aynı bağlam üzerinde `Detect` çağrılır ve bulgular `(SpanStart, SpanLength, RuleId)` sırasına dizilir.
 6. Servis sonucu `AnalysisMapper.ToEntity` ile `CodeSmell` + `RefactoringSuggestion` varlıklarına çevirir, `IAnalysisRepository.Add` ile ekler ve `IUnitOfWork.SaveChangesAsync` ile tek işlemde kaydeder.
 7. `AnalysisCompleted` denetim kaydı ayrı bağlamda yazılır; `AnalysisMapper.ToDetail` bir `AnalysisDetailDto` üretir; controller 201 Created döndürür.
 
@@ -162,7 +162,7 @@ Tüm diyagramlar `Documentation/diagrams/` klasöründedir. Her PNG'nin yanında
 
 ![Analiz motoru sınıf diyagramı](diagrams/02-class-analysis-engine.png)
 
-**Nasıl okunur:** Soldan sağa okunur. `LanguageRegistry`, kayıtlı tüm `ILanguageProvider` nesnelerini `IEnumerable` olarak alır. `ILanguageProvider` üç küçük arayüz sunar (`ICodeAnalyzer`, `ICodeRefactorer`, `ICodeValidator`); C# karşılıkları `CSharpCodeAnalyzer`, `CSharpRefactoringEngine` ve `CSharpCodeValidator`'dır. Analizci yedi `ICodeSmellDetector` alır; bunların üçü (RF001–RF003) aynı zamanda `IRefactoringRule`'dur ve ortak `RefactoringRuleBase` sınıfından türer, dördü (RF004–RF007) yalnızca dedektördür. Motor yalnızca üç `IRefactoringRule` alır. `<|..` arayüz gerçekleştirme, `<|--` kalıtım, `o--` enjekte edilen koleksiyon, `..>` kullanım ilişkisidir. Herkes Roslyn verisine tek bir `CSharpAnalysisContext` üzerinden ulaşır.
+**Nasıl okunur:** Soldan sağa okunur. `LanguageRegistry`, kayıtlı tüm `ILanguageProvider` nesnelerini `IEnumerable` olarak alır. `ILanguageProvider` üç küçük arayüz sunar (`ICodeAnalyzer`, `ICodeRefactorer`, `ICodeValidator`); C# karşılıkları `CSharpCodeAnalyzer`, `CSharpRefactoringEngine` ve `CSharpCodeValidator`'dır. Analizci on iki `ICodeSmellDetector` alır; bunların sekizi (RF001–RF003 ve RF008–RF012) aynı zamanda `IRefactoringRule`'dur ve ortak `FixableRuleBase` sınıfından türer (bir düğümü tek bir düğümle değiştiren dördü, onun alt sınıfı `RefactoringRuleBase` üzerinden), dördü (RF004–RF007) yalnızca dedektördür. Motor yalnızca sekiz `IRefactoringRule` alır; her kural düzeltmesini bir `CodeEdit` ile tarif eder. `<|..` arayüz gerçekleştirme, `<|--` kalıtım, `o--` enjekte edilen koleksiyon, `..>` kullanım ilişkisidir. Herkes Roslyn verisine tek bir `CSharpAnalysisContext` üzerinden ulaşır.
 
 ### 7.2 Servis ve depo sınıf diyagramı
 

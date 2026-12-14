@@ -158,7 +158,7 @@ async function build() {
     text(slide, 'SONRA', { x: 7.95, y: 4.65, w: 2, h: 0.3, fontSize: 12, bold: true, color: C.accent6, charSpacing: 2 });
     text(slide, 'return isActive;', { x: 7.95, y: 5.02, w: 4.4, h: 0.5, fontFace: MONO, fontSize: 15, color: C.background1 });
     text(slide, 'Ön koşulu denetlenmiş · anlamsal olarak karşılaştırılmış · derleyiciyle doğrulanmış', { x: 7.7, y: 5.95, w: 4.9, h: 0.6, fontSize: 13, color: C.accent6 });
-    slide.addNotes('Merhaba hocam. Projemin adı RefactorIQ: C# kaynak kodunu çalıştırmadan analiz eden, yedi kod kokusunu (code smell) bulan ve bunlardan üçünü güvenli biçimde kendisi düzelten, tamamen yerelde çalışan bir web uygulaması. Sağdaki örnek aracın yaptığı işin özeti: gereksiz if-else tek satıra iniyor. Sunumda önce problemi ve mimariyi anlatacağım, sonra canlı demo yapacağım, en sonda kodu açıp sorularınızı yanıtlayacağım. Bu slaytta açılacak dosya yok.');
+    slide.addNotes('Merhaba hocam. Projemin adı RefactorIQ: C# kaynak kodunu çalıştırmadan analiz eden, on iki kod kokusunu (code smell) bulan ve bunlardan sekizini güvenli biçimde kendisi düzelten, tamamen yerelde çalışan bir web uygulaması. Sağdaki örnek aracın yaptığı işin özeti: gereksiz if-else tek satıra iniyor. Sunumda önce problemi ve mimariyi anlatacağım, sonra canlı demo yapacağım, en sonda kodu açıp sorularınızı yanıtlayacağım. Bu slaytta açılacak dosya yok.');
   }
 
   // ================================================================== 2. Problem and goal
@@ -189,7 +189,7 @@ async function build() {
 
   // ================================================================== 3. Concepts and rules
   {
-    const slide = add('LIGHT', 'Giriş', 'Kod kokusu, refactoring ve yedi kural');
+    const slide = add('LIGHT', 'Giriş', 'Kod kokusu, refactoring ve on iki kural');
     card(slide, 0.6, 1.65, 4.3, 2.3);
     text(slide, 'Kod kokusu (code smell)', { x: 0.85, y: 1.85, w: 3.8, h: 0.4, fontSize: 18, bold: true });
     text(slide, 'Hata değildir; tasarımın ya da okunabilirliğin zayıfladığını gösteren belirtidir. Tespit etmek bir gözlemdir.', { x: 0.85, y: 2.3, w: 3.8, h: 1.5, fontSize: 15, color: C.text2 });
@@ -197,10 +197,10 @@ async function build() {
     text(slide, 'Refactoring', { x: 0.85, y: 4.4, w: 3.8, h: 0.4, fontSize: 18, bold: true });
     text(slide, 'Dış davranışı değiştirmeden kodun iç yapısını iyileştirmektir. Müdahaledir; bu yüzden güvenlik denetimi ister.', { x: 0.85, y: 4.85, w: 3.8, h: 1.5, fontSize: 15, color: C.text2 });
 
-    const header = (value) => ({ text: value, options: { bold: true, color: HEX.lt1, fill: { color: HEX.dk1 }, fontSize: 14 } });
-    const fix = { text: 'Tespit + otomatik düzeltme', options: { color: HEX.accent3, bold: true, fontSize: 14 } };
-    const suggest = { text: 'Tespit + öneri', options: { color: HEX.accent5, fontSize: 14 } };
-    const cell = (value, mono) => ({ text: value, options: { fontSize: 14, fontFace: mono ? MONO : undefined, color: HEX.dk1 } });
+    const header = (value) => ({ text: value, options: { bold: true, color: HEX.lt1, fill: { color: HEX.dk1 }, fontSize: 12 } });
+    const fix = { text: 'Tespit + otomatik düzeltme', options: { color: HEX.accent3, bold: true, fontSize: 11.5 } };
+    const suggest = { text: 'Tespit + öneri', options: { color: HEX.accent5, fontSize: 11.5 } };
+    const cell = (value, mono) => ({ text: value, options: { fontSize: 11.5, fontFace: mono ? MONO : undefined, color: HEX.dk1 } });
     slide.addTable([
       [header('Kod'), header('Kural'), header('Araç ne yapar?')],
       [cell('RF001', true), cell('Redundant Boolean Comparison   x == true'), fix],
@@ -210,8 +210,13 @@ async function build() {
       [cell('RF005', true), cell('Long Parameter List   4\'ten fazla parametre'), suggest],
       [cell('RF006', true), cell('Magic Number   adsız sayı sabiti'), suggest],
       [cell('RF007', true), cell('Deep Nesting   3\'ten derin iç içe blok'), suggest],
-    ], { x: 5.3, y: 1.65, w: 7.43, colW: [0.95, 4.08, 2.4], rowH: 0.6, border: { type: 'solid', pt: 0.75, color: 'CBD5E1' }, valign: 'middle', margin: [0.03, 0.1, 0.03, 0.1], objectName: 'Kural tablosu' });
-    slide.addNotes('İki kavramı ayırıyorum. Kod kokusu bir gözlemdir, refactoring ise koda müdahaledir. Bu ayrım projedeki en önemli tasarım kararını açıklıyor: yedi kuralın hepsi tespit yapıyor ama yalnızca ilk üçü otomatik düzeltme yapıyor. Çünkü RF001, RF002 ve RF003 küçük, yerel ve ön koşulları derleyiciyle denetlenebilen dönüşümler. Uzun metodu bölmek ya da sihirli sayıya isim vermek ise tasarım kararı gerektirir; orada araç yalnızca öneri sunar. Eşikler koda gömülü değil: AnalysisOptions sınıfından geliyor. Açılacak dosyalar: RefactorIQ.Languages.CSharp/Detectors klasörü ve RefactorIQ.Common/Options/AnalysisOptions.cs.');
+      [cell('RF008', true), cell('Unused Local Variable   int unused = 0;'), fix],
+      [cell('RF009', true), cell('Redundant Else   return / throw sonrası else'), fix],
+      [cell('RF010', true), cell('Redundant Cast   (int)intDeger'), fix],
+      [cell('RF011', true), cell('Unused Using Directive   using System.Text;'), fix],
+      [cell('RF012', true), cell('Redundant Parentheses   return (x);'), fix],
+    ], { x: 5.3, y: 1.65, w: 7.43, colW: [0.95, 4.08, 2.4], rowH: 0.37, border: { type: 'solid', pt: 0.75, color: 'CBD5E1' }, valign: 'middle', margin: [0.03, 0.1, 0.03, 0.1], objectName: 'Kural tablosu' });
+    slide.addNotes('İki kavramı ayırıyorum. Kod kokusu bir gözlemdir, refactoring ise koda müdahaledir. Bu ayrım projedeki en önemli tasarım kararını açıklıyor: on iki kuralın hepsi tespit yapıyor ama yalnızca sekizi otomatik düzeltme yapıyor. Çünkü RF001–RF003 ve RF008–RF012 küçük, yerel ve ön koşulları derleyiciyle denetlenebilen dönüşümler: gereksiz karşılaştırma, kullanılmayan değişken ya da using, gereksiz else, cast ve parantez. O sekiz kuralda bile güvenliği doğrulanamayan bulgu düzeltilmiyor, gerekçesiyle raporlanıyor. Uzun metodu bölmek ya da sihirli sayıya isim vermek ise tasarım kararı gerektirir; orada araç yalnızca öneri sunar. Eşikler koda gömülü değil: AnalysisOptions sınıfından geliyor. Açılacak dosyalar: RefactorIQ.Languages.CSharp/Detectors klasörü ve RefactorIQ.Common/Options/AnalysisOptions.cs.');
   }
 
   // ================================================================== 4. Technologies
@@ -423,7 +428,7 @@ async function build() {
       'Sözdizimi hatası varsa tespit yapılmaz.',
       'Derleme hatası varsa tespit var, otomatik düzeltme kapalı.',
     ], { x: 7.08, y: 4.65, w: 5.4, h: 1.6, fontSize: 16, color: C.text2 });
-    slide.addNotes('Analizin akışı soldan sağa. Gelen kod güvenilmeyen girdi: önce boyut, iç içelik ve süre sınırlarından geçiyor. Sonra Roslyn kodu bir kez ayrıştırıp sözdizimi ağacını, ardından derleme ve semantik modeli kuruyor. Sözdizimi ağacı kodun yapısını, semantik model ise tipleri ve sembolleri veriyor. Yedi dedektör aynı arayüzü uygulayan ayrı sınıflar; bu Strategy deseni. Bulgular konuma göre sıralanıyor, bu yüzden sonuç her çalıştırmada aynı. Regex kullanmadım, çünkü metin tipi bilmez: "x == true" ifadesinde x bir "bool?" ise sadeleştirmek kodu bozar ve bunu ancak semantik model söyleyebilir. Son olarak güvenlik: kullanıcının kodu hiçbir koşulda çalıştırılmıyor, yalnızca derleyicinin tanıları okunuyor. Açılacak dosyalar: RefactorIQ.Languages.CSharp/Analysis/CSharpCodeAnalyzer.cs ve Detectors/DeepNestingDetector.cs.');
+    slide.addNotes('Analizin akışı soldan sağa. Gelen kod güvenilmeyen girdi: önce boyut, iç içelik ve süre sınırlarından geçiyor. Sonra Roslyn kodu bir kez ayrıştırıp sözdizimi ağacını, ardından derleme ve semantik modeli kuruyor. Sözdizimi ağacı kodun yapısını, semantik model ise tipleri ve sembolleri veriyor. On iki dedektör aynı arayüzü uygulayan ayrı sınıflar; bu Strategy deseni. Bulgular konuma göre sıralanıyor, bu yüzden sonuç her çalıştırmada aynı. Regex kullanmadım, çünkü metin tipi bilmez: "x == true" ifadesinde x bir "bool?" ise sadeleştirmek kodu bozar ve bunu ancak semantik model söyleyebilir. Son olarak güvenlik: kullanıcının kodu hiçbir koşulda çalıştırılmıyor, yalnızca derleyicinin tanıları okunuyor. Açılacak dosyalar: RefactorIQ.Languages.CSharp/Analysis/CSharpCodeAnalyzer.cs ve Detectors/DeepNestingDetector.cs.');
   }
 
   // ================================================================== 10. Safe refactoring
@@ -564,7 +569,7 @@ async function build() {
     text(slide, 'Bugünkü sınırlar', { x: 1.67, y: 1.9, w: 4.5, h: 0.62, fontSize: 20, bold: true, valign: 'middle' });
     bullets(slide, [
       'Tek dosya ve yalnız C#; çözüm (solution) analizi yok.',
-      'Otomatik düzeltme üç kuralda; RF004–RF007 yalnız tespit.',
+      'Otomatik düzeltme sekiz kuralda; RF004–RF007 yalnız tespit.',
       'Davranış eşdeğerliği kanıtlanmaz; denetlenir ve doğrulanır.',
       'JWT sunucu tarafında iptal edilemez; ömrü 60 dakika.',
       'İptal edilemeyen derleyici işi analiz yuvasını bir süre meşgul edebilir.',
@@ -580,7 +585,7 @@ async function build() {
       'Uzun metot gibi kurallar için yönlendirmeli refactoring.',
     ], { x: 7.08, y: 2.75, w: 5.4, h: 3.0, fontSize: 16, color: C.text2 });
     text(slide, 'Tam liste: Documentation/18_KNOWN_LIMITATIONS.md', { x: 0.6, y: 6.2, w: 12.13, h: 0.35, fontSize: 13, italic: true, color: C.text2 });
-    slide.addNotes('Sınırları saklamıyorum, çünkü güvenlik iddiası olan bir aracın neyi garanti etmediğini de söylemesi gerekir. Araç tek dosya ve yalnızca C# analiz ediyor. Otomatik düzeltme üç kuralla sınırlı. Davranış eşdeğerliğini kanıtlamıyoruz; ön koşulları denetleyip derleyiciyle doğruluyoruz. JWT sunucuda iptal edilemiyor, bu yüzden ömrü kısa tutuldu. Bir de teknik sınır var: Roslyn\'in bazı işleri iptal edilemiyor; kötü niyetli bir girdi analiz yuvasını bir süre meşgul edebilir, yerel tek kullanıcılı bir araç için bunu kabul ettik. Sağda gelecek işler var ve hiçbiri yapılmış gibi sunulmuyor. Mimari bunlara hazır: yeni kural ya da yeni dil eklemek mevcut kodu değiştirmeyi gerektirmiyor. Tam liste Documentation/18_KNOWN_LIMITATIONS.md dosyasında.');
+    slide.addNotes('Sınırları saklamıyorum, çünkü güvenlik iddiası olan bir aracın neyi garanti etmediğini de söylemesi gerekir. Araç tek dosya ve yalnızca C# analiz ediyor. Otomatik düzeltme sekiz kuralda var; uzun metot gibi dört kural yalnızca öneri veriyor ve düzeltmeli kurallar da güvenliğini doğrulayamadıkları bulguya dokunmuyor. Davranış eşdeğerliğini kanıtlamıyoruz; ön koşulları denetleyip derleyiciyle doğruluyoruz. JWT sunucuda iptal edilemiyor, bu yüzden ömrü kısa tutuldu. Bir de teknik sınır var: Roslyn\'in bazı işleri iptal edilemiyor; kötü niyetli bir girdi analiz yuvasını bir süre meşgul edebilir, yerel tek kullanıcılı bir araç için bunu kabul ettik. Sağda gelecek işler var ve hiçbiri yapılmış gibi sunulmuyor. Mimari bunlara hazır: yeni kural ya da yeni dil eklemek mevcut kodu değiştirmeyi gerektirmiyor. Tam liste Documentation/18_KNOWN_LIMITATIONS.md dosyasında.');
   }
 
   // ================================================================== 17. Conclusion
@@ -645,7 +650,7 @@ async function build() {
       ['WebApi', 'AnalysesController\nICodeAnalysisService.CreateAsync', 'Controller yalnız çevirir; iş kuralı içermez.'],
       ['Business', 'CodeAnalysisService\nILanguageRegistry.GetRequired', 'Girdi denetlenir, dil sağlayıcısı bulunur.'],
       ['Business', 'IAnalysisRunner.RunAsync', 'Eşzamanlılık yuvası ve süre sınırı uygulanır.'],
-      ['Languages.CSharp', 'CSharpCodeAnalyzer.Analyze\nICodeSmellDetector.Detect', 'Tek ayrıştırma, yedi dedektör, sıralı bulgular.'],
+      ['Languages.CSharp', 'CSharpCodeAnalyzer.Analyze\nICodeSmellDetector.Detect', 'Tek ayrıştırma, on iki dedektör, sıralı bulgular.'],
       ['DataAccess', 'IAnalysisRepository.Add\nIUnitOfWork.SaveChangesAsync', 'Analiz ve bulguları tek transaction ile yazılır.'],
       ['WebApi', '201 Created\nAnalysisDetailDto', 'Varlık dışarı çıkmaz; DTO döner, denetim kaydı yazılır.'],
     ]);
@@ -679,7 +684,7 @@ async function build() {
       if (lines.length) text(slide, lines.join('\n'), { x: x + 0.15, y: y + 0.74, w: w - 0.3, h: lines.length * 0.26, fontFace: MONO, fontSize: 10.5, color: light ? C.background1 : C.text2 });
     };
     box(0.6, 1.6, 4.2, 1.5, 'interface', 'ICodeSmellDetector', ['Rule', 'Detect(context)'], C.text1);
-    box(6.2, 1.6, 4.9, 1.75, 'interface : ICodeSmellDetector', 'IRefactoringRule', ['IsMatch(node)', 'Evaluate(node, model, ct)', 'CreateReplacement(node, model)'], C.text1);
+    box(6.2, 1.6, 4.9, 1.75, 'interface : ICodeSmellDetector', 'IRefactoringRule', ['IsMatch(node)', 'Evaluate(node, model, ct)', 'CreateEdit(node, model)'], C.text1);
     arrow(slide, 6.2, 2.35, 4.8, 2.35);
     const detectors = ['LongMethodDetector', 'LongParameterListDetector', 'MagicNumberDetector', 'DeepNestingDetector'];
     for (let i = 0; i < detectors.length; i++) {
@@ -688,17 +693,17 @@ async function build() {
       text(slide, detectors[i], { x: 0.75, y, w: 3.9, h: 0.56, fontSize: 13, valign: 'middle' });
     }
     arrow(slide, 2.7, 3.75, 2.7, 3.1);
-    box(6.2, 3.75, 4.9, 1.0, 'abstract class', 'RefactoringRuleBase', ['Detect ortak; kalan üyeler abstract'], C.accent1);
+    box(6.2, 3.75, 4.9, 1.0, 'abstract class', 'FixableRuleBase', ['Detect ortak; kalan üyeler abstract'], C.accent1);
     arrow(slide, 8.65, 3.75, 8.65, 3.35);
-    const rules = ['RedundantBooleanComparisonRule', 'RedundantIfElseRule', 'DoubleNegationRule'];
+    const rules = ['RF001–RF003, RF012  (RefactoringRuleBase ile)', 'UnusedLocalVariableRule · RedundantElseRule', 'RedundantCastRule · UnusedUsingDirectiveRule'];
     for (let i = 0; i < rules.length; i++) {
       const y = 5.1 + i * 0.5;
       card(slide, 6.2, y, 4.9, 0.42);
-      text(slide, rules[i], { x: 6.35, y, w: 4.6, h: 0.42, fontSize: 13, valign: 'middle' });
+      text(slide, rules[i], { x: 6.35, y, w: 4.6, h: 0.42, fontSize: 12, valign: 'middle' });
     }
     arrow(slide, 8.65, 5.1, 8.65, 4.75);
-    text(slide, 'Arayüz yalnız sözleşmedir. Soyut sınıf ortak kodu da taşır: üç kural Detect döngüsünü yeniden yazmaz.', { x: 11.3, y: 1.6, w: 1.43, h: 4.9, fontSize: 12, color: C.text2 });
-    slide.addNotes('Yedek slayt: arayüz ile soyut sınıf farkı sorulursa bu iki gerçek örnekle anlatırım. ICodeSmellDetector bir arayüz: yalnızca sözleşme var, Rule özelliği ve Detect metodu. Dört dedektör onu doğrudan uygular. Düzeltme yapabilen kurallar için ikinci bir arayüz var: IRefactoringRule, dedektör sözleşmesini genişletir ve IsMatch, Evaluate, CreateReplacement metotlarını ekler. Üç kuralın tespit döngüsü aynı olduğu için bu ortak kodu RefactoringRuleBase soyut sınıfına koydum; kurallar yalnızca kendilerine özgü üç metodu yazar. Yani arayüz "ne yapılacağını", soyut sınıf ayrıca "ortak olan nasıl yapılacağını" verir. Tam sınıf diyagramı Documentation/diagrams/02-class-analysis-engine.png dosyasında. Açılacak dosyalar: RefactorIQ.Languages.CSharp/Detectors/ICodeSmellDetector.cs, Refactoring/IRefactoringRule.cs ve Refactoring/RefactoringRuleBase.cs.');
+    text(slide, 'Arayüz yalnız sözleşmedir. Soyut sınıf ortak kodu da taşır: sekiz kural Detect döngüsünü yeniden yazmaz.', { x: 11.3, y: 1.6, w: 1.43, h: 4.9, fontSize: 12, color: C.text2 });
+    slide.addNotes('Yedek slayt: arayüz ile soyut sınıf farkı sorulursa bu iki gerçek örnekle anlatırım. ICodeSmellDetector bir arayüz: yalnızca sözleşme var, Rule özelliği ve Detect metodu. Dört dedektör onu doğrudan uygular. Düzeltme yapabilen kurallar için ikinci bir arayüz var: IRefactoringRule, dedektör sözleşmesini genişletir ve IsMatch, Evaluate, CreateEdit metotlarını ekler. Sekiz kuralın tespit döngüsü aynı olduğu için bu ortak kodu FixableRuleBase soyut sınıfına koydum; kurallar yalnızca kendilerine özgü adımları yazar. Bir düğümü tek bir düğümle değiştiren dört kural, araya giren küçük RefactoringRuleBase sınıfı sayesinde yalnızca CreateReplacement yazar. Yani arayüz "ne yapılacağını", soyut sınıf ayrıca "ortak olan nasıl yapılacağını" verir. Tam sınıf diyagramı Documentation/diagrams/02-class-analysis-engine.png dosyasında. Açılacak dosyalar: RefactorIQ.Languages.CSharp/Detectors/ICodeSmellDetector.cs, Refactoring/IRefactoringRule.cs ve Refactoring/FixableRuleBase.cs.');
   }
   {
     const slide = add('LIGHT', 'Yedek slaytlar', 'Yedek: hocanın örnek projesiyle karşılaştırma');

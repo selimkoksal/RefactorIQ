@@ -2,7 +2,7 @@
 
 ## Bu doküman ne işe yarar?
 
-RefactorIQ'nun üç otomatik düzeltmesinin (RF001–RF003) nasıl çalıştığını ve neden "güvenli" denebildiğini anlatır: kural sınıfları, ön koşullar, `CSharpRefactoringEngine` algoritması, geri alma, sabit nokta ve bunların üstündeki önizle → uygula → geri al akışı. Roslyn kavramları (sözdizimi ağacı, anlamsal model, sembol) burada yeniden anlatılmaz; önce [07_ROSLYN.md](07_ROSLYN.md) okunmalıdır.
+RefactorIQ'nun otomatik düzeltmelerinin nasıl çalıştığını ve neden "güvenli" denebildiğini anlatır. Örnekler ilk üç kural (RF001–RF003) üzerindendir; aynı motoru kullanan beş yeni kural (RF008–RF012) [22_ADVANCED_RULES.md](22_ADVANCED_RULES.md) içindedir. Konular: kural sınıfları, ön koşullar, `CSharpRefactoringEngine` algoritması, geri alma, sabit nokta ve bunların üstündeki önizle → uygula → geri al akışı. Roslyn kavramları (sözdizimi ağacı, anlamsal model, sembol) burada yeniden anlatılmaz; önce [07_ROSLYN.md](07_ROSLYN.md) okunmalıdır.
 
 Projenin iddiası baştan sona aynıdır ve bilerek sınırlıdır: her düzeltme **ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmış** bir dönüşümdür. Davranış eşdeğerliğinin kanıtlandığı hiçbir yerde iddia edilmez (bkz. bölüm 9).
 
@@ -13,7 +13,7 @@ Projenin iddiası baştan sona aynıdır ve bilerek sınırlıdır: her düzeltm
 - **Kod kokusu (code smell):** kodun yanlış çalıştığını değil, okunmasını ya da değiştirilmesini zorlaştıran bir yapıyı gösteren belirtidir. Tespit etmek bir **gözlemdir**; koda dokunmaz.
 - **Yeniden düzenleme (refactoring):** kodun dışarıdan görülen davranışını değiştirmeden iç yapısını iyileştiren dönüşümdür. Bu bir **müdahaledir** ve yanlış yapılırsa çalışan kodu bozar.
 
-Bu ayrım projenin tasarımına doğrudan yansır. Yedi kuralın hepsi tespit eder, ama yalnızca üçü düzeltir; ve o üçü de her bulguyu düzeltmez. Bir bulgunun üç olası durumu `FixSafety` enum'undadır (`RefactorIQ.Languages.CSharp/Detectors/ICodeSmellDetector.cs`):
+Bu ayrım projenin tasarımına doğrudan yansır. On iki kuralın hepsi tespit eder, ama yalnızca sekizi düzeltir; ve o sekizi de her bulguyu düzeltmez. Bir bulgunun üç olası durumu `FixSafety` enum'undadır (`RefactorIQ.Languages.CSharp/Detectors/ICodeSmellDetector.cs`):
 
 | `FixSafety` | Anlamı | Kullanıcıya görünen |
 |---|---|---|
@@ -80,7 +80,7 @@ Zincirdeki olumsuzlama sayısı çiftse işlenen kalır, tekse tam bir `!` kalı
 
 ---
 
-## 3. `IRefactoringRule` ve `RefactoringRuleBase`
+## 3. `IRefactoringRule`, `FixableRuleBase` ve `RefactoringRuleBase`
 
 Düzeltebilen bir kural, tespit edebilen bir kuralın genişletilmişidir:
 
@@ -91,11 +91,14 @@ public interface IRefactoringRule : ICodeSmellDetector
     /// <summary>Purely syntactic test: does this node have the shape the rule looks for?</summary>
     bool IsMatch(SyntaxNode node);
 
-    /// <summary>Semantic preconditions: is rewriting this node safe, or unsafe (and why)?</summary>
+    /// <summary>
+    /// Semantic preconditions: is rewriting this node safe, or unsafe (and why)? The engine calls this again on a
+    /// fresh semantic model right before the fix, so a node that is no longer a smell must not be reported as safe.
+    /// </summary>
     FixDecision Evaluate(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken);
 
-    /// <summary>Builds the replacement node. Must be pure: same input, same output, nothing else touched.</summary>
-    SyntaxNode CreateReplacement(SyntaxNode node, SemanticModel model);
+    /// <summary>Describes the fix for this node. Must be pure: same input, same output, nothing else touched.</summary>
+    CodeEdit CreateEdit(SyntaxNode node, SemanticModel model);
 }
 ```
 
@@ -103,29 +106,34 @@ public interface IRefactoringRule : ICodeSmellDetector
 |---|---|---|
 | `IsMatch` | "Bu düğüm aradığım **biçimde** mi?" | Yalnızca sözdizimi |
 | `Evaluate` | "Bunu yeniden yazmak **güvenli** mi, değilse neden?" | Anlamsal model → `FixDecision` |
-| `CreateReplacement` | "Yerine ne gelecek?" | Saf fonksiyon; yeni düğüm üretir, başka hiçbir şeye dokunmaz |
+| `CreateEdit` | "Düzeltme tam olarak nedir?" | Saf fonksiyon; bir `CodeEdit` döndürür (yerine gelecek düğüm ya da deyimler, veya silme), başka hiçbir şeye dokunmaz |
 
 **Neden üç ayrı adım?** Motor, her yeniden yazmadan hemen önce `Evaluate`'i **güncel** anlamsal model üzerinde tekrar çağırabilmek ister. Adımlar tek bir "düzelt" metodunda birleşik olsaydı bu mümkün olmazdı.
 
 **Arayüz Ayrımı (ISP):** RF004–RF007 yalnızca `ICodeSmellDetector` uygular; destekleyemeyecekleri yeniden yazma metotlarını taşımak zorunda kalmazlar.
 
-**Şablon Metot (Template Method):** tespit döngüsü üç kural için aynıdır, bu yüzden bir kez `RefactoringRuleBase.Detect` içinde yazılmıştır:
+**Şablon Metot (Template Method):** tespit döngüsü bütün düzeltme kuralları için aynıdır, bu yüzden bir kez `FixableRuleBase.Detect` içinde yazılmıştır:
 
-`RefactorIQ.Languages.CSharp/Refactoring/RefactoringRuleBase.cs`
+`RefactorIQ.Languages.CSharp/Refactoring/FixableRuleBase.cs`
 ```csharp
         foreach (var node in context.Root.DescendantNodes().Where(IsMatch))
         {
             context.CancellationToken.ThrowIfCancellationRequested();
+            if (!IsSmell(node, context.Model, context.CancellationToken))
+            {
+                continue;
+            }
+
             var decision = Evaluate(node, context.Model, context.CancellationToken);
             var (message, args) = Describe(node);
             var suggestedText = decision.Safety == FixSafety.Safe
-                ? CreateReplacement(node, context.Model).ToString()
+                ? CreateEdit(node, context.Model).DisplayText
                 : null;
             smells.Add(new DetectedSmell(node, node.Span, message, args, decision, suggestedText));
         }
 ```
 
-Somut kural yalnızca `Rule`, `IsMatch`, `Evaluate`, `CreateReplacement` ve `Describe` üyelerini sağlar. Dikkat: `Unsafe` kararında bulgu **yine de** listeye eklenir; yalnızca önerilen kod üretilmez.
+Somut kural yalnızca `Rule`, `IsMatch`, `Evaluate`, `CreateEdit` ve `Describe` üyelerini sağlar. `IsSmell`, kokunun yalnızca anlamsal modelle anlaşılabildiği kurallar içindir (ör. "bu değişken kullanılıyor mu?"); varsayılanı `true`'dur. İlk üç kural gibi bir düğümü tek bir düğümle değiştiren kurallar ara sınıf `RefactoringRuleBase`'ten türer ve yalnızca `CreateReplacement` yazar; taban sınıf sonucu `CodeEdit.Substitute` ile sarar. Dikkat: `Unsafe` kararında bulgu **yine de** listeye eklenir; yalnızca önerilen kod üretilmez.
 
 **DI kaydı:** düzeltilebilir bir kural tek nesnedir ama iki arayüz üzerinden görünür. `CSharpLanguageServiceCollectionExtensions.AddRefactoringRule<TRule>` aynı Singleton örneği hem `ICodeSmellDetector` hem `IRefactoringRule` olarak kaydeder; analizör birincisini, motor ikincisini `IEnumerable<…>` olarak alır (bkz. [05_DEPENDENCY_INJECTION.md](05_DEPENDENCY_INJECTION.md)).
 
@@ -214,14 +222,23 @@ Motor `ICodeRefactorer` arayüzünü uygular; kurucusuna `IEnumerable<IRefactori
 3. Düzeltme öncesi anlam fotoğrafı alınır, yeni düğüm üretilir, aday ağaç ve aday bağlam kurulur:
 
 ```csharp
-        var before = SemanticSafetyVerifier.Capture(node, context.Model, cancellationToken);
-        var stepAnnotation = new SyntaxAnnotation(StepAnnotationKind);
-        var replacement = rule.CreateReplacement(node, context.Model).WithAdditionalAnnotations(stepAnnotation);
-        var candidateContext = contextFactory.WithRoot(context, context.Root.ReplaceNode(node, replacement));
+        var edit = rule.CreateEdit(node, context.Model);
 
+        // A removal leaves no value behind, so there is no value type to compare in that case.
+        IReadOnlyList<SyntaxNode> valueNodes = edit.Replacement.Count == 0 ? [] : [node];
+        var before = SemanticSafetyVerifier.Capture(valueNodes, edit.Preserved, context.Model, cancellationToken);
+
+        var stepAnnotation = new SyntaxAnnotation(StepAnnotationKind);
+        var newRoot = ApplyEdit(context.Root, node, edit, stepAnnotation);
+        if (newRoot is null)
+        {
+            return (context, Result(FixStatus.Rejected, ReasonCodes.StructuralValidationFailed, node.ToString(), null));
+        }
+
+        var candidateContext = contextFactory.WithRoot(context, newRoot);
         var failure = ValidateStep(candidateContext, stepAnnotation, before, cancellationToken);
         return failure is null
-            ? (candidateContext, Result(FixStatus.Applied, null, node.ToString(), replacement.ToString()))
+            ? (candidateContext, Result(FixStatus.Applied, null, node.ToString(), edit.DisplayText))
             : (context, Result(FixStatus.Rejected, failure, node.ToString(), null));
 ```
 
@@ -256,7 +273,7 @@ Motorun kendi doğrulamasını sınamak için testlerde bilerek hatalı kurallar
 | Ne sınanıyor? | Test |
 |---|---|
 | İkinci çalıştırma: `Changed = false`, düzeltme yok, `Passes = 0` | ENG `Second_run_changes_nothing` |
-| On iki örnek dosyanın hepsi için iki kez = bir kez | `Unit/Samples/SampleCatalogTests.cs` `Refactoring_any_sample_twice_equals_refactoring_it_once` |
+| On üç örnek dosyanın hepsi için iki kez = bir kez | `Unit/Samples/SampleCatalogTests.cs` `Refactoring_any_sample_twice_equals_refactoring_it_once` |
 | Düzeltilmiş kodda düzeltilebilir bulgu kalmıyor ve kod derleniyor | `SampleCatalogTests.Refactored_sample_still_compiles_and_has_no_fixable_finding_left` |
 | Çok geçiş gerektiren örnek sonra kararlı kalıyor | `SampleCatalogTests.Idempotence_sample_needs_follow_up_passes_and_then_stays_stable` |
 | API üzerinden iki kez "tümünü uygula": ikincisi hiçbir şey yazmıyor | `Integration/RefactoringApiTests.cs` `Applying_everything_twice_changes_nothing_the_second_time` |
@@ -389,11 +406,11 @@ Bu, güçlü bir **denetimdir**, matematiksel bir **kanıt** değildir. `Semanti
 - **Takma ad (aliasing).** Bir değer ifadesini değişkenin kendisiyle değiştiren düzeltme (`F(x == true)` → `F(x)`), çağrılan metot argümanı `in` başvurusuyla alıyorsa ya da alıcı bir `struct` ise ve aynı değişkeni değiştiriyorsa davranışı değiştirir. Anlam fotoğrafı yalnızca yeniden yazılan düğümü karşılaştırdığı için bu durum **yakalanmaz**.
 - **Demet (tuple) adları.** Demet sabiti içindeki bir düzeltme, derleyicinin çıkardığı öğe adını değiştirir. Bu da yakalanmaz.
 - **Önerilip reddedilen biçimler.** `return(x)==true;`, `return!!x;` ve `(a == true)!` gibi birkaç biçim düzeltilebilir olarak sunulur, sonra motorun yapısal doğrulaması tarafından reddedilir. Kod değişmeden kalır ve ret gerekçesi gösterilir: güvenlik ihlali yoktur, ama kullanıcıya sunulan öneri gerçekleşmez.
-- **Kapsam.** Yalnızca üç otomatik düzeltme vardır; tek dosya analiz edilir; başvurular yerel .NET çalışma zamanıyla sınırlıdır.
+- **Kapsam.** Sekiz otomatik düzeltme vardır (RF004–RF007 yalnızca öneri verir); tek dosya analiz edilir; başvurular yerel .NET çalışma zamanıyla sınırlıdır.
 - **İptal edilemeyen derleyici işi.** Bazı derleyici aşamaları iptali dikkate almaz; süre sınırı çağırana yanıt verir ama analiz yuvası iş bitene kadar dolu kalır (bkz. [07_ROSLYN.md](07_ROSLYN.md#7-kaynak-koruması)).
 
 ---
 
 ## Hocaya nasıl anlatırım?
 
-"Kod kokusunu tespit etmek bir gözlem, refactoring ise bir müdahaledir; bu yüzden yedi kuralın yalnızca üçü düzeltme yapar ve onlar da yalnızca güvenliği doğrulanabilen durumlarda. Düzeltebilen her kural `IRefactoringRule` arayüzünü uygular: `IsMatch` biçime bakar, `Evaluate` anlamsal modelle ön koşulları denetler, `CreateReplacement` yeni düğümü üretir. `bool?`, `dynamic`, kullanıcı tanımlı operatör, expression tree ya da `CallerArgumentExpression` gibi durumlarda bulgu raporlanır ama bir gerekçe koduyla düzeltilmeden bırakılır. Motor her düzeltmeyi tek başına uygular: düğümü işaretinden bulur, ön koşulları güncel anlamsal modelde yeniden denetler, yeniden yazar, sonra yapıyı, anlamı ve derlemeyi doğrular; biri başarısız olursa ağaçlar değiştirilemez olduğu için eski ağacı tutmak geri almanın kendisidir. 'Tümünü uygula' sabit noktaya kadar yinelenir, bu yüzden ikinci çalıştırma hiçbir şeyi değiştirmez. Servis katmanında sonuç her zaman değişmez özgün koddan yeniden hesaplanır; istemciden gelen koda güvenilmez, eski sürüm ya da eski önizleme 409 ile reddedilir. İddiam davranış eşdeğerliğini kanıtladığım değil; her düzeltmenin ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmış olduğudur — kullanıcı kodu hiçbir zaman çalıştırılmaz."
+"Kod kokusunu tespit etmek bir gözlem, refactoring ise bir müdahaledir; bu yüzden on iki kuralın yalnızca sekizi düzeltme yapar ve onlar da yalnızca güvenliği doğrulanabilen durumlarda. Düzeltebilen her kural `IRefactoringRule` arayüzünü uygular: `IsMatch` biçime bakar, `Evaluate` anlamsal modelle ön koşulları denetler, `CreateEdit` düzeltmeyi tarif eder. `bool?`, `dynamic`, kullanıcı tanımlı operatör, expression tree ya da `CallerArgumentExpression` gibi durumlarda bulgu raporlanır ama bir gerekçe koduyla düzeltilmeden bırakılır. Motor her düzeltmeyi tek başına uygular: düğümü işaretinden bulur, ön koşulları güncel anlamsal modelde yeniden denetler, yeniden yazar, sonra yapıyı, anlamı ve derlemeyi doğrular; biri başarısız olursa ağaçlar değiştirilemez olduğu için eski ağacı tutmak geri almanın kendisidir. 'Tümünü uygula' sabit noktaya kadar yinelenir, bu yüzden ikinci çalıştırma hiçbir şeyi değiştirmez. Servis katmanında sonuç her zaman değişmez özgün koddan yeniden hesaplanır; istemciden gelen koda güvenilmez, eski sürüm ya da eski önizleme 409 ile reddedilir. İddiam davranış eşdeğerliğini kanıtladığım değil; her düzeltmenin ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmış olduğudur — kullanıcı kodu hiçbir zaman çalıştırılmaz."

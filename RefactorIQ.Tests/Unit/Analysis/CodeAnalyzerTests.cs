@@ -145,16 +145,16 @@ public class CodeAnalyzerTests
     }
 
     [Fact]
-    public void Language_module_describes_itself_and_its_seven_rules()
+    public void Language_module_describes_itself_and_its_twelve_rules()
     {
         Assert.Equal("csharp", Provider.Language.Id);
         Assert.Equal("csharp", Provider.Language.EditorLanguageId);
         Assert.Equal([".cs"], Provider.Language.FileExtensions);
         Assert.Equal(
-            ["RF001", "RF002", "RF003", "RF004", "RF005", "RF006", "RF007"],
+            ["RF001", "RF002", "RF003", "RF004", "RF005", "RF006", "RF007", "RF008", "RF009", "RF010", "RF011", "RF012"],
             Provider.Rules.Select(rule => rule.Id));
         Assert.Equal(
-            ["RF001", "RF002", "RF003"],
+            ["RF001", "RF002", "RF003", "RF008", "RF009", "RF010", "RF011", "RF012"],
             Provider.Rules.Where(rule => rule.SupportsAutoFix).Select(rule => rule.Id));
         Assert.All(Provider.Rules, rule =>
         {

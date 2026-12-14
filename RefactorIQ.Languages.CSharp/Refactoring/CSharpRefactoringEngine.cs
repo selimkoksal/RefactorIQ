@@ -250,16 +250,36 @@ public sealed class CSharpRefactoringEngine(
         {
             return replacement.Count switch
             {
-                // The node goes away with its own indentation and line break; neighbouring lines are untouched.
-                0 => root.RemoveNode(node, SyntaxRemoveOptions.KeepNoTrivia),
+                0 => RemoveWithItsLine(root, node),
                 1 => root.ReplaceNode(node, replacement[0]),
                 _ => root.ReplaceNode(node, replacement)
             };
         }
-        catch (InvalidOperationException)
+        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
         {
+            // Roslyn refuses edits the tree cannot hold (a statement list where one statement must stand, a node that must exist).
             return null;
         }
+    }
+
+    /// <summary>
+    /// Deletes the node together with its own line (indentation, line break). Whatever stands on the lines
+    /// above it - blank lines, comments - is not part of the node's line and is handed to the next token.
+    /// </summary>
+    private static SyntaxNode? RemoveWithItsLine(SyntaxNode root, SyntaxNode node)
+    {
+        var leading = node.GetLeadingTrivia();
+        var lastLineBreak = leading.LastOrDefault(trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia));
+        var linesAbove = leading.Take(leading.IndexOf(lastLineBreak) + 1).ToList();
+        if (linesAbove.Count == 0)
+        {
+            return root.RemoveNode(node, SyntaxRemoveOptions.KeepNoTrivia);
+        }
+
+        var tracked = root.TrackNodes(node);
+        var nextToken = tracked.GetCurrentNode(node)!.GetLastToken().GetNextToken();
+        var withLinesKept = tracked.ReplaceToken(nextToken, nextToken.WithLeadingTrivia(linesAbove.Concat(nextToken.LeadingTrivia)));
+        return withLinesKept.RemoveNode(withLinesKept.GetCurrentNode(node)!, SyntaxRemoveOptions.KeepNoTrivia);
     }
 
     /// <summary>Returns null when the rewritten tree passes every check, otherwise the reason code of the first failure.</summary>

@@ -1,0 +1,5 @@
+C:\Users\selim\Desktop\RefactorIQ\RefactorIQ.Tests\bin\Debug\net10.0\RefactorIQ.Tests.dll (.NETCoreApp,Version=v10.0) için test çalıştırması
+Toplam 1 test dosyası belirtilen desenle eşleşti.
+Sonuç Dosyası: C:\Users\selim\Desktop\RefactorIQ\Evidence\20261214-083558\Unit.trx
+
+Başarılı!  - Başarısız:     0, Başarılı:   467, Atlanan:     0, Toplam:   467, Süre: 6 s - RefactorIQ.Tests.dll (net10.0)

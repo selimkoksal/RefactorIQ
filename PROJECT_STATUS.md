@@ -2,7 +2,7 @@
 
 Single source of truth for where the project stands. Updated at the end of every phase. A new session should read this file, then `CLAUDE.md`, then `docs/IMPLEMENTATION_PLAN.md`.
 
-**Last updated:** 2026-12-13 · **Current phase:** all phases done - the project is ready for the presentation · **Deadline:** presentation in ~2 days
+**Last updated:** 2026-12-14 · **Current phase:** all phases done, plus the rule extension RF008–RF012 (12 analysis rules, 8 automatic fixes) - the project is ready for the presentation · **Deadline:** presentation in ~2 days
 
 ## Phase overview
 
@@ -16,6 +16,7 @@ Single source of truth for where the project stands. Updated at the end of every
 | 4 | Playwright E2E, Start/Stop/Test/Reset scripts, first full evidence run | Done |
 | 5 | Independent review by nine specialised reviewers, each finding re-checked by a separate skeptic, verified fixes, re-test | Done |
 | 6 | README, Turkish documentation, diagrams, Q&A, demo script, PowerPoint, final report | Done |
+| 7 | Rule extension: RF008–RF012 with automatic fixes, `CodeEdit`, demo sample, tests, translations, documents | Done |
 
 ## Completed tasks
 
@@ -36,6 +37,7 @@ Single source of truth for where the project stands. Updated at the end of every
   - *Tests:* the three missing cells of the RF001-RF003 safety matrix, the engine's final compilation gate, a real 500 path without internal details, corrected parser-overflow inputs, two vacuous repository assertions.
 
 - **6** Turkish `README.md`; 22 Turkish documents in `Documentation/` (`00_START_HERE` ... `21_DELIVERY_CHECKLIST`), written from the real code and then fact-checked against the source by independent agents (41 small inaccuracies corrected; the remaining reviewer remarks were simplifications, not errors); seven Mermaid diagrams with PNG/SVG exports; `Documentation/RefactorIQ_Sunum.pptx` (17 slides + 7 backup slides, Turkish speaker notes, opened in PowerPoint and inspected slide by slide; the test numbers on the slides are read from the evidence folder by the generator); 18 screenshots re-taken from the current build; `13_TEST_REPORT.md` generated from the final evidence folder.
+- **7** (2026-12-14) Five new rules, each an independent class registered with one `AddRefactoringRule<T>()` line: RF008 `UnusedLocalVariableRule`, RF009 `RedundantElseRule`, RF010 `RedundantCastRule`, RF011 `UnusedUsingDirectiveRule`, RF012 `RedundantParenthesesRule`. The engine was extended, not rewritten: `IRefactoringRule.CreateEdit` returns a `CodeEdit` (`Substitute`, `SubstituteKeeping`, `Unfold`, `Remove`), `FixableRuleBase` holds the shared detection loop and `RefactoringRuleBase` stays for one-node-to-one-node rules. Analyzer, Business, DataAccess, Data, controllers, schema and React components did not change; the rule catalogue, analyzer page, preview and dashboard pick the rules up from the API. Added: EN/TR texts for the rules and six new reason codes, `Samples/AdvancedRefactoringExample.cs` (16 findings, 13 fixed, 3 reported with a reason), five rule test classes, `RuleInteractionTests`, one Playwright scenario, `Documentation/22_ADVANCED_RULES.md`. Expectations of four existing tests changed only where a new rule legitimately acts on the old sample text (redundant parentheses now removed; rule and sample counts); no check was weakened.
 
 ## Remaining tasks
 
@@ -44,7 +46,7 @@ Single source of truth for where the project stands. Updated at the end of every
 
 ## Architectural decisions
 
-Recorded in `docs/ARCHITECTURE.md` §3 (D1–D29). Added during phases 0.2–2: D18 two-layer parser stack protection, D19 Business-level analysis runner instead of a middleware limiter, D20 meaning of `Passes`, D21 single ownership check, D22 authenticated-by-default, D23 `--migrate` mode, D24 transitive security pin, D25 provider-neutral DataAccess, D26 handling of the cluster's superuser password. Added in phase 5: D27 why Business may use `PasswordHasher<User>` (package `Microsoft.Extensions.Identity.Core`, no web framework reference), D28 `ITokenService` receives a DTO, D29 display texts cut to column size and NUL characters refused.
+Recorded in `docs/ARCHITECTURE.md` §3 (D1–D31; D30 `CodeEdit` and D31 the RF011 single-file judgement were added with the rule extension on 2026-12-14). Added during phases 0.2–2: D18 two-layer parser stack protection, D19 Business-level analysis runner instead of a middleware limiter, D20 meaning of `Passes`, D21 single ownership check, D22 authenticated-by-default, D23 `--migrate` mode, D24 transitive security pin, D25 provider-neutral DataAccess, D26 handling of the cluster's superuser password. Added in phase 5: D27 why Business may use `PasswordHasher<User>` (package `Microsoft.Extensions.Identity.Core`, no web framework reference), D28 `ITokenService` receives a DTO, D29 display texts cut to column size and NUL characters refused.
 
 ## Environment facts (verified 2026-12-13)
 
@@ -72,6 +74,7 @@ Resolved package versions: EF Core 10.0.16 · Npgsql.EntityFrameworkCore.Postgre
 - Tracked file names must be ASCII: the secret scan reads `git ls-files` output.
 - The tool reports its own code too (2 Long Method, 8 Long Parameter List findings).
 The same list, with explanations, is in `docs/ARCHITECTURE.md` §7.
+- RF008–RF012 are deliberately conservative; reported but not fixed: an unused local whose initializer calls something, a `using` declaration, a ref local; an `else if` chain or an else whose names would clash after unfolding; a cast that copies a struct before a member call; a `global using`; any of them with a comment or directive on the affected lines. RF011 reports nothing when the file does not compile on its own. Full list: `Documentation/22_ADVANCED_RULES.md` §12.
 
 ## Technical risks
 
@@ -104,6 +107,10 @@ First E2E run had one failure and the secret scan one finding; both were wrong e
 | 2026-12-13, final delivery audit | `Scripts\Test.ps1` (everything, after moving the generators into the repository) | Build PASS · **Unit 274 · Integration 94 · Architecture 33** · lint PASS · frontend build PASS · secret scan PASS (506 files) · **E2E 21 passed, 0 failed, 0 flaky, 0 skipped** → 422 tests (`Evidence/20261213-195007/summary.txt`) |
 | 2026-12-13, final delivery audit | Release application started with `Scripts\Start.ps1` and driven in a browser: register, dashboard, analyse `CombinedSmellsExample`, preview all, apply (3 applied, validation passed), second apply (no change), undo, history, rule catalog (7 rules), admin page as a normal user (access denied), `UnsafeRefactoringExample` (8 findings, 0 auto-fixable), Turkish UI, sign out | All as expected; every request went to `http://localhost:5080`; the application wrote nothing to the console (one browser-generated `401` line for the stale session of a deleted throw-away account). Download, admin logs as admin and delete were not repeated by hand - the E2E tests cover them |
 | 2026-12-13, final delivery audit | `Scripts\GenerateDocs.ps1` | Diagrams, test report and deck regenerated from the repository; report text identical to the previous generator's output apart from the run data; deck content identical part by part; opened in PowerPoint (24 slides) |
+| 2026-12-14, rule extension | `Scripts\Test.ps1` (everything, first complete run with RF008–RF012) | Build PASS · **Unit 467 · Integration 94 · Architecture 33** · lint PASS · frontend build PASS · secret scan PASS · **E2E 22 passed, 0 failed, 0 flaky, 0 skipped** → 616 tests (`Evidence/20261214-082800/summary.txt`) |
+| 2026-12-14, rule extension (final run, after the document updates) | `Scripts\Test.ps1` (everything) | Build PASS · **Unit 467 · Integration 94 · Architecture 33** · lint PASS · frontend build PASS · secret scan PASS (546 files) · **E2E 22 passed, 0 failed, 0 flaky, 0 skipped** → 616 tests (`Evidence/20261214-083558/summary.txt`) |
+| 2026-12-14, rule extension | Release application started with `Scripts\Start.ps1` and driven in a browser with a throw-away account: rule catalog (12 rules, 8 automatic fix, 4 suggestion only), analyse `AdvancedRefactoringExample` (16 findings, 13 auto-fixable, reasons shown for the other 3), preview all (13 fixes, 0 rejected, fixed point reached), apply (13 applied; syntax, compilation and semantic validation passed), second apply ("No changes"), undo (13 pending again), Turkish UI (rule names and reasons translated), dashboard by rule | All as expected. The throw-away account and its one analysis were removed afterwards in a guarded transaction; the main database again holds only `admin` and `demo` |
+| 2026-12-14, rule extension | `Scripts\GenerateDocs.ps1 -Evidence 20261214-083558` | Diagrams, test report (616 tests) and deck regenerated; deck exported slide by slide through PowerPoint (24 slides) and the changed slides checked by eye |
 
 ## Final delivery audit (2026-12-13)
 
@@ -112,7 +119,7 @@ Done in the main session at the user's request, without new features and without
 - **Generators in the repository.** `Scripts/GenerateDocs.ps1` + `Scripts/DocTools/` (deck, test report, diagram rendering, slide preview export; pinned `package.json` + lock file). No path outside the repository is used; the deck's theme step is our own (`apply-theme.js`). Diagram rendering uses a fixed Mermaid seed, so repeated runs produce identical files.
 - **Deliverables compared with the original brief (sections 22-37) and the approved plan.** Nothing missing: 18 required documents (+4 extra), README sections, 5 diagram kinds (7 diagrams, PNG + SVG), 80 exam questions (>= 50 required), deck topics 1-21 with speaker notes, 28-step demo script with a short fallback, 12 samples, one-command scripts, evidence folders. Still partial, as already recorded in `Documentation/21_DELIVERY_CHECKLIST.md`: pgAdmin was not opened (connection verified with `psql`); the offline check inspected network requests but the network was not physically cut; Rule Catalog and console have no automated UI test.
 - **Security and SOLID re-checked by search over the production code.** No `Emit`, scripting, `Process.Start` or reflection loading; no Regex/Formatter/`NormalizeWhitespace` in the engine; no `.Result`/`.Wait()`; no `DateTime.Now`; no TODO; controllers reference no `DbContext`, repository or unit of work; no `switch`/`if` on rule or language id; `[AllowAnonymous]` only on register, login, `/health` and the SPA fallback; `PasswordHash` appears in no DTO; `appsettings.json` holds empty placeholders; only `Languages.CSharp` (and the tests) reference Roslyn. The 33 architecture tests pass.
-- **Documents checked against the code.** Every file path and backticked type name in `00_START_HERE`, `21_DELIVERY_CHECKLIST`, the test-report texts, the deck source, README and this file exists in the repository (mechanical check); counts quoted in the documents match (80 questions, 12 samples, 18 screenshots, 7 rules).
+- **Documents checked against the code.** Every file path and backticked type name in `00_START_HERE`, `21_DELIVERY_CHECKLIST`, the test-report texts, the deck source, README and this file exists in the repository (mechanical check); counts quoted in the documents match (80 questions, 12 samples, 18 screenshots, 7 rules). (State of 2026-12-13; since the rule extension: 13 samples, 12 rules.)
 - **Throw-away accounts deleted at the user's request.** After listing and verifying their identities (ids 3-8, non-demo, role User, names `smoke_*`/`other_*`/`uitest_*`, created 2026-12-13, analyses 2-4 and 6-10), the six accounts and their eight analyses were deleted in one guarded transaction on database `refactoriq` (port 5433). The single account created for the final browser check (two analyses) was removed the same way afterwards. The main database now holds only the two demo accounts and no analyses. Audit log rows were kept (40 rows; their user reference is now empty by design, `ON DELETE SET NULL`). The demo accounts, the test database and the user's old cluster were not touched.
 
 ## Next steps

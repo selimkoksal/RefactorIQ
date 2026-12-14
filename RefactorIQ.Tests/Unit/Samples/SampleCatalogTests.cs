@@ -14,12 +14,12 @@ public class SampleCatalogTests
     public static TheoryData<string> AllSampleNames() => new(Provider.Samples.Select(sample => sample.Name));
 
     [Fact]
-    public void Catalog_contains_the_twelve_samples_in_name_order()
+    public void Catalog_contains_the_thirteen_samples_in_name_order()
     {
         Assert.Equal(
             [
-                "BasicBooleanSmells", "CleanCodeExample", "CombinedSmellsExample", "DeepNestingExample",
-                "DoubleNegationExample", "IdempotenceExample", "InvalidSyntaxExample", "LongMethodExample",
+                "AdvancedRefactoringExample", "BasicBooleanSmells", "CleanCodeExample", "CombinedSmellsExample",
+                "DeepNestingExample", "DoubleNegationExample", "IdempotenceExample", "InvalidSyntaxExample", "LongMethodExample",
                 "LongParameterListExample", "MagicNumberExample", "RedundantIfElseExample", "UnsafeRefactoringExample"
             ],
             Provider.Samples.Select(sample => sample.Name));
@@ -106,6 +106,56 @@ public class SampleCatalogTests
         Assert.Equal(expected, outcome.RefactoredSource);
         Assert.Equal(["RF001", "RF002", "RF003"], outcome.Fixes.Select(fix => fix.RuleId));
         Assert.True(outcome.Validation.CompilationValid);
+    }
+
+    [Fact]
+    public void Advanced_sample_shows_every_new_rule_fixed_once_and_three_cases_reported_only()
+    {
+        var source = Sample("AdvancedRefactoringExample");
+
+        var findings = Analyze(source).Findings;
+        var outcome = RefactorAll(source);
+
+        Assert.Equal(
+            [("RF008", 3), ("RF009", 3), ("RF010", 4), ("RF011", 1), ("RF012", 4), ("RF001", 1)],
+            new[] { "RF008", "RF009", "RF010", "RF011", "RF012", "RF001" }
+                .Select(ruleId => (ruleId, findings.Count(finding => finding.RuleId == ruleId))));
+        Assert.Equal(
+            [ReasonCodes.InitializerHasSideEffects, ReasonCodes.NeedsEnclosingBlock, ReasonCodes.CastChangesMeaning],
+            findings.Where(finding => !finding.IsAutoFixable).Select(finding => finding.NotFixableReason));
+
+        Assert.Equal(13, outcome.Fixes.Count);
+        Assert.All(outcome.Fixes, fix => Assert.Equal(FixStatus.Applied, fix.Status));
+        Assert.True(outcome.Validation.CompilationValid);
+        Assert.DoesNotContain("using System.Text;", outcome.RefactoredSource, StringComparison.Ordinal);
+        Assert.DoesNotContain("int retries", outcome.RefactoredSource, StringComparison.Ordinal);
+        Assert.Contains("return count * price;", outcome.RefactoredSource, StringComparison.Ordinal);
+        Assert.Contains("var over = count > limit;", outcome.RefactoredSource, StringComparison.Ordinal);
+
+        // What could not be proven safe is still there, character for character.
+        Assert.Contains("var started = DateTime.Now;", outcome.RefactoredSource, StringComparison.Ordinal);
+        Assert.Contains("else if (left > right)", outcome.RefactoredSource, StringComparison.Ordinal);
+        Assert.Contains("return ((Counter)counter).Next() + counter.Value;", outcome.RefactoredSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Advanced_sample_method_with_five_smells_becomes_a_guard_clause()
+    {
+        var expected = """
+                public int Discount(bool isMember, int price)
+                {
+                    if (isMember)
+                    {
+                        return price - 1;
+                    }
+
+                    history.Add("full price");
+                    return price;
+                }
+            }
+            """.ReplaceLineEndings(LineEndingOf(Sample("AdvancedRefactoringExample")));
+
+        Assert.Contains(expected, RefactorAll(Sample("AdvancedRefactoringExample")).RefactoredSource, StringComparison.Ordinal);
     }
 
     [Fact]

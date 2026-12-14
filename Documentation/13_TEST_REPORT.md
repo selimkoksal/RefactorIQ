@@ -2,27 +2,27 @@
 
 ## Bu doküman ne işe yarar?
 
-Projenin testlerinin **gerçekten çalıştırılmış** son sonucunu, neyin sınandığını ve neyin sınanmadığını gösterir. Buradaki her sayı `Evidence/20261213-195007/` klasöründeki ham çıktılardan `Scripts\GenerateDocs.ps1` betiğiyle üretilmiştir; elle yazılmış ya da tahmin edilmiş tek bir sonuç yoktur.
+Projenin testlerinin **gerçekten çalıştırılmış** son sonucunu, neyin sınandığını ve neyin sınanmadığını gösterir. Buradaki her sayı `Evidence/20261214-083558/` klasöründeki ham çıktılardan `Scripts\GenerateDocs.ps1` betiğiyle üretilmiştir; elle yazılmış ya da tahmin edilmiş tek bir sonuç yoktur.
 
 ## 1. Son tam çalıştırma
 
 - Komut: `Scripts\Test.ps1` (parametresiz; hiçbir adım atlanmadı)
-- Çalıştırma zamanı: 2026-12-13 19:51:44
+- Çalıştırma zamanı: 2026-12-14 08:37:42
 - Ortam: Machine culture: tr-TR | .NET SDK 10.0.405 | Node v22.19.0
-- Kanıt klasörü: `Evidence/20261213-195007/`
+- Kanıt klasörü: `Evidence/20261214-083558/`
 
 | Adım | Sonuç | Ayrıntı |
 |---|---|---|
 | Derleme (`dotnet build`, uyarılar hata sayılır) | PASS | `build.txt` |
-| Birim testleri | PASS | 274 geçti, 0 başarısız, 0 atlandı |
+| Birim testleri | PASS | 467 geçti, 0 başarısız, 0 atlandı |
 | Bütünleşik testler (gerçek PostgreSQL) | PASS | 94 geçti, 0 başarısız, 0 atlandı |
 | Mimari testleri | PASS | 33 geçti, 0 başarısız, 0 atlandı |
 | Arayüz lint (`npm run lint`, EN/TR anahtar eşitliği dahil) | PASS | `frontend-lint.txt` |
 | Arayüz derlemesi (`npm run build`) | PASS | `frontend-build.txt` |
-| Gizli bilgi taraması | PASS | 506 izlenen dosya tarandı, bulgu yok |
-| Uçtan uca testler (Playwright, Chrome) | PASS | 21 geçti, 0 başarısız, 0 kararsız, 0 atlandı |
+| Gizli bilgi taraması | PASS | 546 izlenen dosya tarandı, bulgu yok |
+| Uçtan uca testler (Playwright, Chrome) | PASS | 22 geçti, 0 başarısız, 0 kararsız, 0 atlandı |
 
-**Toplam 422 test çalıştı; 0 başarısız, atlanan yok.**
+**Toplam 616 test çalıştı; 0 başarısız, atlanan yok.**
 
 ## 2. Birim testleri (`RefactorIQ.Tests/Unit`)
 
@@ -41,13 +41,21 @@ Veritabanı ya da HTTP kullanmaz; analiz motorunu ve iş katmanının saf parça
 | `LongParameterListDetectorTests` | 8 | 0 | 0 | RF005 Long Parameter List: eşik ve sınır durumları |
 | `MagicNumberDetectorTests` | 19 | 0 | 0 | RF006 Magic Number: izin verilen değerler, const, enum, attribute ve varsayılan parametre istisnaları |
 | `RedundantBooleanComparisonTests` | 38 | 0 | 0 | RF001 Redundant Boolean Comparison: tespit, düzeltme ve güvenlik matrisinin her satırı |
+| `RedundantCastTests` | 31 | 0 | 0 | RF010 Redundant Cast: kimlik dönüşümü tespiti, overload ve struct kopyası korumaları, expression tree ve CallerArgumentExpression |
+| `RedundantElseTests` | 37 | 0 | 0 | RF009 Redundant Else: kontrol akışı analiziyle tespit, satır satır açma, isim çakışması, using ömrü, yorum ve düzen korumaları |
 | `RedundantIfElseTests` | 35 | 0 | 0 | RF002 Redundant If-Else: tespit, düzeltme ve güvenlik matrisinin her satırı |
+| `RedundantParenthesesTests` | 39 | 0 | 0 | RF012 Redundant Parentheses: desteklenen konumlar, öncelik parantezlerinin korunması, boolean kurallarıyla sabit nokta |
 | `RefactoringEngineTests` | 35 | 0 | 0 | Motor: iç içe ve örtüşen hedefler, sabit nokta, geçiş sınırı, bozuk kuralla geri alma, satır sonlarının korunması, idempotans |
-| `SampleCatalogTests` | 49 | 0 | 0 | `Samples/` altındaki on iki dosyanın beklenen bulguları ve beklenen düzeltilmiş hâlleri |
+| `RuleInteractionTests` | 11 | 0 | 0 | Kural etkileşimi: sekiz düzeltilebilir kuralın aynı kaynakta birlikte çalışması, determinizm, sabit nokta; silme ve açma düzenlemelerinde geri alma |
+| `SampleCatalogTests` | 54 | 0 | 0 | `Samples/` altındaki on iki dosyanın beklenen bulguları ve beklenen düzeltilmiş hâlleri |
 | `SourceTextTests` | 20 | 0 | 0 | Dosya adı denetimi ve normalizasyonu, SHA-256 özeti |
-| **Toplam** | **274** | **0** | **0** | |
+| `UnusedLocalVariableTests` | 47 | 0 | 0 | RF008 Unused Local Variable: kullanım analizi, yan etkili başlangıç değerleri, using bildirimi, satır ve yorum korumaları |
+| `UnusedUsingDirectiveTests` | 23 | 0 | 0 | RF011 Unused Using Directive: derleyici tanısıyla tespit, tek dosya sınırı, global using, örtük using varsayımından bağımsızlık |
+| **Toplam** | **467** | **0** | **0** | |
 
-Düzeltme yapan üç kural için güvenlik matrisinin her satırı (nullable, `dynamic`, kullanıcı tanımlı operatör, dönüşümler, expression tree, operatör önceliği, parantezler, yan etkiler, overload çözümleme, yorum ve boşluklar, önişlemci direktifleri, `CallerArgumentExpression`) ayrı testlerle korunur. Matrisin kendisi [08_REFACTORING.md](08_REFACTORING.md) içinde anlatılır.
+Beş yeni kuralın (RF008–RF012) her biri için pozitif, negatif, güvenli düzeltme, güvensiz düzeltme ve regresyon testleri vardır; `RuleInteractionTests` sekiz düzeltme kuralının aynı kaynakta birlikte çalışmasını, sonucun sabit nokta olmasını ve silme / açma düzenlemelerinin geri alınmasını sınar (anlatım: [22_ADVANCED_RULES.md](22_ADVANCED_RULES.md)).
+
+İlk üç düzeltme kuralı (RF001–RF003) için güvenlik matrisinin her satırı (nullable, `dynamic`, kullanıcı tanımlı operatör, dönüşümler, expression tree, operatör önceliği, parantezler, yan etkiler, overload çözümleme, yorum ve boşluklar, önişlemci direktifleri, `CallerArgumentExpression`) ayrı testlerle korunur. Matrisin kendisi [08_REFACTORING.md](08_REFACTORING.md) içinde anlatılır.
 
 ## 3. Bütünleşik testler (`RefactorIQ.Tests/Integration`)
 
@@ -95,6 +103,7 @@ Playwright, kurulu Google Chrome ile gerçek arayüzü kullanır. Testler ayrı 
 | `analysis.spec.ts` | 7. Önizleme farkı ve gerçek doğrulama sonuçlarını gösterir; hiçbir şey kaydetmez | Geçti |
 | `analysis.spec.ts` | 8. Otomatik düzeltmeler önizlemeden uygulanır; ikinci uygulama hiçbir şeyi değiştirmez | Geçti |
 | `analysis.spec.ts` | 8c. Düzeltilmiş bir analize geri dönmek yeni taslağın üzerine yazmaz | Geçti |
+| `analysis.spec.ts` | 8d. Gelişmiş örnek: beş yeni kural düzeltilir, güvenli olmayan durumlar gerekçesiyle yerinde kalır | Geçti |
 | `analysis.spec.ts` | 8b. Tek bir düzeltme kendi başına uygulanır | Geçti |
 | `analysis.spec.ts` | 9. Uygulanan değişiklikler geri alınır | Geçti |
 | `analysis.spec.ts` | 10. Düzeltilmiş kod dosya olarak indirilir | Geçti |
@@ -122,7 +131,7 @@ Playwright, kurulu Google Chrome ile gerçek arayüzü kullanır. Testler ayrı 
 | Faz 3 sonu | Birim / bütünleşik / mimari | 259 / 89 / 33 geçti, 0 başarısız (`Evidence/phase3-integration/`) |
 | Faz 4 sonu | `Scripts\Test.ps1` (tamamı) | 259 / 89 / 33 ve 18 uçtan uca test geçti (`Evidence/20261213-080156/`) |
 | Faz 5 sonu (bağımsız inceleme düzeltmelerinden sonra) | `Scripts\Test.ps1` (tamamı) | 274 / 94 / 33 ve 21 uçtan uca test geçti (`Evidence/20261213-125739/`) |
-| Teslim öncesi son çalıştırma | `Scripts\Test.ps1` (tamamı) | Bu rapordaki sonuç (`Evidence/20261213-195007/`) |
+| Teslim öncesi son çalıştırma | `Scripts\Test.ps1` (tamamı) | Bu rapordaki sonuç (`Evidence/20261214-083558/`) |
 
 Saklanmayan iki olay: ilk uçtan uca çalıştırmada bir test başarısız oldu ve gizli bilgi taraması bir bulgu verdi. İkisi de yeni yazılan denetimlerin yanlış beklentisiydi (arayüz çevrilmiş etiketi gösteriyordu; tarama deseni bir testteki `wrongPassword = ...` satırına takılıyordu). Beklentiler düzeltildi; hiçbir test silinmedi ya da gevşetilmedi. Bağımsız incelemede doğrulanan her hata düzeltildi ve bir regresyon testiyle korundu.
 
@@ -162,4 +171,4 @@ Bütünleşik ve mimari testlerin bir bölümü veritabanına bağlanır; bu yü
 
 ## Hocaya nasıl anlatırım?
 
-"Testleri dört düzeyde yazdım. Birim testleri analiz motorunu, özellikle üç düzeltme kuralının güvenlik matrisini sınıyor. Bütünleşik testler gerçek PostgreSQL üzerinde çalışıyor; sahte bellek içi veritabanı kullanmadım, çünkü kısıtları ve eşzamanlılığı ancak gerçek veritabanı gösterir. Mimari testleri katman kurallarını derlenmiş assembly'ler üzerinden denetliyor. Uçtan uca testler de tarayıcıda gerçek kullanıcı senaryolarını yürütüyor. Hepsi tek komutla çalışıyor ve ham çıktılar tarih damgalı bir klasöre yazılıyor; bu rapordaki sayılar o klasörden üretildi."
+"Testleri dört düzeyde yazdım. Birim testleri analiz motorunu, özellikle sekiz düzeltme kuralının güvenli ve güvensiz durumlarını sınıyor. Bütünleşik testler gerçek PostgreSQL üzerinde çalışıyor; sahte bellek içi veritabanı kullanmadım, çünkü kısıtları ve eşzamanlılığı ancak gerçek veritabanı gösterir. Mimari testleri katman kurallarını derlenmiş assembly'ler üzerinden denetliyor. Uçtan uca testler de tarayıcıda gerçek kullanıcı senaryolarını yürütüyor. Hepsi tek komutla çalışıyor ve ham çıktılar tarih damgalı bir klasöre yazılıyor; bu rapordaki sayılar o klasörden üretildi."
