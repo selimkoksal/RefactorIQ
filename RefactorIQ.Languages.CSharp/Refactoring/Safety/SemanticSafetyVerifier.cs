@@ -27,12 +27,26 @@ internal sealed record SemanticSnapshot(string ValueType, string ConvertedType, 
 /// </summary>
 internal static class SemanticSafetyVerifier
 {
-    public static SemanticSnapshot Capture(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken)
+    /// <summary>Snapshot of one node: the type of its value and everything bound inside it.</summary>
+    public static SemanticSnapshot Capture(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken) =>
+        Capture([node], [node], model, cancellationToken);
+
+    /// <summary>
+    /// Snapshot of a fix: the value type comes from <paramref name="valueNodes"/> (the code as a whole),
+    /// the bound symbols from <paramref name="symbolNodes"/> (the parts that must keep their meaning).
+    /// Both lists may be empty, for example when a declaration is removed and nothing takes its place.
+    /// </summary>
+    public static SemanticSnapshot Capture(
+        IReadOnlyList<SyntaxNode> valueNodes,
+        IReadOnlyList<SyntaxNode> symbolNodes,
+        SemanticModel model,
+        CancellationToken cancellationToken)
     {
-        var value = FindValueExpression(node);
+        var value = valueNodes.Select(FindValueExpression).FirstOrDefault(expression => expression is not null);
         var typeInfo = value is null ? default : model.GetTypeInfo(value, cancellationToken);
 
-        var boundSymbols = node.DescendantNodesAndSelf()
+        var boundSymbols = symbolNodes
+            .SelectMany(node => node.DescendantNodesAndSelf())
             .Select(descendant => Describe(descendant, model, cancellationToken))
             .Where(description => description is not null)
             .Select(description => description!)

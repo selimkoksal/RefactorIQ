@@ -1,40 +1,16 @@
 using Microsoft.CodeAnalysis;
-using RefactorIQ.Common.Analysis;
-using RefactorIQ.Languages.CSharp.Analysis;
-using RefactorIQ.Languages.CSharp.Detectors;
 
 namespace RefactorIQ.Languages.CSharp.Refactoring;
 
 /// <summary>
-/// Template Method: the detection loop is identical for every fixable rule, so it lives here once (DRY).
-/// A concrete rule only supplies the three rule-specific steps and the message.
+/// Base class of the rules whose fix turns one node into one other node (an expression into a simpler
+/// expression, an if-else into a return). Such a rule only builds the new node; the whole old node must
+/// keep its meaning, which is exactly what <see cref="CodeEdit.Replace"/> asks the engine to verify.
 /// </summary>
-public abstract class RefactoringRuleBase : IRefactoringRule
+public abstract class RefactoringRuleBase : FixableRuleBase
 {
-    public abstract RuleDescriptor Rule { get; }
-
-    public abstract bool IsMatch(SyntaxNode node);
-
-    public abstract FixDecision Evaluate(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken);
-
     public abstract SyntaxNode CreateReplacement(SyntaxNode node, SemanticModel model);
 
-    protected abstract (string Message, IReadOnlyDictionary<string, string> Args) Describe(SyntaxNode node);
-
-    public IReadOnlyList<DetectedSmell> Detect(CSharpAnalysisContext context)
-    {
-        var smells = new List<DetectedSmell>();
-        foreach (var node in context.Root.DescendantNodes().Where(IsMatch))
-        {
-            context.CancellationToken.ThrowIfCancellationRequested();
-            var decision = Evaluate(node, context.Model, context.CancellationToken);
-            var (message, args) = Describe(node);
-            var suggestedText = decision.Safety == FixSafety.Safe
-                ? CreateReplacement(node, context.Model).ToString()
-                : null;
-            smells.Add(new DetectedSmell(node, node.Span, message, args, decision, suggestedText));
-        }
-
-        return smells;
-    }
+    public sealed override CodeEdit CreateEdit(SyntaxNode node, SemanticModel model) =>
+        CodeEdit.Replace(node, CreateReplacement(node, model));
 }

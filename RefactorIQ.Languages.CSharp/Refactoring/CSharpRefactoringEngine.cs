@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.Extensions.Options;
 using RefactorIQ.Common.Analysis;
@@ -155,7 +156,11 @@ public sealed class CSharpRefactoringEngine(
     {
         // Positions change as soon as the first fix is applied. Each target node therefore gets a unique
         // annotation; annotations travel with the node, so later steps can still find it in the new tree.
-        var annotations = selected.ToDictionary(candidate => candidate.Smell.Node, _ => new SyntaxAnnotation(TargetAnnotationKind));
+        // Two rules may report the same node; it still gets exactly one annotation.
+        var annotations = selected
+            .Select(candidate => candidate.Smell.Node)
+            .Distinct()
+            .ToDictionary(node => node, _ => new SyntaxAnnotation(TargetAnnotationKind));
         var annotatedRoot = context.Root.ReplaceNodes(
             annotations.Keys,
             (originalNode, rewrittenNode) => rewrittenNode.WithAdditionalAnnotations(annotations[originalNode]));
@@ -214,15 +219,47 @@ public sealed class CSharpRefactoringEngine(
             return (context, Result(FixStatus.Rejected, decision.ReasonCode, node.ToString(), null));
         }
 
-        var before = SemanticSafetyVerifier.Capture(node, context.Model, cancellationToken);
-        var stepAnnotation = new SyntaxAnnotation(StepAnnotationKind);
-        var replacement = rule.CreateReplacement(node, context.Model).WithAdditionalAnnotations(stepAnnotation);
-        var candidateContext = contextFactory.WithRoot(context, context.Root.ReplaceNode(node, replacement));
+        var edit = rule.CreateEdit(node, context.Model);
 
+        // A removal leaves no value behind, so there is no value type to compare in that case.
+        IReadOnlyList<SyntaxNode> valueNodes = edit.Replacement.Count == 0 ? [] : [node];
+        var before = SemanticSafetyVerifier.Capture(valueNodes, edit.Preserved, context.Model, cancellationToken);
+
+        var stepAnnotation = new SyntaxAnnotation(StepAnnotationKind);
+        var newRoot = ApplyEdit(context.Root, node, edit, stepAnnotation);
+        if (newRoot is null)
+        {
+            return (context, Result(FixStatus.Rejected, ReasonCodes.StructuralValidationFailed, node.ToString(), null));
+        }
+
+        var candidateContext = contextFactory.WithRoot(context, newRoot);
         var failure = ValidateStep(candidateContext, stepAnnotation, before, cancellationToken);
         return failure is null
-            ? (candidateContext, Result(FixStatus.Applied, null, node.ToString(), replacement.ToString()))
+            ? (candidateContext, Result(FixStatus.Applied, null, node.ToString(), edit.DisplayText))
             : (context, Result(FixStatus.Rejected, failure, node.ToString(), null));
+    }
+
+    /// <summary>
+    /// Performs the edit on the tree. Every new node is marked so that it can be found again for validation.
+    /// Returns null when the tree cannot take the edit (several statements where only one is allowed).
+    /// </summary>
+    private static SyntaxNode? ApplyEdit(SyntaxNode root, SyntaxNode node, CodeEdit edit, SyntaxAnnotation stepAnnotation)
+    {
+        var replacement = edit.Replacement.Select(newNode => newNode.WithAdditionalAnnotations(stepAnnotation)).ToList();
+        try
+        {
+            return replacement.Count switch
+            {
+                // The node goes away with its own indentation and line break; neighbouring lines are untouched.
+                0 => root.RemoveNode(node, SyntaxRemoveOptions.KeepNoTrivia),
+                1 => root.ReplaceNode(node, replacement[0]),
+                _ => root.ReplaceNode(node, replacement)
+            };
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
     }
 
     /// <summary>Returns null when the rewritten tree passes every check, otherwise the reason code of the first failure.</summary>
@@ -243,16 +280,18 @@ public sealed class CSharpRefactoringEngine(
         }
 
         // 2. Meaning: the new code must bind to the same types, symbols and overloads, in the same order.
-        var newNode = candidate.Root.GetAnnotatedNodes(stepAnnotation).Single();
-        var after = SemanticSafetyVerifier.Capture(newNode, candidate.Model, cancellationToken);
+        var newNodes = candidate.Root.GetAnnotatedNodes(stepAnnotation).OrderBy(node => node.SpanStart).ToList();
+        var after = SemanticSafetyVerifier.Capture(newNodes, newNodes, candidate.Model, cancellationToken);
         if (!before.Matches(after))
         {
             return ReasonCodes.SemanticMismatch;
         }
 
-        // 3. Compiler: the member that contains the change must still be free of errors.
+        // 3. Compiler: the member that contains the change must still be free of errors. A removal leaves no
+        //    new node to start from, so the whole file is checked in that case.
         //    (The whole file is compiled once more when all steps are done.)
-        var scope = newNode.AncestorsAndSelf().OfType<MemberDeclarationSyntax>().FirstOrDefault() ?? (SyntaxNode)candidate.Root;
+        var scope = newNodes.FirstOrDefault()?.AncestorsAndSelf().OfType<MemberDeclarationSyntax>().FirstOrDefault()
+            ?? (SyntaxNode)candidate.Root;
         var hasErrors = candidate.Model
             .GetDiagnostics(scope.Span, cancellationToken)
             .Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);

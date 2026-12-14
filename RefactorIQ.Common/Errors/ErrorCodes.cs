@@ -51,6 +51,12 @@ public static class ReasonCodes
     public const string ContainsCommentOrDirective = "ContainsCommentOrDirective";
     public const string CallerArgumentExpression = "CallerArgumentExpression";
     public const string OperandTypeUnresolved = "OperandTypeUnresolved";
+    public const string InitializerHasSideEffects = "InitializerHasSideEffects";
+    public const string ResourceLifetime = "ResourceLifetime";
+    public const string NeedsEnclosingBlock = "NeedsEnclosingBlock";
+    public const string NameConflictInScope = "NameConflictInScope";
+    public const string CastChangesMeaning = "CastChangesMeaning";
+    public const string AffectsOtherFiles = "AffectsOtherFiles";
     public const string SourceHasSyntaxErrors = "SourceHasSyntaxErrors";
     public const string SourceHasCompilationErrors = "SourceHasCompilationErrors";
     public const string TargetNotFound = "TargetNotFound";
