@@ -1,0 +1,45 @@
+sequenceDiagram
+    autonumber
+    participant SPA as React SPA
+    participant Ctl as RefactoringController
+    participant Svc as RefactoringService
+    participant Own as OwnedAnalysisReader
+    participant Run as AnalysisRunner
+    participant Eng as CSharpRefactoringEngine
+    participant Val as CSharpCodeValidator
+    participant UoW as UnitOfWork
+    participant Aud as AuditLogService
+    participant DB as PostgreSQL
+
+    SPA->>Ctl: POST /api/analyses/{id}/refactor/apply
+    Note over SPA,Ctl: RefactorRequest - Mode, SmellIds, ExpectedVersion, PreviewHash
+    Ctl->>Svc: ApplyAsync(analysisId, request, cancellationToken)
+    Svc->>Own: GetAsync(id, cancellationToken)
+    Own-->>Svc: Analysis with CodeSmells and Suggestions
+    Note over Svc: EnsureVersion, required true - missing 400, stale 409 concurrency.conflict
+    Svc->>Aud: WriteAsync(RefactoringRequested)
+    Svc->>Run: RunAsync - refactorer.Refactor(request, token)
+    Run->>Eng: Refactor(request, cancellationToken)
+    Note over Eng: recomputed from OriginalCode - the client sends no code
+    Eng-->>Run: RefactoringOutcome
+    Run-->>Svc: RefactoringOutcome
+    Note over Svc: PreviewHash sent and different gives 409 refactoring.stale_preview
+    opt code changed
+        Svc->>Run: RunAsync - validator.Validate(refactoredCode, token)
+        Run->>Val: Validate(source, cancellationToken)
+        Val-->>Svc: ValidationReport
+        Note over Svc: not valid - WriteAsync(ValidationFailed), 409 refactoring.unavailable, nothing stored
+    end
+    Note over Svc: RecordFixes - RefactoredCode, CurrentBatch + 1, suggestion and smell statuses
+    opt changed or a fix was rejected
+        Svc->>UoW: SaveChangesAsync(cancellationToken)
+        UoW->>DB: UPDATE ... WHERE xmin = version read
+        alt row changed meanwhile
+            UoW-->>Svc: ConcurrencyConflictException
+            Svc-->>SPA: 409 concurrency.conflict
+        else version current
+            Svc->>Aud: WriteAsync(RefactoringApplied or RefactoringRejected)
+        end
+    end
+    Svc-->>Ctl: RefactoringResultDto
+    Ctl-->>SPA: 200 OK - Changed, AppliedCount, RejectedCount, Validation

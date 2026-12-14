@@ -1,0 +1,40 @@
+sequenceDiagram
+    autonumber
+    actor User as Registered User
+    participant SPA as React SPA
+    participant Ctl as RefactoringController
+    participant Svc as RefactoringService
+    participant Own as OwnedAnalysisReader
+    participant Run as AnalysisRunner
+    participant Eng as CSharpRefactoringEngine
+    participant UoW as UnitOfWork
+    participant Aud as AuditLogService
+    participant DB as PostgreSQL
+
+    User->>SPA: Undo
+    SPA->>Ctl: POST /api/analyses/{id}/refactor/undo
+    Note over SPA,Ctl: UndoRequest - ExpectedVersion
+    Ctl->>Svc: UndoAsync(analysisId, request, cancellationToken)
+    Svc->>Own: GetAsync(id, cancellationToken)
+    Own-->>Svc: Analysis
+    Note over Svc: EnsureVersion, required true
+    alt CurrentBatch is 0
+        Svc-->>SPA: 409 refactoring.nothing_to_undo
+    else at least one applied batch
+        Note over Svc: suggestions of the last batch - Pending, NotValidated, AppliedBatch null
+        Note over Svc: their smells - Open, CurrentBatch - 1
+        alt no applied fix remains
+            Note over Svc: RefactoredCode = null
+        else earlier batches remain
+            Svc->>Run: RunAsync - refactorer.Refactor(OriginalCode, remaining targets)
+            Run->>Eng: Refactor(request, cancellationToken)
+            Eng-->>Svc: RefactoringOutcome
+            Note over Svc: RefactoredCode = outcome.RefactoredSource
+        end
+        Svc->>UoW: SaveChangesAsync(cancellationToken)
+        UoW->>DB: UPDATE Analyses, CodeSmells, RefactoringSuggestions - one transaction
+        Svc->>Aud: WriteAsync(RefactoringUndone)
+        Svc-->>Ctl: RefactoringResultDto
+        Ctl-->>SPA: 200 OK
+        SPA-->>User: findings are open again
+    end

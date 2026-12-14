@@ -1,0 +1,44 @@
+flowchart TB
+    User["Registered User"]
+    P31(["3.1
+    Load owned analysis,
+    check version"])
+    P32(["3.2
+    Select
+    targets"])
+    P33(["3.3
+    Apply fixes
+    step by step"])
+    P34(["3.4
+    Validate
+    result"])
+    P35(["3.5
+    Build preview
+    and hash"])
+    P36(["3.6
+    Store result
+    and statuses"])
+    P37(["3.7
+    Undo
+    last batch"])
+    D2[("D2 Analyses, CodeSmells,
+    RefactoringSuggestions")]
+    D3[("D3 AuditLogs")]
+
+    User -- "analysis id, mode, smell ids, expected version" --> P31
+    D2 -- "analysis with findings" --> P31
+    P31 -- "not found / conflict" --> User
+    P31 -- "original code, applied findings" --> P32
+    P32 -- "fix targets" --> P33
+    P33 -- "candidate code, fix results" --> P34
+    P34 -- "validated code, validation report" --> P35
+    P35 -- "diff, fix list, version, preview hash" --> User
+    User -- "apply with preview hash" --> P36
+    P34 -- "validated code, fix results" --> P36
+    P36 -- "refactored code, batch, statuses" --> D2
+    P36 -- "RefactoringRequested, RefactoringApplied, RefactoringRejected, ValidationFailed" --> D3
+    P36 -- "result" --> User
+    User -- "undo, expected version" --> P37
+    P37 -- "remaining targets" --> P33
+    P37 -- "reverted statuses, recomputed code" --> D2
+    P37 -- "RefactoringUndone" --> D3

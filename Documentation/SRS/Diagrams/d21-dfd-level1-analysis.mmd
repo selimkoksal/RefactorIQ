@@ -1,0 +1,45 @@
+flowchart TB
+    User["Registered User"]
+    P21(["2.1
+    Validate
+    request"])
+    P22(["2.2
+    Reserve slot,
+    start time limit"])
+    P23(["2.3
+    Parse and
+    compile"])
+    P24(["2.4
+    Detect
+    code smells"])
+    P25(["2.5
+    Evaluate
+    fix safety"])
+    P26(["2.6
+    Map and
+    store analysis"])
+    D2[("D2 Analyses, CodeSmells,
+    RefactoringSuggestions")]
+    D3[("D3 AuditLogs")]
+    D4[("D4 Rule descriptors")]
+    D5[("D5 AnalysisOptions")]
+    D6[("D6 .NET reference
+    assemblies")]
+
+    User -- "language, file name, source code" --> P21
+    D5 -- "MaxSourceLength" --> P21
+    P21 -- "validation error" --> User
+    P21 -- "accepted source" --> P22
+    D5 -- "MaxConcurrentAnalyses, AnalysisTimeoutSeconds" --> P22
+    P22 -- "busy / timeout" --> User
+    P22 -- "source" --> P23
+    D6 -- "metadata references" --> P23
+    P23 -- "syntax tree, semantic model, diagnostics" --> P24
+    D4 -- "rules" --> P24
+    D5 -- "thresholds" --> P24
+    P24 -- "detected smells" --> P25
+    P25 -- "findings with fix decision and reason" --> P26
+    P23 -- "source status, diagnostics" --> P26
+    P26 -- "analysis, findings, suggestions" --> D2
+    P26 -- "AnalysisStarted, AnalysisCompleted, AnalysisFailed" --> D3
+    P26 -- "analysis detail" --> User

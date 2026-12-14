@@ -1,0 +1,161 @@
+classDiagram
+    direction TB
+
+    class ILanguageRegistry {
+        <<interface>>
+        +IReadOnlyList~ILanguageProvider~ Providers
+        +GetRequired(languageId) ILanguageProvider
+    }
+    class LanguageRegistry
+
+    class ILanguageProvider {
+        <<interface>>
+        +LanguageDescriptor Language
+        +IReadOnlyList~RuleDescriptor~ Rules
+        +ICodeAnalyzer Analyzer
+        +ICodeRefactorer Refactorer
+        +ICodeValidator Validator
+    }
+    class ICodeAnalyzer {
+        <<interface>>
+        +Analyze(source, cancellationToken) AnalysisResult
+    }
+    class ICodeRefactorer {
+        <<interface>>
+        +Refactor(request, cancellationToken) RefactoringOutcome
+    }
+    class ICodeValidator {
+        <<interface>>
+        +Validate(source, cancellationToken) ValidationReport
+    }
+
+    class CSharpLanguageProvider {
+        +string LanguageId$
+    }
+    class CSharpCodeAnalyzer {
+        +Analyze(source, cancellationToken) AnalysisResult
+    }
+    class CSharpRefactoringEngine {
+        +Refactor(request, cancellationToken) RefactoringOutcome
+        -ApplyStep(context, candidate, ...)
+        -ValidateStep(candidate, ...)$ string
+    }
+    class CSharpCodeValidator {
+        +Validate(source, cancellationToken) ValidationReport
+    }
+    class CSharpAnalysisContextFactory {
+        +Create(source, cancellationToken) CSharpAnalysisContext
+        +WithRoot(current, newRoot) CSharpAnalysisContext
+    }
+    class CSharpAnalysisContext {
+        +SyntaxTree Tree
+        +SemanticModel Model
+        +bool HasSyntaxErrors
+    }
+
+    class ICodeSmellDetector {
+        <<interface>>
+        +RuleDescriptor Rule
+        +Detect(context) IReadOnlyList~DetectedSmell~
+    }
+    class IRefactoringRule {
+        <<interface>>
+        +IsMatch(node) bool
+        +Evaluate(node, model, cancellationToken) FixDecision
+        +CreateEdit(node, model) CodeEdit
+    }
+    class FixableRuleBase {
+        <<abstract>>
+        +Detect(context) IReadOnlyList~DetectedSmell~
+        #IsSmell(node, model, cancellationToken) bool
+    }
+    class RefactoringRuleBase {
+        <<abstract>>
+        +CreateReplacement(node, model) SyntaxNode
+    }
+    class CodeEdit {
+        <<record>>
+        +Replacement
+        +Preserved
+    }
+    class RedundantBooleanComparisonRule {
+        <<RF001>>
+    }
+    class RedundantIfElseRule {
+        <<RF002>>
+    }
+    class DoubleNegationRule {
+        <<RF003>>
+    }
+    class UnusedLocalVariableRule {
+        <<RF008>>
+    }
+    class RedundantElseRule {
+        <<RF009>>
+    }
+    class RedundantCastRule {
+        <<RF010>>
+    }
+    class UnusedUsingDirectiveRule {
+        <<RF011>>
+    }
+    class RedundantParenthesesRule {
+        <<RF012>>
+    }
+    class LongMethodDetector {
+        <<RF004>>
+    }
+    class LongParameterListDetector {
+        <<RF005>>
+    }
+    class MagicNumberDetector {
+        <<RF006>>
+    }
+    class DeepNestingDetector {
+        <<RF007>>
+    }
+    class SemanticSafetyVerifier {
+        <<static>>
+        +Capture(node, model, cancellationToken)$ SemanticSnapshot
+    }
+
+    ILanguageRegistry <|.. LanguageRegistry
+    LanguageRegistry o-- "1..*" ILanguageProvider : IEnumerable
+
+    ILanguageProvider --> ICodeAnalyzer : Analyzer
+    ILanguageProvider --> ICodeRefactorer : Refactorer
+    ILanguageProvider --> ICodeValidator : Validator
+    ILanguageProvider <|.. CSharpLanguageProvider
+
+    CSharpLanguageProvider --> CSharpCodeAnalyzer
+    CSharpLanguageProvider --> CSharpRefactoringEngine
+    CSharpLanguageProvider --> CSharpCodeValidator
+    ICodeAnalyzer <|.. CSharpCodeAnalyzer
+    ICodeRefactorer <|.. CSharpRefactoringEngine
+    ICodeValidator <|.. CSharpCodeValidator
+
+    CSharpCodeAnalyzer o-- "12" ICodeSmellDetector : IEnumerable
+    CSharpRefactoringEngine o-- "8" IRefactoringRule : IEnumerable
+    CSharpCodeAnalyzer --> CSharpAnalysisContextFactory
+    CSharpRefactoringEngine --> CSharpAnalysisContextFactory
+    CSharpCodeValidator --> CSharpAnalysisContextFactory
+    CSharpAnalysisContextFactory ..> CSharpAnalysisContext : Create, WithRoot
+    CSharpRefactoringEngine ..> SemanticSafetyVerifier : Capture
+    ICodeSmellDetector ..> CSharpAnalysisContext : Detect
+
+    ICodeSmellDetector <|-- IRefactoringRule
+    IRefactoringRule <|.. FixableRuleBase
+    IRefactoringRule ..> CodeEdit : CreateEdit
+    FixableRuleBase <|-- RefactoringRuleBase
+    RefactoringRuleBase <|-- RedundantBooleanComparisonRule
+    RefactoringRuleBase <|-- RedundantIfElseRule
+    RefactoringRuleBase <|-- DoubleNegationRule
+    RefactoringRuleBase <|-- RedundantParenthesesRule
+    FixableRuleBase <|-- UnusedLocalVariableRule
+    FixableRuleBase <|-- RedundantElseRule
+    FixableRuleBase <|-- RedundantCastRule
+    FixableRuleBase <|-- UnusedUsingDirectiveRule
+    ICodeSmellDetector <|.. LongMethodDetector
+    ICodeSmellDetector <|.. LongParameterListDetector
+    ICodeSmellDetector <|.. MagicNumberDetector
+    ICodeSmellDetector <|.. DeepNestingDetector

@@ -1,0 +1,60 @@
+flowchart TB
+    subgraph WebApi["RefactorIQ.WebApi"]
+        direction LR
+        W1["Controllers"]
+        W2["Infrastructure"]
+    end
+    subgraph Business["RefactorIQ.Business"]
+        direction LR
+        B1["Interfaces"]
+        B2["Services"]
+        B3["Mapping"]
+    end
+    subgraph DataAccess["RefactorIQ.DataAccess"]
+        direction LR
+        A1["Interfaces"]
+        A2["Concrete"]
+    end
+    subgraph Data["RefactorIQ.Data"]
+        direction LR
+        D1["RefactorDbContext"]
+        D2["Configurations"]
+        D3["Migrations"]
+    end
+    subgraph CSharp["RefactorIQ.Languages.CSharp"]
+        direction LR
+        L1["Analysis"]
+        L2["Detectors"]
+        L3["Refactoring"]
+        L4["Refactoring.Safety"]
+        L5["Samples"]
+    end
+    subgraph Common["RefactorIQ.Common"]
+        direction LR
+        C1["Entities"]
+        C2["Enums"]
+        C3["Dtos"]
+        C4["Errors"]
+        C5["Options"]
+        C6["Analysis"]
+    end
+    subgraph Tests["RefactorIQ.Tests"]
+        direction LR
+        T1["Unit"]
+        T2["Integration"]
+        T3["Architecture"]
+        T4["Support"]
+    end
+
+    WebApi -. "«import»" .-> Business
+    WebApi -. "«import»" .-> DataAccess
+    WebApi -. "«import»" .-> Data
+    WebApi -. "«import»" .-> CSharp
+    Business -. "«import»" .-> DataAccess
+    DataAccess -. "«import»" .-> Data
+    WebApi -. "«import»" .-> Common
+    Business -. "«import»" .-> Common
+    DataAccess -. "«import»" .-> Common
+    Data -. "«import»" .-> Common
+    CSharp -. "«import»" .-> Common
+    Tests -. "«import»" .-> WebApi

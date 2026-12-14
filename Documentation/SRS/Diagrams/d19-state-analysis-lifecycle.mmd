@@ -1,0 +1,25 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Draft : source typed, uploaded or sample loaded
+    Draft --> Draft : edit / Clear
+    Draft --> InvalidSource : Analyze [syntax errors]
+    Draft --> AnalyzedNotFixable : Analyze [compilation errors]
+    Draft --> Analyzed : Analyze [source valid]
+
+    state "Completed, SourceStatus = Valid" as Stored {
+        state "Analyzed (CurrentBatch = 0, RefactoredCode = null)" as Analyzed
+        state "Refactored (CurrentBatch >= 1, RefactoredCode set)" as Refactored
+        Analyzed --> Refactored : Apply [code changed] / CurrentBatch + 1
+        Refactored --> Refactored : Apply [more fixes] / CurrentBatch + 1
+        Refactored --> Refactored : Apply all [no change] / nothing stored
+        Refactored --> Refactored : Undo [CurrentBatch > 1] / CurrentBatch - 1
+        Refactored --> Analyzed : Undo [CurrentBatch = 1] / RefactoredCode = null
+    }
+
+    state "Completed, SourceStatus = CompilationErrors (detection only)" as AnalyzedNotFixable
+    state "InvalidSource, SourceStatus = SyntaxErrors (no detection)" as InvalidSource
+
+    Analyzed --> [*] : Delete
+    Refactored --> [*] : Delete
+    AnalyzedNotFixable --> [*] : Delete
+    InvalidSource --> [*] : Delete

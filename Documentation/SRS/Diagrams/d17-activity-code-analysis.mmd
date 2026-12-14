@@ -1,0 +1,36 @@
+flowchart TD
+    S(("●")) --> A["Receive CreateAnalysisRequest"]
+    A --> B{"Language registered?"}
+    B -- no --> E1["400 language.unsupported"]
+    B -- yes --> C{"Source non-empty, within MaxSourceLength,
+    no NUL, valid .cs file name?"}
+    C -- no --> E2["400 / 413 validation error"]
+    C -- yes --> D["Write audit entry AnalysisStarted"]
+    D --> F{"Concurrency slot free?"}
+    F -- no --> E3["429 analysis.busy"]
+    F -- yes --> G{"Bracket nesting within MaxBracketNesting?"}
+    G -- no --> E4["422 analysis.too_complex"]
+    G -- yes --> H["Parse once - syntax tree, compilation, semantic model"]
+    H --> I{"Syntax errors?"}
+    I -- yes --> J["Status InvalidSource, SourceStatus SyntaxErrors
+    no detection, diagnostics kept"]
+    I -- no --> K["Run the 12 detectors on the shared context"]
+    K --> L["Order findings by SpanStart, SpanLength, RuleId"]
+    L --> M{"Compilation errors?"}
+    M -- yes --> N["SourceStatus CompilationErrors
+    findings kept, automatic fix disabled"]
+    M -- no --> O["SourceStatus Valid
+    safe findings marked auto-fixable"]
+    J --> P["Map to Analysis, CodeSmell, RefactoringSuggestion"]
+    N --> P
+    O --> P
+    P --> Q["SaveChangesAsync - one transaction"]
+    Q --> R["Write audit entry AnalysisCompleted"]
+    R --> T["201 Created - AnalysisDetailDto"]
+    T --> Z((("◉")))
+    E1 --> Z
+    E2 --> Z
+    E3 --> Z
+    E4 --> Z
+    H -. "time limit exceeded" .-> E5["408 analysis.timeout, audit AnalysisFailed"]
+    E5 --> Z

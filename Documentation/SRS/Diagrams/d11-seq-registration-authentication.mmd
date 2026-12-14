@@ -1,0 +1,68 @@
+sequenceDiagram
+    autonumber
+    actor G as Guest / User
+    participant SPA as React SPA
+    participant Mid as JwtBearer + Authorization
+    participant Ctl as AuthController
+    participant Svc as AuthService
+    participant Repo as UserRepository
+    participant Hash as PasswordHasher~User~
+    participant UoW as UnitOfWork
+    participant Tok as JwtTokenService
+    participant Aud as AuditLogService
+    participant DB as PostgreSQL
+
+    Note over G,DB: A - Registration, endpoint marked AllowAnonymous
+    G->>SPA: user name, e-mail, password
+    SPA->>Ctl: POST /api/auth/register
+    Note over Ctl: model validation of RegisterRequest - 400 validation.failed
+    Ctl->>Svc: RegisterAsync(request, cancellationToken)
+    Svc->>Repo: AnyAsync(NormalizedUserName), AnyAsync(NormalizedEmail)
+    alt name or e-mail already used
+        Svc-->>SPA: 409 auth.username_taken / auth.email_taken
+    else both free
+        Svc->>Hash: HashPassword(user, request.Password)
+        Svc->>Repo: Add(user)
+        Svc->>UoW: SaveChangesAsync(cancellationToken)
+        UoW->>DB: INSERT Users - unique indexes guard concurrent requests
+        Svc->>Aud: WriteAsync(UserRegistered)
+        Svc->>Tok: CreateToken(UserDto)
+        Svc-->>Ctl: AuthResponse
+        Ctl-->>SPA: 201 Created - Token, ExpiresAtUtc, User
+    end
+
+    Note over G,DB: B - Sign in, endpoint marked AllowAnonymous
+    SPA->>Ctl: POST /api/auth/login
+    Ctl->>Svc: LoginAsync(request, cancellationToken)
+    Svc->>Repo: FindByLoginAsync(normalizedLogin, cancellationToken)
+    Repo->>DB: SELECT Users by NormalizedUserName or NormalizedEmail
+    opt user found
+        Svc->>Hash: VerifyHashedPassword(user, user.PasswordHash, request.Password)
+    end
+    alt unknown user or wrong password
+        Svc->>Aud: WriteAsync(LoginFailed)
+        Svc-->>SPA: 401 auth.invalid_credentials
+    else account disabled - IsActive false
+        Svc->>Aud: WriteAsync(LoginFailed)
+        Svc-->>SPA: 401 auth.account_disabled
+    else verified
+        Svc->>UoW: SaveChangesAsync - LastLoginAtUtc
+        Svc->>Aud: WriteAsync(LoginSucceeded)
+        Svc->>Tok: CreateToken(UserDto)
+        Tok-->>Svc: AccessToken - signed JWT with sub, name, role
+        Svc-->>Ctl: AuthResponse
+        Ctl-->>SPA: 200 OK - Token, ExpiresAtUtc, User
+    end
+
+    Note over G,DB: C - Any authenticated request
+    SPA->>Mid: GET /api/auth/me with Authorization Bearer
+    Note over Mid: issuer, audience, lifetime and signing key are validated
+    alt token missing or invalid
+        Mid-->>SPA: 401 auth.unauthenticated
+    else token valid
+        Mid->>Ctl: Me(cancellationToken)
+        Ctl->>Svc: GetCurrentUserAsync(cancellationToken)
+        Svc->>Repo: GetByIdAsync(id, cancellationToken)
+        Svc-->>Ctl: UserDto
+        Ctl-->>SPA: 200 OK
+    end

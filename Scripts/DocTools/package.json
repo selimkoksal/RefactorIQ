@@ -5,6 +5,7 @@
   "description": "Generators for the presentation, the test report and the diagram images. Not part of the application: nothing here is referenced by the API or the front end.",
   "license": "UNLICENSED",
   "dependencies": {
+    "docx": "9.16.2",
     "jszip": "3.10.2",
     "mermaid": "11.17.2",
     "pptxgenjs": "4.0.1",

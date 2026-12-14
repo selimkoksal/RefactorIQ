@@ -1,0 +1,55 @@
+flowchart LR
+    Guest["Guest"]
+    User["Registered User"]
+    Admin["Administrator"]
+
+    P1(["1.0
+    Manage accounts
+    and sessions"])
+    P2(["2.0
+    Analyse
+    source code"])
+    P3(["3.0
+    Refactor
+    code"])
+    P4(["4.0
+    Manage history
+    and downloads"])
+    P5(["5.0
+    Provide catalogue
+    and dashboard"])
+    P6(["6.0
+    Record and
+    review audit log"])
+
+    D1[("D1 Users")]
+    D2[("D2 Analyses, CodeSmells,
+    RefactoringSuggestions")]
+    D3[("D3 AuditLogs")]
+    D4[("D4 Rule descriptors
+    and samples - in memory")]
+
+    Guest -- "registration data, credentials" --> P1
+    P1 -- "access token" --> User
+    P1 <-- "user record" --> D1
+    User -- "source code, file name, language" --> P2
+    P2 -- "findings, diagnostics" --> User
+    P2 -- "analysis, findings, suggestions" --> D2
+    D4 -- "rules" --> P2
+    User -- "fix selection, expected version, preview hash" --> P3
+    P3 -- "preview, result, validation report" --> User
+    P3 <-- "original code, statuses, refactored code" --> D2
+    User -- "paging, search, delete, download request" --> P4
+    P4 -- "summaries, details, source file" --> User
+    P4 <-- "analysis records" --> D2
+    User -- "catalogue / dashboard request" --> P5
+    P5 -- "rules, samples, statistics" --> User
+    D4 -- "rules, samples" --> P5
+    D2 -- "counts" --> P5
+    P1 -- "events" --> P6
+    P2 -- "events" --> P6
+    P3 -- "events" --> P6
+    P4 -- "events" --> P6
+    P6 -- "audit entries" --> D3
+    Admin -- "filter, page" --> P6
+    P6 -- "audit-log page" --> Admin

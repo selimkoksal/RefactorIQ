@@ -1,0 +1,55 @@
+sequenceDiagram
+    autonumber
+    actor User as Registered User
+    participant SPA as React SPA
+    participant Ctl as AnalysesController
+    participant Svc as CodeAnalysisService
+    participant Reg as LanguageRegistry
+    participant Run as AnalysisRunner
+    participant Ana as CSharpCodeAnalyzer
+    participant Det as ICodeSmellDetector x 12
+    participant Map as AnalysisMapper
+    participant Repo as AnalysisRepository
+    participant UoW as UnitOfWork
+    participant Aud as AuditLogService
+    participant DB as PostgreSQL
+
+    User->>SPA: Analyze
+    SPA->>Ctl: POST /api/analyses
+    Ctl->>Svc: CreateAsync(request, cancellationToken)
+    Note over Svc: currentUser.RequireUserId
+    Svc->>Reg: GetRequired(request.Language)
+    Reg-->>Svc: ILanguageProvider - unknown id gives 400 language.unsupported
+    Note over Svc: empty source, size limit, NUL character, file name
+    Svc->>Aud: WriteAsync(AnalysisStarted)
+    Svc->>Run: RunAsync(work, cancellationToken)
+    Note over Run: concurrency slot + time limit - 429 when busy, 408 on timeout
+    Run->>Ana: provider.Analyzer.Analyze(source, token)
+    Note over Ana: LargeStackRunner.Run
+    Note over Ana: CSharpAnalysisContextFactory.Create - nesting guard, parse once, compilation, semantic model
+    Note over Ana: CSharpCodeValidator.Validate - compiler diagnostics only
+    alt no syntax error
+        loop every registered detector
+            Ana->>Det: Detect(context)
+            Det-->>Ana: list of DetectedSmell
+        end
+        Note over Ana,Det: findings ordered by SpanStart, SpanLength, RuleId
+    else syntax errors
+        Note over Ana,Det: no findings, SourceStatus.SyntaxErrors
+    end
+    Ana-->>Run: AnalysisResult
+    Run-->>Svc: AnalysisResult
+    Note over Svc,Aud: on AppException - WriteAsync(AnalysisFailed) and rethrow
+    loop every finding
+        Svc->>Map: ToEntity(finding, rule, sourceCompiles, nowUtc)
+        Map-->>Svc: CodeSmell + RefactoringSuggestion
+    end
+    Svc->>Repo: Add(analysis)
+    Svc->>UoW: SaveChangesAsync(cancellationToken)
+    UoW->>DB: INSERT Analyses, CodeSmells, RefactoringSuggestions - one transaction
+    Svc->>Aud: WriteAsync(AnalysisCompleted)
+    Aud->>DB: INSERT AuditLogs - separate short-lived DbContext
+    Svc->>Map: ToDetail(analysis)
+    Svc-->>Ctl: AnalysisDetailDto
+    Ctl-->>SPA: 201 Created
+    SPA-->>User: findings, editor markers, suggestions

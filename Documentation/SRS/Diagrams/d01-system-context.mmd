@@ -1,0 +1,32 @@
+flowchart LR
+    Guest(["«actor»
+    Guest"])
+    User(["«actor»
+    Registered User"])
+    Admin(["«actor»
+    Administrator"])
+
+    subgraph Boundary["System boundary"]
+        System["`**RefactorIQ**
+        Static analysis and safe refactoring of C# source code
+        ASP.NET Core Web API + React single-page application`"]
+    end
+
+    DB[("`«external system»
+    PostgreSQL 18
+    localhost:5433`")]
+    FS["`«external resource»
+    Local file system
+    .cs source files`"]
+    SDK["`«external resource»
+    .NET 10 reference assemblies
+    used as compilation references`"]
+
+    Guest -- "register, sign in" --> System
+    User -- "source code, analysis and refactoring requests" --> System
+    System -- "findings, previews, refactored code, history" --> User
+    Admin -- "audit-log queries" --> System
+    System -- "audit-log pages" --> Admin
+    User -. "selects a .cs file to upload, saves downloads" .-> FS
+    System -- "SQL over TCP, EF Core + Npgsql" --> DB
+    System -. "reads metadata references" .-> SDK

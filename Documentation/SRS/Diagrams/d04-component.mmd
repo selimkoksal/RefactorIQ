@@ -1,0 +1,56 @@
+flowchart TB
+    subgraph Client["Browser"]
+        SPA["`«component»
+        React SPA
+        pages, api/http.ts, i18n`"]
+    end
+
+    subgraph Api["RefactorIQ.WebApi process"]
+        Ctl["`«component»
+        REST controllers
+        Auth, Analyses, Refactoring,
+        Catalog, Dashboard, AdminLogs`"]
+        Sec["`«component»
+        Security plumbing
+        JwtBearer, JwtTokenService,
+        HttpCurrentUser, GlobalExceptionHandler`"]
+        Biz["`«component»
+        Business services
+        CodeAnalysisService, RefactoringService,
+        AnalysisHistoryService, AuthService,
+        DashboardService, RuleCatalogService,
+        AuditLogService`"]
+        Run["`«component»
+        AnalysisRunner
+        concurrency slots + time limit`"]
+        Reg["`«component»
+        LanguageRegistry`"]
+        Lang["`«component»
+        C# language module
+        CSharpCodeAnalyzer,
+        CSharpRefactoringEngine,
+        CSharpCodeValidator`"]
+        Repo["`«component»
+        Repositories + UnitOfWork`"]
+        Ctx["`«component»
+        RefactorDbContext
+        EF Core 10`"]
+    end
+
+    DB[("PostgreSQL 18")]
+    Roslyn{{"Microsoft.CodeAnalysis.CSharp"}}
+
+    SPA -- "REST / JSON, Bearer token" --> Ctl
+    Ctl -- "IAuthService, ICodeAnalysisService,
+    IRefactoringService, ..." --> Biz
+    Sec -- "ICurrentUser, ITokenService" --> Biz
+    Biz -- "IAnalysisRunner" --> Run
+    Biz -- "ILanguageRegistry" --> Reg
+    Reg -- "ILanguageProvider" --> Lang
+    Run -. "runs ICodeAnalyzer, ICodeRefactorer,
+    ICodeValidator calls" .-> Lang
+    Lang --> Roslyn
+    Biz -- "IAnalysisRepository, IUserRepository,
+    IAuditLogRepository, IUnitOfWork" --> Repo
+    Repo --> Ctx
+    Ctx -- "Npgsql" --> DB

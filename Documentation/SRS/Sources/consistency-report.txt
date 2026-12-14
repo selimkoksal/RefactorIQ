@@ -1,0 +1,17 @@
+RefactorIQ SRS - consistency report (written by Scripts/DocTools/srs/build-srs.js)
+Evidence folder            : Evidence/20261214-083558 (616 tests, all passed)
+Functional requirements    : 69
+Non-functional requirements: 35
+Use cases                  : 18
+Rules read from the code   : 12 (8 with an automatic fix)
+Captioned tables           : 69
+Requirement and use case cards: 122
+Figures                    : 52 (22 diagrams, 30 application screenshots)
+Traceability               : 94 Verified, 2 Partially Verified, 8 Manually Verified, 0 Not Verified
+
+Checks: identifiers unique and consecutive; every FR names existing use cases and every use case lists
+the same FRs back; every use case has at least one FR; every source file, test class, test method,
+end-to-end scenario and evidence step named in the traceability matrix exists; every figure file exists;
+every reference to a figure, table, section, FR, NFR or UC in the text resolves.
+
+Result: PASSED - no broken reference.

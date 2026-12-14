@@ -217,9 +217,9 @@ RefactorIQ/
 ├── RefactorIQ.Presentation/      React + TypeScript arayüzü (src/), Playwright testleri (e2e/)
 ├── RefactorIQ.Tests/             Unit/, Integration/, Architecture/ testleri
 ├── Samples/                      Arayüzden açılabilen 13 örnek C# dosyası
-├── Scripts/                      Setup, Start, Stop, Test, ResetDemoData, GenerateDocs betikleri, sql/ ve DocTools/
+├── Scripts/                      Setup, Start, Stop, Test, ResetDemoData, GenerateDocs, GenerateSrs betikleri, sql/ ve DocTools/
 ├── Evidence/                     Test çalıştırmalarının ham çıktıları ve özetleri
-├── Documentation/                Türkçe akademik dokümanlar, diagrams/, screenshots/
+├── Documentation/                Türkçe akademik dokümanlar, diagrams/, screenshots/, SRS/ (İngilizce gereksinim belgesi)
 ├── docs/                         İngilizce mühendislik referansı (gereksinimler, mimari kararlar, plan)
 ├── Start.cmd / Stop.cmd          Çift tıklamayla başlatma ve durdurma
 ├── Directory.Packages.props      NuGet paket sürümlerinin tek merkezi

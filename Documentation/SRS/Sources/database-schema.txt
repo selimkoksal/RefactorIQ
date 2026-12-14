@@ -1,0 +1,216 @@
+== SERVER AND DATABASE
++------------+------+-----------------+----------------+
+|  database  | port | server_version  |  connected_as  |
++------------+------+-----------------+----------------+
+| refactoriq | 5433 | PostgreSQL 18.4 | refactoriq_app |
++------------+------+-----------------+----------------+
+(1 satir)
+
+== TABLES (schema public)
++------------------------+---------------------+---------+
+|       table_name       |        owner        | columns |
++------------------------+---------------------+---------+
+| Analyses               | refactoriq_migrator |      17 |
+| AuditLogs              | refactoriq_migrator |      11 |
+| CodeSmells             | refactoriq_migrator |      19 |
+| RefactoringSuggestions | refactoriq_migrator |      12 |
+| Users                  | refactoriq_migrator |      11 |
+| __EFMigrationsHistory  | refactoriq_migrator |       2 |
++------------------------+---------------------+---------+
+(6 satir)
+
+== COLUMNS
++------------------------+----+--------------------+--------------------------+----------+----------+---------------+
+|       table_name       | no |    column_name     |        data_type         | nullable | identity | default_value |
++------------------------+----+--------------------+--------------------------+----------+----------+---------------+
+| Analyses               |  1 | Id                 | integer                  | NO       | YES      |               |
+| Analyses               |  2 | UserId             | integer                  | NO       | NO       |               |
+| Analyses               |  3 | FileName           | character varying(200)   | NO       | NO       |               |
+| Analyses               |  4 | Language           | character varying(32)    | NO       | NO       |               |
+| Analyses               |  5 | OriginalCode       | text                     | NO       | NO       |               |
+| Analyses               |  6 | RefactoredCode     | text                     | YES      | NO       |               |
+| Analyses               |  7 | SourceHash         | character varying(64)    | NO       | NO       |               |
+| Analyses               |  8 | Status             | character varying(32)    | NO       | NO       |               |
+| Analyses               |  9 | SourceStatus       | character varying(32)    | NO       | NO       |               |
+| Analyses               | 10 | DiagnosticsJson    | jsonb                    | YES      | NO       |               |
+| Analyses               | 11 | LineCount          | integer                  | NO       | NO       |               |
+| Analyses               | 12 | DurationMs         | bigint                   | NO       | NO       |               |
+| Analyses               | 13 | CurrentBatch       | integer                  | NO       | NO       |               |
+| Analyses               | 14 | CleanupApplied     | boolean                  | NO       | NO       |               |
+| Analyses               | 15 | FollowUpFixCount   | integer                  | NO       | NO       |               |
+| Analyses               | 16 | UpdatedAtUtc       | timestamp with time zone | NO       | NO       |               |
+| Analyses               | 17 | CreatedAtUtc       | timestamp with time zone | NO       | NO       |               |
+| AuditLogs              |  1 | Id                 | integer                  | NO       | YES      |               |
+| AuditLogs              |  2 | UserId             | integer                  | YES      | NO       |               |
+| AuditLogs              |  3 | UserName           | character varying(254)   | YES      | NO       |               |
+| AuditLogs              |  4 | Action             | character varying(32)    | NO       | NO       |               |
+| AuditLogs              |  5 | EntityType         | character varying(64)    | YES      | NO       |               |
+| AuditLogs              |  6 | EntityId           | integer                  | YES      | NO       |               |
+| AuditLogs              |  7 | Success            | boolean                  | NO       | NO       |               |
+| AuditLogs              |  8 | Message            | character varying(500)   | YES      | NO       |               |
+| AuditLogs              |  9 | IpAddress          | character varying(64)    | YES      | NO       |               |
+| AuditLogs              | 10 | TraceId            | character varying(64)    | YES      | NO       |               |
+| AuditLogs              | 11 | CreatedAtUtc       | timestamp with time zone | NO       | NO       |               |
+| CodeSmells             |  1 | Id                 | integer                  | NO       | YES      |               |
+| CodeSmells             |  2 | AnalysisId         | integer                  | NO       | NO       |               |
+| CodeSmells             |  3 | RuleId             | character varying(16)    | NO       | NO       |               |
+| CodeSmells             |  4 | RuleName           | character varying(100)   | NO       | NO       |               |
+| CodeSmells             |  5 | Category           | character varying(32)    | NO       | NO       |               |
+| CodeSmells             |  6 | Severity           | character varying(16)    | NO       | NO       |               |
+| CodeSmells             |  7 | Description        | character varying(1000)  | NO       | NO       |               |
+| CodeSmells             |  8 | MessageArgsJson    | jsonb                    | NO       | NO       |               |
+| CodeSmells             |  9 | StartLine          | integer                  | NO       | NO       |               |
+| CodeSmells             | 10 | StartColumn        | integer                  | NO       | NO       |               |
+| CodeSmells             | 11 | EndLine            | integer                  | NO       | NO       |               |
+| CodeSmells             | 12 | EndColumn          | integer                  | NO       | NO       |               |
+| CodeSmells             | 13 | SpanStart          | integer                  | NO       | NO       |               |
+| CodeSmells             | 14 | SpanLength         | integer                  | NO       | NO       |               |
+| CodeSmells             | 15 | Snippet            | character varying(500)   | NO       | NO       |               |
+| CodeSmells             | 16 | IsAutoFixable      | boolean                  | NO       | NO       |               |
+| CodeSmells             | 17 | NotFixableReason   | character varying(64)    | YES      | NO       |               |
+| CodeSmells             | 18 | Status             | character varying(16)    | NO       | NO       |               |
+| CodeSmells             | 19 | CreatedAtUtc       | timestamp with time zone | NO       | NO       |               |
+| RefactoringSuggestions |  1 | Id                 | integer                  | NO       | YES      |               |
+| RefactoringSuggestions |  2 | CodeSmellId        | integer                  | NO       | NO       |               |
+| RefactoringSuggestions |  3 | Kind               | character varying(16)    | NO       | NO       |               |
+| RefactoringSuggestions |  4 | Description        | character varying(1000)  | NO       | NO       |               |
+| RefactoringSuggestions |  5 | OriginalSnippet    | character varying(500)   | YES      | NO       |               |
+| RefactoringSuggestions |  6 | SuggestedSnippet   | character varying(2000)  | YES      | NO       |               |
+| RefactoringSuggestions |  7 | AppliedStatus      | character varying(16)    | NO       | NO       |               |
+| RefactoringSuggestions |  8 | ValidationStatus   | character varying(16)    | NO       | NO       |               |
+| RefactoringSuggestions |  9 | FailureReason      | character varying(64)    | YES      | NO       |               |
+| RefactoringSuggestions | 10 | AppliedBatch       | integer                  | YES      | NO       |               |
+| RefactoringSuggestions | 11 | AppliedAtUtc       | timestamp with time zone | YES      | NO       |               |
+| RefactoringSuggestions | 12 | CreatedAtUtc       | timestamp with time zone | NO       | NO       |               |
+| Users                  |  1 | Id                 | integer                  | NO       | YES      |               |
+| Users                  |  2 | UserName           | character varying(50)    | NO       | NO       |               |
+| Users                  |  3 | NormalizedUserName | character varying(50)    | NO       | NO       |               |
+| Users                  |  4 | Email              | character varying(254)   | NO       | NO       |               |
+| Users                  |  5 | NormalizedEmail    | character varying(254)   | NO       | NO       |               |
+| Users                  |  6 | PasswordHash       | character varying(500)   | NO       | NO       |               |
+| Users                  |  7 | Role               | character varying(16)    | NO       | NO       |               |
+| Users                  |  8 | IsActive           | boolean                  | NO       | NO       |               |
+| Users                  |  9 | IsDemoAccount      | boolean                  | NO       | NO       |               |
+| Users                  | 10 | LastLoginAtUtc     | timestamp with time zone | YES      | NO       |               |
+| Users                  | 11 | CreatedAtUtc       | timestamp with time zone | NO       | NO       |               |
+| __EFMigrationsHistory  |  1 | MigrationId        | character varying(150)   | NO       | NO       |               |
+| __EFMigrationsHistory  |  2 | ProductVersion     | character varying(32)    | NO       | NO       |               |
++------------------------+----+--------------------+--------------------------+----------+----------+---------------+
+(72 satir)
+
+== CONSTRAINTS (p = primary key, f = foreign key, u = unique, c = check)
++------------------------+--------------------------------------------------+------+---------------------------------------------------------------------------------------------------------+
+|       table_name       |                 constraint_name                  | type |                                               definition                                                |
++------------------------+--------------------------------------------------+------+---------------------------------------------------------------------------------------------------------+
+| Analyses               | FK_Analyses_Users_UserId                         | f    | FOREIGN KEY ("UserId") REFERENCES "Users"("Id") ON DELETE RESTRICT                                      |
+| Analyses               | Analyses_CleanupApplied_not_null                 | n    | NOT NULL "CleanupApplied"                                                                               |
+| Analyses               | Analyses_CreatedAtUtc_not_null                   | n    | NOT NULL "CreatedAtUtc"                                                                                 |
+| Analyses               | Analyses_CurrentBatch_not_null                   | n    | NOT NULL "CurrentBatch"                                                                                 |
+| Analyses               | Analyses_DurationMs_not_null                     | n    | NOT NULL "DurationMs"                                                                                   |
+| Analyses               | Analyses_FileName_not_null                       | n    | NOT NULL "FileName"                                                                                     |
+| Analyses               | Analyses_FollowUpFixCount_not_null               | n    | NOT NULL "FollowUpFixCount"                                                                             |
+| Analyses               | Analyses_Id_not_null                             | n    | NOT NULL "Id"                                                                                           |
+| Analyses               | Analyses_Language_not_null                       | n    | NOT NULL "Language"                                                                                     |
+| Analyses               | Analyses_LineCount_not_null                      | n    | NOT NULL "LineCount"                                                                                    |
+| Analyses               | Analyses_OriginalCode_not_null                   | n    | NOT NULL "OriginalCode"                                                                                 |
+| Analyses               | Analyses_SourceHash_not_null                     | n    | NOT NULL "SourceHash"                                                                                   |
+| Analyses               | Analyses_SourceStatus_not_null                   | n    | NOT NULL "SourceStatus"                                                                                 |
+| Analyses               | Analyses_Status_not_null                         | n    | NOT NULL "Status"                                                                                       |
+| Analyses               | Analyses_UpdatedAtUtc_not_null                   | n    | NOT NULL "UpdatedAtUtc"                                                                                 |
+| Analyses               | Analyses_UserId_not_null                         | n    | NOT NULL "UserId"                                                                                       |
+| Analyses               | PK_Analyses                                      | p    | PRIMARY KEY ("Id")                                                                                      |
+| AuditLogs              | FK_AuditLogs_Users_UserId                        | f    | FOREIGN KEY ("UserId") REFERENCES "Users"("Id") ON DELETE SET NULL                                      |
+| AuditLogs              | AuditLogs_Action_not_null                        | n    | NOT NULL "Action"                                                                                       |
+| AuditLogs              | AuditLogs_CreatedAtUtc_not_null                  | n    | NOT NULL "CreatedAtUtc"                                                                                 |
+| AuditLogs              | AuditLogs_Id_not_null                            | n    | NOT NULL "Id"                                                                                           |
+| AuditLogs              | AuditLogs_Success_not_null                       | n    | NOT NULL "Success"                                                                                      |
+| AuditLogs              | PK_AuditLogs                                     | p    | PRIMARY KEY ("Id")                                                                                      |
+| CodeSmells             | FK_CodeSmells_Analyses_AnalysisId                | f    | FOREIGN KEY ("AnalysisId") REFERENCES "Analyses"("Id") ON DELETE CASCADE                                |
+| CodeSmells             | CodeSmells_AnalysisId_not_null                   | n    | NOT NULL "AnalysisId"                                                                                   |
+| CodeSmells             | CodeSmells_Category_not_null                     | n    | NOT NULL "Category"                                                                                     |
+| CodeSmells             | CodeSmells_CreatedAtUtc_not_null                 | n    | NOT NULL "CreatedAtUtc"                                                                                 |
+| CodeSmells             | CodeSmells_Description_not_null                  | n    | NOT NULL "Description"                                                                                  |
+| CodeSmells             | CodeSmells_EndColumn_not_null                    | n    | NOT NULL "EndColumn"                                                                                    |
+| CodeSmells             | CodeSmells_EndLine_not_null                      | n    | NOT NULL "EndLine"                                                                                      |
+| CodeSmells             | CodeSmells_Id_not_null                           | n    | NOT NULL "Id"                                                                                           |
+| CodeSmells             | CodeSmells_IsAutoFixable_not_null                | n    | NOT NULL "IsAutoFixable"                                                                                |
+| CodeSmells             | CodeSmells_MessageArgsJson_not_null              | n    | NOT NULL "MessageArgsJson"                                                                              |
+| CodeSmells             | CodeSmells_RuleId_not_null                       | n    | NOT NULL "RuleId"                                                                                       |
+| CodeSmells             | CodeSmells_RuleName_not_null                     | n    | NOT NULL "RuleName"                                                                                     |
+| CodeSmells             | CodeSmells_Severity_not_null                     | n    | NOT NULL "Severity"                                                                                     |
+| CodeSmells             | CodeSmells_Snippet_not_null                      | n    | NOT NULL "Snippet"                                                                                      |
+| CodeSmells             | CodeSmells_SpanLength_not_null                   | n    | NOT NULL "SpanLength"                                                                                   |
+| CodeSmells             | CodeSmells_SpanStart_not_null                    | n    | NOT NULL "SpanStart"                                                                                    |
+| CodeSmells             | CodeSmells_StartColumn_not_null                  | n    | NOT NULL "StartColumn"                                                                                  |
+| CodeSmells             | CodeSmells_StartLine_not_null                    | n    | NOT NULL "StartLine"                                                                                    |
+| CodeSmells             | CodeSmells_Status_not_null                       | n    | NOT NULL "Status"                                                                                       |
+| CodeSmells             | PK_CodeSmells                                    | p    | PRIMARY KEY ("Id")                                                                                      |
+| RefactoringSuggestions | FK_RefactoringSuggestions_CodeSmells_CodeSmellId | f    | FOREIGN KEY ("CodeSmellId") REFERENCES "CodeSmells"("Id") ON DELETE CASCADE                             |
+| RefactoringSuggestions | RefactoringSuggestions_AppliedStatus_not_null    | n    | NOT NULL "AppliedStatus"                                                                                |
+| RefactoringSuggestions | RefactoringSuggestions_CodeSmellId_not_null      | n    | NOT NULL "CodeSmellId"                                                                                  |
+| RefactoringSuggestions | RefactoringSuggestions_CreatedAtUtc_not_null     | n    | NOT NULL "CreatedAtUtc"                                                                                 |
+| RefactoringSuggestions | RefactoringSuggestions_Description_not_null      | n    | NOT NULL "Description"                                                                                  |
+| RefactoringSuggestions | RefactoringSuggestions_Id_not_null               | n    | NOT NULL "Id"                                                                                           |
+| RefactoringSuggestions | RefactoringSuggestions_Kind_not_null             | n    | NOT NULL "Kind"                                                                                         |
+| RefactoringSuggestions | RefactoringSuggestions_ValidationStatus_not_null | n    | NOT NULL "ValidationStatus"                                                                             |
+| RefactoringSuggestions | PK_RefactoringSuggestions                        | p    | PRIMARY KEY ("Id")                                                                                      |
+| Users                  | CK_Users_Role                                    | c    | CHECK ((("Role")::text = ANY ((ARRAY['User'::character varying, 'Admin'::character varying])::text[]))) |
+| Users                  | Users_CreatedAtUtc_not_null                      | n    | NOT NULL "CreatedAtUtc"                                                                                 |
+| Users                  | Users_Email_not_null                             | n    | NOT NULL "Email"                                                                                        |
+| Users                  | Users_Id_not_null                                | n    | NOT NULL "Id"                                                                                           |
+| Users                  | Users_IsActive_not_null                          | n    | NOT NULL "IsActive"                                                                                     |
+| Users                  | Users_IsDemoAccount_not_null                     | n    | NOT NULL "IsDemoAccount"                                                                                |
+| Users                  | Users_NormalizedEmail_not_null                   | n    | NOT NULL "NormalizedEmail"                                                                              |
+| Users                  | Users_NormalizedUserName_not_null                | n    | NOT NULL "NormalizedUserName"                                                                           |
+| Users                  | Users_PasswordHash_not_null                      | n    | NOT NULL "PasswordHash"                                                                                 |
+| Users                  | Users_Role_not_null                              | n    | NOT NULL "Role"                                                                                         |
+| Users                  | Users_UserName_not_null                          | n    | NOT NULL "UserName"                                                                                     |
+| Users                  | PK_Users                                         | p    | PRIMARY KEY ("Id")                                                                                      |
+| __EFMigrationsHistory  | __EFMigrationsHistory_MigrationId_not_null       | n    | NOT NULL "MigrationId"                                                                                  |
+| __EFMigrationsHistory  | __EFMigrationsHistory_ProductVersion_not_null    | n    | NOT NULL "ProductVersion"                                                                               |
+| __EFMigrationsHistory  | PK___EFMigrationsHistory                         | p    | PRIMARY KEY ("MigrationId")                                                                             |
++------------------------+--------------------------------------------------+------+---------------------------------------------------------------------------------------------------------+
+(67 satir)
+
+== INDEXES
++------------------------+------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|       table_name       |                      index_name                      |                                                                            definition                                                                             |
++------------------------+------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Analyses               | IX_Analyses_UserId_CreatedAtUtc                      | CREATE INDEX "IX_Analyses_UserId_CreatedAtUtc" ON public."Analyses" USING btree ("UserId", "CreatedAtUtc")                                                        |
+| Analyses               | PK_Analyses                                          | CREATE UNIQUE INDEX "PK_Analyses" ON public."Analyses" USING btree ("Id")                                                                                         |
+| AuditLogs              | IX_AuditLogs_Action                                  | CREATE INDEX "IX_AuditLogs_Action" ON public."AuditLogs" USING btree ("Action")                                                                                   |
+| AuditLogs              | IX_AuditLogs_CreatedAtUtc                            | CREATE INDEX "IX_AuditLogs_CreatedAtUtc" ON public."AuditLogs" USING btree ("CreatedAtUtc")                                                                       |
+| AuditLogs              | IX_AuditLogs_UserId                                  | CREATE INDEX "IX_AuditLogs_UserId" ON public."AuditLogs" USING btree ("UserId")                                                                                   |
+| AuditLogs              | PK_AuditLogs                                         | CREATE UNIQUE INDEX "PK_AuditLogs" ON public."AuditLogs" USING btree ("Id")                                                                                       |
+| CodeSmells             | IX_CodeSmells_AnalysisId_RuleId_SpanStart_SpanLength | CREATE UNIQUE INDEX "IX_CodeSmells_AnalysisId_RuleId_SpanStart_SpanLength" ON public."CodeSmells" USING btree ("AnalysisId", "RuleId", "SpanStart", "SpanLength") |
+| CodeSmells             | PK_CodeSmells                                        | CREATE UNIQUE INDEX "PK_CodeSmells" ON public."CodeSmells" USING btree ("Id")                                                                                     |
+| RefactoringSuggestions | IX_RefactoringSuggestions_CodeSmellId                | CREATE INDEX "IX_RefactoringSuggestions_CodeSmellId" ON public."RefactoringSuggestions" USING btree ("CodeSmellId")                                               |
+| RefactoringSuggestions | PK_RefactoringSuggestions                            | CREATE UNIQUE INDEX "PK_RefactoringSuggestions" ON public."RefactoringSuggestions" USING btree ("Id")                                                             |
+| Users                  | IX_Users_NormalizedEmail                             | CREATE UNIQUE INDEX "IX_Users_NormalizedEmail" ON public."Users" USING btree ("NormalizedEmail")                                                                  |
+| Users                  | IX_Users_NormalizedUserName                          | CREATE UNIQUE INDEX "IX_Users_NormalizedUserName" ON public."Users" USING btree ("NormalizedUserName")                                                            |
+| Users                  | PK_Users                                             | CREATE UNIQUE INDEX "PK_Users" ON public."Users" USING btree ("Id")                                                                                               |
+| __EFMigrationsHistory  | PK___EFMigrationsHistory                             | CREATE UNIQUE INDEX "PK___EFMigrationsHistory" ON public."__EFMigrationsHistory" USING btree ("MigrationId")                                                      |
++------------------------+------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+(14 satir)
+
+== TABLE PRIVILEGES OF THE RUNTIME ROLE
++------------------------+--------------------------------+
+|       table_name       |           privileges           |
++------------------------+--------------------------------+
+| Analyses               | DELETE, INSERT, SELECT, UPDATE |
+| AuditLogs              | DELETE, INSERT, SELECT, UPDATE |
+| CodeSmells             | DELETE, INSERT, SELECT, UPDATE |
+| RefactoringSuggestions | DELETE, INSERT, SELECT, UPDATE |
+| Users                  | DELETE, INSERT, SELECT, UPDATE |
+| __EFMigrationsHistory  | DELETE, INSERT, SELECT, UPDATE |
++------------------------+--------------------------------+
+(6 satir)
+
+== APPLIED MIGRATIONS
++------------------------------+----------------+
+|         MigrationId          | ProductVersion |
++------------------------------+----------------+
+| 20261213010107_InitialCreate | 10.0.16        |
++------------------------------+----------------+
+(1 satir)
+

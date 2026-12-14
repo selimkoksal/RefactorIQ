@@ -1,0 +1,42 @@
+flowchart TD
+    S(("●")) --> A["Load the owned analysis, check ExpectedVersion"]
+    A --> B{"SourceStatus Valid?"}
+    B -- no --> E1["409 refactoring.unavailable"]
+    B -- yes --> C["Build the context from OriginalCode"]
+    C --> D["FindCandidates - deterministic order"]
+    D --> F{"Any selected safe candidate?"}
+    F -- no --> V
+    F -- yes --> G["Take next candidate, innermost first"]
+    G --> H{"IsMatch and Evaluate on the fresh
+    semantic model: FixSafety.Safe?"}
+    H -- no --> R1["Record Rejected / NotApplicable with reason code"]
+    H -- yes --> I["CreateEdit, capture meaning before, apply the edit"]
+    I --> J{"Structural round trip, semantic comparison
+    and compiler check all pass?"}
+    J -- no --> R2["Roll back this step, record the reason code"]
+    J -- yes --> K["Keep the new tree, record Applied"]
+    R1 --> L{"More candidates in this pass?"}
+    R2 --> L
+    K --> L
+    L -- yes --> G
+    L -- no --> M{"Mode all, something applied
+    and pass < MaxFixedPointPasses?"}
+    M -- yes --> D
+    M -- no --> V["Final validation of the whole file"]
+    V --> W{"Syntax and compilation valid?"}
+    W -- no --> X["Return the original code, all fixes rejected"]
+    W -- yes --> Y{"Preview or apply?"}
+    Y -- preview --> P1["200 - diff, fix list, Version, PreviewHash"]
+    Y -- apply --> N{"PreviewHash matches?"}
+    N -- no --> E2["409 refactoring.stale_preview"]
+    N -- yes --> O["Independent validation by ICodeValidator"]
+    O --> Q["RecordFixes, SaveChangesAsync - xmin check"]
+    Q --> T{"Row changed meanwhile?"}
+    T -- yes --> E3["409 concurrency.conflict"]
+    T -- no --> U["Audit RefactoringApplied, 200 - RefactoringResultDto"]
+    X --> Y
+    P1 --> Z((("◉")))
+    U --> Z
+    E1 --> Z
+    E2 --> Z
+    E3 --> Z

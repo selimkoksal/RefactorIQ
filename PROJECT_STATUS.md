@@ -17,6 +17,7 @@ Single source of truth for where the project stands. Updated at the end of every
 | 5 | Independent review by nine specialised reviewers, each finding re-checked by a separate skeptic, verified fixes, re-test | Done |
 | 6 | README, Turkish documentation, diagrams, Q&A, demo script, PowerPoint, final report | Done |
 | 7 | Rule extension: RF008–RF012 with automatic fixes, `CodeEdit`, demo sample, tests, translations, documents | Done |
+| 8 | Academic Software Requirements Specification (English) in `Documentation/SRS/`, generated from the real code, database catalogue and evidence | Done |
 
 ## Completed tasks
 
@@ -39,8 +40,11 @@ Single source of truth for where the project stands. Updated at the end of every
 - **6** Turkish `README.md`; 22 Turkish documents in `Documentation/` (`00_START_HERE` ... `21_DELIVERY_CHECKLIST`), written from the real code and then fact-checked against the source by independent agents (41 small inaccuracies corrected; the remaining reviewer remarks were simplifications, not errors); seven Mermaid diagrams with PNG/SVG exports; `Documentation/RefactorIQ_Sunum.pptx` (17 slides + 7 backup slides, Turkish speaker notes, opened in PowerPoint and inspected slide by slide; the test numbers on the slides are read from the evidence folder by the generator); 18 screenshots re-taken from the current build; `13_TEST_REPORT.md` generated from the final evidence folder.
 - **7** (2026-12-14) Five new rules, each an independent class registered with one `AddRefactoringRule<T>()` line: RF008 `UnusedLocalVariableRule`, RF009 `RedundantElseRule`, RF010 `RedundantCastRule`, RF011 `UnusedUsingDirectiveRule`, RF012 `RedundantParenthesesRule`. The engine was extended, not rewritten: `IRefactoringRule.CreateEdit` returns a `CodeEdit` (`Substitute`, `SubstituteKeeping`, `Unfold`, `Remove`), `FixableRuleBase` holds the shared detection loop and `RefactoringRuleBase` stays for one-node-to-one-node rules. Analyzer, Business, DataAccess, Data, controllers, schema and React components did not change; the rule catalogue, analyzer page, preview and dashboard pick the rules up from the API. Added: EN/TR texts for the rules and six new reason codes, `Samples/AdvancedRefactoringExample.cs` (16 findings, 13 fixed, 3 reported with a reason), five rule test classes, `RuleInteractionTests`, one Playwright scenario, `Documentation/22_ADVANCED_RULES.md`. Expectations of four existing tests changed only where a new rule legitimately acts on the old sample text (redundant parentheses now removed; rule and sample counts); no check was weakened.
 
+- **8** (2026-12-14) `Documentation/SRS/RefactorIQ_SRS.docx`, `.pdf` and `.md`: 15 sections and 4 appendices, 69 functional and 35 non-functional requirements, 18 use cases, 22 diagrams (`Diagrams/`, Mermaid sources + one generated use case diagram), 30 screenshots of the running application (`Screenshots/`, taken by `RefactorIQ.Presentation/e2e/screenshots/srs.shots.ts` against the test database), 69 captioned tables, a traceability matrix checked by the generator (`Sources/consistency-report.txt`: 94 Verified, 2 Partially Verified, 8 Manually Verified, 0 Not Verified). Word reports 176 pages, 0 field errors; the PDF has 176 pages. Produced by `Scripts/GenerateSrs.ps1` (`Scripts/DocTools/srs/`); the database section comes from catalogue queries (`Scripts/sql/30-schema-metadata.sql`), not from pgAdmin. No application source code was changed; the test figures are those of `Evidence/20261214-083558` (no new full test run). `Documentation/diagrams/02-class-analysis-engine` was corrected to 12 detectors / 8 rules.
+
 ## Remaining tasks
 
+- For the student: fill in **Student ID** and **Instructor** on the cover and in the document information table of the SRS (`meta` in `Documentation/SRS/Sources/content.js`, then `Scripts/GenerateSrs.ps1 -SkipDiagrams`), or directly in the Word file.
 - For the student: add name and student number to the cover slide; rehearse with `Documentation/00_START_HERE.md`.
 - None for the implementation. (The throw-away accounts of the manual verification were deleted on 2026-12-13 at the user's request - see "Final delivery audit" below.)
 
@@ -75,6 +79,8 @@ Resolved package versions: EF Core 10.0.16 · Npgsql.EntityFrameworkCore.Postgre
 - The tool reports its own code too (2 Long Method, 8 Long Parameter List findings).
 The same list, with explanations, is in `docs/ARCHITECTURE.md` §7.
 - RF008–RF012 are deliberately conservative; reported but not fixed: an unused local whose initializer calls something, a `using` declaration, a ref local; an `else if` chain or an else whose names would clash after unfolding; a cast that copies a struct before a member call; a `global using`; any of them with a comment or directive on the affected lines. RF011 reports nothing when the file does not compile on its own. Full list: `Documentation/22_ADVANCED_RULES.md` §12.
+
+- `Scripts/DocTools/srs/Export-SrsPdf.ps1`: Word's PDF export depends on the Windows print spooler. While the default printer (a network printer) was unreachable the export did not return; the script therefore probes the spooler first and, without an answer, only updates the document and exits with code 2. Later runs on the same day exported normally.
 
 ## Technical risks
 

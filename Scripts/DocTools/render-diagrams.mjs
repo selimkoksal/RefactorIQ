@@ -1,5 +1,5 @@
 // Renders every Documentation/diagrams/*.mmd file to SVG and PNG with Mermaid in the locally installed Chrome.
-// Usage: node render-diagrams.mjs [png scale]
+// Usage: node render-diagrams.mjs [png scale] [folder relative to the repository, default Documentation/diagrams]
 // Mermaid comes from this folder's node_modules; Playwright is the copy the front end already uses for its
 // end-to-end tests, so no second browser driver is installed. Nothing is downloaded while rendering.
 import { createRequire } from 'node:module';
@@ -7,7 +7,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
-const folder = path.join(root, 'Documentation', 'diagrams');
+const folder = process.argv[3] ? path.resolve(root, process.argv[3]) : path.join(root, 'Documentation', 'diagrams');
 const scale = Number(process.argv[2] ?? 1.5);
 
 const requireFromFrontend = createRequire(path.join(root, 'RefactorIQ.Presentation', 'package.json'));

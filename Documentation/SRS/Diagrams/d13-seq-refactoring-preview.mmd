@@ -1,0 +1,48 @@
+sequenceDiagram
+    autonumber
+    participant SPA as React SPA
+    participant Ctl as RefactoringController
+    participant Svc as RefactoringService
+    participant Own as OwnedAnalysisReader
+    participant Run as AnalysisRunner
+    participant Eng as CSharpRefactoringEngine
+    participant Rule as IRefactoringRule
+    participant Ver as SemanticSafetyVerifier
+    participant Val as CSharpCodeValidator
+    participant DB as PostgreSQL
+
+    Note over SPA,DB: Preview - nothing is written to the database
+    SPA->>Ctl: POST /api/analyses/{id}/refactor/preview
+    Ctl->>Svc: PreviewAsync(analysisId, request, cancellationToken)
+    Svc->>Own: GetAsync(id, cancellationToken)
+    Own->>DB: IAnalysisRepository.GetOwnedWithDetailsAsync(id, userId)
+    Own-->>Svc: Analysis - a foreign or unknown id gives 404
+    Note over Svc: EnsureVersion, required false
+    Note over Svc: SourceStatus not Valid gives 409 refactoring.unavailable
+    Svc->>Run: RunAsync - refactorer.Refactor(request, token)
+    Run->>Eng: Refactor(request, cancellationToken)
+    Note over Eng: the input is always OriginalCode
+    loop pass 1..MaxFixedPointPasses - mode all only
+        Note over Eng: FindCandidates - fixed order
+        loop ApplyStep - each candidate, innermost first
+            Eng->>Rule: IsMatch(node)
+            Eng->>Rule: Evaluate(node, context.Model, cancellationToken)
+            Rule-->>Eng: FixDecision
+            opt FixSafety.Safe
+                Eng->>Rule: CreateEdit(node, model)
+                Eng->>Ver: Capture(valueNodes, preserved, model) - meaning before
+                Note over Eng: ApplyEdit, WithRoot - new tree, fresh semantic model
+                Note over Eng: ValidateStep 1 - structural round trip
+                Eng->>Ver: ValidateStep 2 - Capture on the new nodes, Matches
+                Note over Eng: ValidateStep 3 - no new compiler error
+            end
+            Note over Eng,Rule: passed - keep the new context
+            Note over Eng,Rule: failed - keep the old context, record the reason code
+        end
+    end
+    Eng->>Val: Validate(context) - final gate on the whole file
+    Eng-->>Run: RefactoringOutcome
+    Run-->>Svc: RefactoringOutcome
+    Note over Svc: SourceText.Hash(id, version, refactored source)
+    Svc-->>Ctl: RefactoringPreviewDto - Version, PreviewHash
+    Ctl-->>SPA: 200 OK - diff, fix list, validation report

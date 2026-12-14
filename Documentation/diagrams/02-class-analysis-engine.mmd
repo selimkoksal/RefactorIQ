@@ -134,8 +134,8 @@ classDiagram
     ICodeRefactorer <|.. CSharpRefactoringEngine
     ICodeValidator <|.. CSharpCodeValidator
 
-    CSharpCodeAnalyzer o-- "7" ICodeSmellDetector : IEnumerable
-    CSharpRefactoringEngine o-- "3" IRefactoringRule : IEnumerable
+    CSharpCodeAnalyzer o-- "12" ICodeSmellDetector : IEnumerable
+    CSharpRefactoringEngine o-- "8" IRefactoringRule : IEnumerable
     CSharpCodeAnalyzer --> CSharpAnalysisContextFactory
     CSharpRefactoringEngine --> CSharpAnalysisContextFactory
     CSharpCodeValidator --> CSharpAnalysisContextFactory

@@ -1,0 +1,48 @@
+sequenceDiagram
+    autonumber
+    actor User as Registered User
+    participant SPA as React SPA
+    participant Ctl as AnalysesController
+    participant Svc as AnalysisHistoryService
+    participant Own as OwnedAnalysisReader
+    participant Repo as AnalysisRepository
+    participant UoW as UnitOfWork
+    participant Aud as AuditLogService
+    participant DB as PostgreSQL
+
+    Note over User,DB: A - List and search
+    User->>SPA: open History, type a file name
+    SPA->>Ctl: GET /api/analyses?page=1&pageSize=20&search=...
+    Ctl->>Svc: GetPageAsync(query, cancellationToken)
+    Svc->>Repo: GetSummariesAsync(currentUser.RequireUserId(), query, cancellationToken)
+    Repo->>DB: SELECT ... WHERE UserId = current user ORDER BY CreatedAtUtc DESC
+    Repo-->>Svc: PagedResult of AnalysisSummaryDto
+    Ctl-->>SPA: 200 OK
+
+    Note over User,DB: B - Open a stored analysis
+    User->>SPA: select a row
+    SPA->>Ctl: GET /api/analyses/{id}
+    Ctl->>Svc: GetAsync(id, cancellationToken)
+    Svc->>Own: GetAsync(id, cancellationToken)
+    Own->>Repo: GetOwnedWithDetailsAsync(id, userId, cancellationToken)
+    alt not found or owned by another user
+        opt the id exists for another user
+            Own->>Aud: WriteAsync(UnauthorizedAccess)
+        end
+        Own-->>SPA: 404 analysis.not_found
+    else owned
+        Note over Svc: AnalysisMapper.ToDetail
+        Ctl-->>SPA: 200 OK - AnalysisDetailDto
+    end
+
+    Note over User,DB: C - Delete
+    User->>SPA: Delete, confirm
+    SPA->>Ctl: DELETE /api/analyses/{id}?version=...
+    Ctl->>Svc: DeleteAsync(id, expectedVersion, cancellationToken)
+    Svc->>Own: GetAsync(id, cancellationToken)
+    Note over Svc: EnsureVersion, required true
+    Svc->>Repo: Remove(analysis)
+    Svc->>UoW: SaveChangesAsync(cancellationToken)
+    UoW->>DB: DELETE Analyses - findings and suggestions cascade
+    Svc->>Aud: WriteAsync(AnalysisDeleted)
+    Ctl-->>SPA: 204 No Content

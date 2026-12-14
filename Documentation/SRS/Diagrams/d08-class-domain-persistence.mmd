@@ -1,0 +1,122 @@
+classDiagram
+    direction LR
+    class BaseEntity {
+        <<abstract>>
+        +int Id
+        +DateTime CreatedAtUtc
+    }
+    class User {
+        +string UserName
+        +string NormalizedUserName
+        +string Email
+        +string NormalizedEmail
+        +string PasswordHash
+        +UserRole Role
+        +bool IsActive
+        +bool IsDemoAccount
+        +DateTime? LastLoginAtUtc
+    }
+    class Analysis {
+        +int UserId
+        +string FileName
+        +string Language
+        +string OriginalCode
+        +string? RefactoredCode
+        +string SourceHash
+        +AnalysisStatus Status
+        +SourceStatus SourceStatus
+        +string? DiagnosticsJson
+        +int LineCount
+        +long DurationMs
+        +int CurrentBatch
+        +bool CleanupApplied
+        +int FollowUpFixCount
+        +DateTime UpdatedAtUtc
+        +uint Version
+    }
+    class CodeSmell {
+        +int AnalysisId
+        +string RuleId
+        +string RuleName
+        +RuleCategory Category
+        +Severity Severity
+        +string Description
+        +int StartLine
+        +int SpanStart
+        +int SpanLength
+        +string Snippet
+        +bool IsAutoFixable
+        +string? NotFixableReason
+        +SmellStatus Status
+    }
+    class RefactoringSuggestion {
+        +int CodeSmellId
+        +SuggestionKind Kind
+        +string Description
+        +string? OriginalSnippet
+        +string? SuggestedSnippet
+        +RefactoringStatus AppliedStatus
+        +ValidationStatus ValidationStatus
+        +string? FailureReason
+        +int? AppliedBatch
+        +DateTime? AppliedAtUtc
+    }
+    class AuditLog {
+        +int? UserId
+        +string? UserName
+        +AuditAction Action
+        +string? EntityType
+        +int? EntityId
+        +bool Success
+        +string? Message
+        +string? IpAddress
+        +string? TraceId
+    }
+    class RefactorDbContext {
+        +DbSet~User~ Users
+        +DbSet~Analysis~ Analyses
+        +DbSet~CodeSmell~ CodeSmells
+        +DbSet~RefactoringSuggestion~ RefactoringSuggestions
+        +DbSet~AuditLog~ AuditLogs
+    }
+    class IGenericRepository~TEntity~ {
+        <<interface>>
+        +GetByIdAsync(id, cancellationToken)
+        +ListAsync(predicate, cancellationToken)
+        +AnyAsync(predicate, cancellationToken)
+        +CountAsync(predicate, cancellationToken)
+        +Add(entity)
+        +Update(entity)
+        +Remove(entity)
+    }
+    class IAuditLogRepository {
+        <<interface>>
+        +AppendAsync(entry, cancellationToken)
+        +GetPageAsync(query, cancellationToken)
+    }
+    class IUnitOfWork {
+        <<interface>>
+        +SaveChangesAsync(cancellationToken)
+    }
+    class GenericRepository~TEntity~
+    class AuditLogRepository
+    class UnitOfWork
+
+    BaseEntity <|-- User
+    BaseEntity <|-- Analysis
+    BaseEntity <|-- CodeSmell
+    BaseEntity <|-- RefactoringSuggestion
+    BaseEntity <|-- AuditLog
+    User "1" o-- "0..*" Analysis : Analyses
+    User "0..1" o-- "0..*" AuditLog : AuditLogs
+    Analysis "1" *-- "0..*" CodeSmell : CodeSmells
+    CodeSmell "1" *-- "0..*" RefactoringSuggestion : Suggestions
+    IGenericRepository <|.. GenericRepository
+    IAuditLogRepository <|.. AuditLogRepository
+    IUnitOfWork <|.. UnitOfWork
+    IGenericRepository ..> BaseEntity : TEntity
+    GenericRepository --> RefactorDbContext
+    UnitOfWork --> RefactorDbContext
+    AuditLogRepository ..> RefactorDbContext : IDbContextFactory
+    RefactorDbContext ..> User
+    RefactorDbContext ..> AuditLog

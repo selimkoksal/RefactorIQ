@@ -1,0 +1,51 @@
+%%{init: {"flowchart": {"wrappingWidth": 420}}}%%
+flowchart TB
+    Browser(["Web browser"])
+
+    subgraph View["Presentation layer"]
+        Presentation["`**RefactorIQ.Presentation**
+        React 19, TypeScript, Monaco Editor`"]
+        WebApi["`**RefactorIQ.WebApi**
+        Controllers, JWT, Program.cs - composition root`"]
+    end
+
+    Business["`**RefactorIQ.Business**
+    Use-case services, ILanguageRegistry`"]
+    DataAccess["`**RefactorIQ.DataAccess**
+    Repositories, IUnitOfWork`"]
+    Data["`**RefactorIQ.Data**
+    RefactorDbContext, configurations, migrations`"]
+    Postgres[("`PostgreSQL 18
+    localhost 5433`")]
+
+    CSharp["`**RefactorIQ.Languages.CSharp**
+    Detectors, rules, engine, validator`"]
+    Roslyn{{"Microsoft Roslyn"}}
+
+    Common["`**RefactorIQ.Common**
+    Entities, DTOs, enums, errors, options
+    Analysis contracts - ILanguageProvider, ICodeAnalyzer,
+    ICodeRefactorer, ICodeValidator`"]
+
+    Tests["`**RefactorIQ.Tests**
+    Unit, Integration, Architecture`"]
+
+    Browser -. "uses" .-> Presentation
+    Presentation -. "HTTP + JSON" .-> WebApi
+    WebApi --> Business
+    WebApi -- "AddCSharpLanguage" --> CSharp
+    WebApi -- "AddDataAccess" --> DataAccess
+    WebApi -- "AddRefactorIqData" --> Data
+    Business --> DataAccess
+    DataAccess --> Data
+    Data -. "EF Core + Npgsql, SQL" .-> Postgres
+    Business -. "run time only: ILanguageProvider - no project reference" .-> CSharp
+    CSharp -- "NuGet package" --> Roslyn
+
+    WebApi --> Common
+    Business --> Common
+    DataAccess --> Common
+    Data --> Common
+    CSharp --> Common
+
+    Tests -- "WebApi and, transitively, all projects" --> WebApi

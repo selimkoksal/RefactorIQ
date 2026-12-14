@@ -1,0 +1,36 @@
+flowchart LR
+    subgraph PC["«device» Developer workstation - Windows 10/11 x64, loopback only"]
+        subgraph Browser["«execution environment» Web browser - Chrome / Edge"]
+            SPA["`«artifact»
+            React SPA bundle
+            index.html, JS, CSS, Monaco workers`"]
+        end
+        subgraph Runtime["«execution environment» .NET 10 runtime - Kestrel, http://localhost:5080"]
+            API["`«artifact»
+            RefactorIQ.WebApi.dll
+            with Business, DataAccess, Data, Common,
+            Languages.CSharp, Roslyn assemblies`"]
+            WWW["`«artifact»
+            wwwroot - built SPA,
+            served as static files`"]
+        end
+        subgraph PG["«execution environment» PostgreSQL 18 cluster - localhost:5433, scram-sha-256"]
+            DB1[("«database» refactoriq")]
+            DB2[("«database» refactoriq_test")]
+        end
+        Secrets["`«artifact»
+        .NET User Secrets
+        connection strings, JWT signing key, seed passwords`"]
+        Scripts["`«artifact»
+        Scripts - Setup.ps1, Start.ps1,
+        Stop.ps1, Test.ps1`"]
+    end
+
+    SPA -- "HTTP/1.1 JSON, Authorization: Bearer" --> API
+    WWW -. "downloaded once by the browser" .-> SPA
+    API -- "TCP 5433, role refactoriq_app - DML only" --> DB1
+    API -. "--migrate mode, role refactoriq_migrator" .-> DB1
+    API -. "reads at start-up" .-> Secrets
+    Scripts -. "start / stop" .-> Runtime
+    Scripts -. "start / stop" .-> PG
+    Scripts -. "integration and E2E tests, role refactoriq_test" .-> DB2
