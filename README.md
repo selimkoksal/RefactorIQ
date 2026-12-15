@@ -300,6 +300,4 @@ Ayrıntı: [Documentation/09_SECURITY.md](Documentation/09_SECURITY.md).
 
 Bu depo bir üniversite yazılım mühendisliği dersi için hazırlanmış akademik bir çalışmadır; depoda ayrı bir lisans dosyası yoktur. Kullanılan üçüncü taraf paketler kendi lisanslarına tabidir. Uygulama hiçbir yapay zekâ / LLM servisi, bulut servisi veya ücretli servis kullanmaz; analiz tümüyle yerelde, Roslyn ile yapılır.
 
-## Hocaya nasıl anlatırım?
 
-"RefactorIQ, C# kodunu çalıştırmadan Roslyn ile analiz eden ve on iki kod kokusunu tespit edip sekizini güvenli biçimde düzelten katmanlı bir web uygulamasıdır. Referanslar tek yönlüdür: Common, Data, DataAccess, Business ve en dışta WebApi; Roslyn ise yalnızca Languages.CSharp projesindedir ve iş katmanı onu `ILanguageProvider` arayüzü üzerinden tanır. Veriler EF Core Code First ile PostgreSQL'de tutulur; uygulama şemayı değiştiremeyen bir rolle bağlanır, migration'ları ayrı bir rol uygular. Düzeltmeler için eşdeğerlik kanıtı iddia etmiyoruz: her adım ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmıştır; doğrulanamayan düzeltme uygulanmaz. Tek komutla kurulur (`Scripts\Setup.ps1`), tek komutla çalışır (`Scripts\Start.ps1`) ve tek komutla test edilir (`Scripts\Test.ps1`)."
