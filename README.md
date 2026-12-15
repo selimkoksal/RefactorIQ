@@ -4,7 +4,7 @@ C# kaynak kodunu Microsoft Roslyn ile statik olarak analiz eden, kod kokuların�
 
 ## Bu doküman ne işe yarar?
 
-Depoyu ilk kez açan kişinin (özellikle dersin hocasının) projeyi beş dakikada tanıması, kurması, çalıştırması ve test etmesi için yazılmıştır. Ayrıntılı anlatım `Documentation/` klasöründeki Türkçe dokümanlardadır; bu dosya onlara yönlendiren bir giriş kapısıdır.
+Depoyu ilk kez açan kişinin projeyi beş dakikada tanıması, kurması, çalıştırması ve test etmesi için yazılmıştır. Ayrıntılı anlatım `Documentation/` klasöründeki Türkçe dokümanlardadır; bu dosya onlara yönlendiren bir giriş kapısıdır.
 
 ## Proje tanımı
 
