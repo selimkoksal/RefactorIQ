@@ -18,9 +18,9 @@ Software Engineering
 
 | Student Name | Selim Bahadır Köksal |
 
-| Student ID | [TO BE PROVIDED] |
+| Student ID | 22096566 |
 
-| Instructor | [TO BE PROVIDED] |
+| Instructor | Naim Ölçer |
 
 | Document Version | 1.0 |
 
@@ -38,8 +38,8 @@ Software Engineering
 | Date of issue | 14 December 2026 |
 | Status | Released for academic evaluation |
 | Author | Selim Bahadır Köksal |
-| Student ID | [TO BE PROVIDED] |
-| Instructor | [TO BE PROVIDED] |
+| Student ID | 22096566 |
+| Instructor | Naim Ölçer |
 | Institution | Başkent University, Department of Computer Engineering |
 | Course | Software Engineering |
 | Academic year | 2026–2027 |
@@ -47,8 +47,6 @@ Software Engineering
 | Verification evidence | Evidence/20261214-083558 — test run of 2026-12-14 08:37:42, 616 automated tests, all passed |
 | Structure and wording | Organised after the guidance of ISO/IEC/IEEE 29148:2018 and IEEE Std 830-1998. The document follows their recommended content; no formal certificate of conformance is claimed. |
 | Language | English |
-
-Two fields of the cover page, **Student ID** and **Instructor**, could not be taken from the project sources and are marked `[TO BE PROVIDED]`. They are to be completed by the author before submission.
 
 # Revision History
 

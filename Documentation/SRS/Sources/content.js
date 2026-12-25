@@ -23,8 +23,8 @@ module.exports = function buildContent(c) {
     ['Date of issue', DATE],
     ['Status', 'Released for academic evaluation'],
     ['Author', 'Selim Bahadır Köksal'],
-    ['Student ID', '[TO BE PROVIDED]'],
-    ['Instructor', '[TO BE PROVIDED]'],
+    ['Student ID', '22096566'],
+    ['Instructor', 'Naim Ölçer'],
     ['Institution', 'Başkent University, Department of Computer Engineering'],
     ['Course', 'Software Engineering'],
     ['Academic year', '2026–2027'],
@@ -33,7 +33,6 @@ module.exports = function buildContent(c) {
     ['Structure and wording', 'Organised after the guidance of ISO/IEC/IEEE 29148:2018 and IEEE Std 830-1998. The document follows their recommended content; no formal certificate of conformance is claimed.'],
     ['Language', 'English'],
   ], { widths: [28, 72], boldFirst: true });
-  c.p('Two fields of the cover page, **Student ID** and **Instructor**, could not be taken from the project sources and are marked `[TO BE PROVIDED]`. They are to be completed by the author before submission.');
 
   c.front('Revision History');
   c.table('revisions', 'Revision history', ['Version', 'Date', 'Author', 'Description of change'], [
@@ -320,15 +319,15 @@ module.exports = function buildContent(c) {
     date: 'December 2026',
     fields: [
       ['Student Name', 'Selim Bahadır Köksal'],
-      ['Student ID', '[TO BE PROVIDED]'],
-      ['Instructor', '[TO BE PROVIDED]'],
+      ['Student ID', '22096566'],
+      ['Instructor', 'Naim Ölçer'],
       ['Document Version', VERSION],
       ['Academic Year', '2026–2027'],
     ],
     cover: [
       '**BAŞKENT UNIVERSITY**  ', 'Department of Computer Engineering  ', 'Software Engineering', '',
       '# SOFTWARE REQUIREMENTS SPECIFICATION', '## RefactorIQ', '*Automated Source Code Analysis and Refactoring System*', '',
-      '| | |', '|---|---|', '| Student Name | Selim Bahadır Köksal |', '| Student ID | [TO BE PROVIDED] |', '| Instructor | [TO BE PROVIDED] |', `| Document Version | ${VERSION} |`, '| Academic Year | 2026–2027 |', '',
+      '| | |', '|---|---|', '| Student Name | Selim Bahadır Köksal |', '| Student ID | 22096566 |', '| Instructor | Naim Ölçer |', `| Document Version | ${VERSION} |`, '| Academic Year | 2026–2027 |', '',
     ],
   };
 };
