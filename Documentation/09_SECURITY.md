@@ -2,7 +2,7 @@
 
 ## Bu doküman ne işe yarar?
 
-RefactorIQ'daki her güvenlik kararını, kodda uygulandığı dosyayla birlikte anlatır: kullanıcının kim olduğunu kanıtlaması, neye izin verildiği, gönderilen kaynak kodun neden "güvenilmeyen girdi" sayıldığı, hataların ve logların neyi dışarı sızdırmadığı. Sınırlar da gizlenmeden yazılmıştır; hoca "peki şu durumda ne olur?" diye sorduğunda dürüst cevabı buradan verebilirsiniz.
+RefactorIQ'daki her güvenlik kararını, kodda uygulandığı dosyayla birlikte anlatır: kullanıcının kim olduğunu kanıtlaması, neye izin verildiği, gönderilen kaynak kodun neden "güvenilmeyen girdi" sayıldığı, hataların ve logların neyi dışarı sızdırmadığı. Sınırlar da gizlenmeden yazılmıştır.
 
 İlgili dokümanlar: uç noktalar ve hata kodları [15_API_REFERENCE.md](15_API_REFERENCE.md) · veritabanı ve roller [03_DATABASE.md](03_DATABASE.md) · düzeltmelerin güvenliği [08_REFACTORING.md](08_REFACTORING.md) · tüm bilinen sınırlar [18_KNOWN_LIMITATIONS.md](18_KNOWN_LIMITATIONS.md) · test sonuçları [13_TEST_REPORT.md](13_TEST_REPORT.md).
 
@@ -284,6 +284,6 @@ Uygulama çalışırken veritabanına şemayı değiştiremeyen bir rolle bağla
 | Gizli bilginin depoya girmesi | User Secrets + gizli bilgi taraması + yapılandırma testi | `Scripts/Test.ps1`, `RefactorIQ.Tests/Architecture/SourceRuleTests.cs` |
 | Uygulama hesabıyla şemayı bozma | Çalışma zamanı rolü yalnızca DML yapabilir | `Scripts/sql/02-main-database-privileges.sql` |
 
-## Hocaya nasıl anlatırım?
+## Özet
 
-"Güvenliği üç soruya böldüm: kimsin, iznin var mı, bu kayıt senin mi. Kimliği JWT kanıtlıyor; parolayı kendi algoritmamla değil çerçevenin `PasswordHasher<User>` sınıfıyla tuzlu özet olarak saklıyorum ve `Program.cs` içinde yayıncı, hedef kitle, süre ve imzayı doğruluyorum. İzin tarafında varsayılan politika her uç noktayı kapalı başlatıyor; sahipliği ise Business katmanındaki tek bir sınıf, `OwnedAnalysisReader`, denetliyor ve yabancı kimliğe 404 dönüp denemeyi denetim kaydına yazıyor — arayüzdeki rota korumaları yalnızca görünümdür. Kullanıcının kodu benim için güvenilmeyen veridir: boyut, iç içelik, süre ve eşzamanlılık sınırlarından geçer, Roslyn ile yalnızca ayrıştırılır, hiçbir zaman çalıştırılmaz. Sınırlarımı da biliyorum: token sunucuda iptal edilemiyor ve 60 dakika geçerli, giriş denemelerinde sınırlama yok, uygulama yalnızca localhost için tasarlandı."
+Güvenliği üç soruya böldüm: kimsin, iznin var mı, bu kayıt senin mi. Kimliği JWT kanıtlıyor; parolayı kendi algoritmamla değil çerçevenin `PasswordHasher<User>` sınıfıyla tuzlu özet olarak saklıyorum ve `Program.cs` içinde yayıncı, hedef kitle, süre ve imzayı doğruluyorum. İzin tarafında varsayılan politika her uç noktayı kapalı başlatıyor; sahipliği ise Business katmanındaki tek bir sınıf, `OwnedAnalysisReader`, denetliyor ve yabancı kimliğe 404 dönüp denemeyi denetim kaydına yazıyor — arayüzdeki rota korumaları yalnızca görünümdür. Kullanıcının kodu benim için güvenilmeyen veridir: boyut, iç içelik, süre ve eşzamanlılık sınırlarından geçer, Roslyn ile yalnızca ayrıştırılır, hiçbir zaman çalıştırılmaz. Sınırlarımı da biliyorum: token sunucuda iptal edilemiyor ve 60 dakika geçerli, giriş denemelerinde sınırlama yok, uygulama yalnızca localhost için tasarlandı.

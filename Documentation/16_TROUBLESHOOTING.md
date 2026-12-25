@@ -2,7 +2,7 @@
 
 ## Bu doküman ne işe yarar?
 
-Kurulumda, başlatmada, kullanımda ya da testlerde karşılaşılabilecek sorunları **belirti → neden → çözüm** sırasıyla listeler. Buradaki iletiler betiklerin (`Scripts\*.ps1`, `Start.cmd`, `Stop.cmd`) ve kodun ürettiği gerçek iletilerdir; ekranda gördüğünüz İngilizce satırı aşağıdaki tablolarda arayabilirsiniz. Sunum günü hızlı kurtarma adımları için: [12_DEMO_SCRIPT.md](12_DEMO_SCRIPT.md), 4. bölüm.
+Kurulumda, başlatmada, kullanımda ya da testlerde karşılaşılabilecek sorunları **belirti → neden → çözüm** sırasıyla listeler. Buradaki iletiler betiklerin (`Scripts\*.ps1`, `Start.cmd`, `Stop.cmd`) ve kodun ürettiği gerçek iletilerdir; ekranda gördüğünüz İngilizce satırı aşağıdaki tablolarda arayabilirsiniz.
 
 İki temel kural:
 
@@ -47,7 +47,7 @@ Setup tekrar çalıştırılabilir (idempotent): var olan küme, veriler ve gizl
 | `The RefactorIQ PostgreSQL cluster does not exist. Run Scripts\Setup.ps1 first.` | `pgdata\PG_VERSION` yok | `Scripts\Setup.ps1` |
 | `Port 5080 is used by another program. Close it (or run Scripts\Stop.ps1 if it is an older RefactorIQ instance).` | 5080 portunu başka bir süreç dinliyor | Önce `Stop.cmd`. Hâlâ doluysa portu tutan programı bulun (aşağıdaki komut) ve onu **kendiniz** kapatın. |
 | `Port 5173 is used by another program.` (yalnızca `-Dev`) | Vite'ın portu dolu; `vite.config.ts` içinde `strictPort: true` olduğu için başka porta geçmez | Bu ileti API başlatıldıktan sonra gelir: önce `Stop.cmd`, portu boşaltın, sonra `Scripts\Start.ps1 -Dev`. |
-| `RefactorIQ is already running in the other mode (or only half started). Run Scripts\Stop.ps1 first.` | API normal kipte çalışırken `-Dev` istendi (ya da tersi) veya önceki başlatma yarım kaldı | `Stop.cmd`, sonra istediğiniz kipte yeniden başlatın. Kip geçişi: [12_DEMO_SCRIPT.md](12_DEMO_SCRIPT.md), 5. bölüm. |
+| `RefactorIQ is already running in the other mode (or only half started). Run Scripts\Stop.ps1 first.` | API normal kipte çalışırken `-Dev` istendi (ya da tersi) veya önceki başlatma yarım kaldı | `Stop.cmd`, sonra istediğiniz kipte yeniden başlatın. |
 | `PostgreSQL did not start. See ...\postgres.log.` | Küme başlatılamadı (çoğunlukla 5433 portu dolu) | `%LOCALAPPDATA%\RefactorIQ\postgres.log` dosyasının son satırlarını okuyun. 5433'ü başka bir program tutuyorsa onu kapatın. |
 | `api did not answer at http://localhost:5080/health. Last log lines: ...` | API açılırken durdu; iletinin altında `api.log` dosyasının son 20 satırı vardır | Son satırları okuyun (aşağıdaki migration ve yapılandırma iletileri en olası nedenlerdir). Tam günlük: `run\api.log`. |
 | `dotnet build failed (exit code ...)` / `Frontend build failed ...` | Derleme hatası | Hata çıktısını okuyun; kaynak kod değiştiyse önce düzeltin. |
@@ -158,6 +158,6 @@ Uyarı kutusundaki tanılar (diagnostics) tıklanınca editörde ilgili satıra 
 
 Her çalıştırma sonucu `Evidence\<zaman>\summary.txt` dosyasına yazar; çalışmayan bir adım `NOT RUN` olarak görünür, asla geçti sayılmaz. Hata ayrıntıları aynı klasördeki ham çıktılardadır (`build.txt`, `test-integration.txt`, `e2e.txt` ...). Güncel sonuçlar: [13_TEST_REPORT.md](13_TEST_REPORT.md).
 
-## Hocaya nasıl anlatırım?
+## Özet
 
-"Hata iletileri rastgele değil: betikler her hatada ne yapılacağını söyleyen tek bir satır yazar, API ise her hatayı sabit bir `code` ile ProblemDetails olarak döner. Betikler yalnızca kendi başlattıkları süreçleri, süreç numarası ve başlangıç zamanıyla tanıyıp durdurur; bilgisayardaki diğer PostgreSQL kümesine hiçbir koşulda dokunmaz. Gizli değerler yalnızca User Secrets'tadır; demo parolasını bile belgeye yazmadık."
+Hata iletileri rastgele değil: betikler her hatada ne yapılacağını söyleyen tek bir satır yazar, API ise her hatayı sabit bir `code` ile ProblemDetails olarak döner. Betikler yalnızca kendi başlattıkları süreçleri, süreç numarası ve başlangıç zamanıyla tanıyıp durdurur; bilgisayardaki diğer PostgreSQL kümesine hiçbir koşulda dokunmaz. Gizli değerler yalnızca User Secrets'tadır; demo parolasını bile belgeye yazmadık.

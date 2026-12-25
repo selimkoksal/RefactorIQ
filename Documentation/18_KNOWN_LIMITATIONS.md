@@ -2,7 +2,7 @@
 
 ## Bu doküman ne işe yarar?
 
-RefactorIQ'nun yapamadıklarını ve bilerek yapmadıklarını dürüstçe listeler. Her madde için üç şey yazılıdır: ne olur, neden kabul edildi ve gerçek bir çözüm ne olurdu. Bir sınırı hocadan önce sizin söylemeniz, sorulduğunda savunmaya geçmekten çok daha güçlü bir konumdur.
+RefactorIQ'nun yapamadıklarını ve bilerek yapmadıklarını dürüstçe listeler. Her madde için üç şey yazılıdır: ne olur, neden kabul edildi ve gerçek bir çözüm ne olurdu. Bir sınırı baştan söylemek, sorulduğunda savunmaya geçmekten daha doğrudur.
 
 Kaynaklar: `docs/ARCHITECTURE.md` 7. bölüm ("Current limits") ve `PROJECT_STATUS.md` içindeki "Known issues" listesi. Kapsam sınırları bilinçli tercihlerdir; diğer maddelerin çoğu bağımsız inceleme aşamasında bulunup doğrulanmış ve bilinçli olarak belgelenmiştir. Hiçbiri gizli bir hata değildir.
 
@@ -85,7 +85,7 @@ Ayrıntı: [09_SECURITY.md](09_SECURITY.md).
 | **Taslaklar** | Henüz analiz edilmemiş kod yalnızca açık sayfada durur; analiz sayfasından çıkılınca kaybolur | Sunucuya yalnızca analiz edilen kod gider; taslak saklamak ayrı bir özelliktir | Taslağı tarayıcı deposunda ya da sunucuda saklamak |
 | **Dosya adları (geliştirici için)** | Depoda izlenen dosya adları ASCII olmalıdır; gizli bilgi taraması `git ls-files` çıktısını okur | Yalnızca geliştirme sürecini etkiler | Taramada dosya adlarını kodlamadan bağımsız okumak |
 
-## 7. Hoca sorarsa
+## 7. Sık sorulan sorular
 
 **"Refactoring'in davranışı değiştirmediğini nasıl kanıtlıyorsunuz?"**
 "Kanıtlamıyoruz ve kanıtladığımızı da söylemiyoruz. Her dönüşüm ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmış bir dönüşümdür; güvenliğinden emin olamadığımız durumda bulguyu raporlayıp kodu değiştirmiyoruz. Kullanıcının kodunu güvenlik nedeniyle hiçbir zaman çalıştırmıyoruz; gerçek bir eşdeğerlik kanıtı biçimsel doğrulama gerektirir, bu da projenin kapsamı dışında."
@@ -96,6 +96,6 @@ Ayrıntı: [09_SECURITY.md](09_SECURITY.md).
 **"Aracınızı kendi kodunuzda çalıştırdınız mı?"**
 "Evet, ve kendi kodumuzda da bulgu veriyor: iki uzun metot ve sekiz uzun parametre listesi. Bunları gizlemedik, eşiği de yükseltmedik. Eşikler `AnalysisOptions` içindeki sezgisel değerler; bulgu 'bu kod hatalı' demek değil, 'buraya bir daha bak' demek."
 
-## Hocaya nasıl anlatırım?
+## Özet
 
-"Projenin sınırlarını ayrı bir dokümanda topladık, çünkü güvenlik iddiası olan bir aracın neyi garanti *etmediğini* de söylemesi gerekir. Sınırların bir kısmı bilinçli kapsam tercihi: tek dosya, yalnızca C#, on iki kuraldan sekizinde otomatik düzeltme, yapay zekâ yok. Bir kısmı bağımsız incelemede bulunan ve düzeltmek yerine belgelemeyi seçtiğimiz durumlar; her biri için gerçek çözümün ne olacağını da yazdık. Hiçbirinde araç yanlış kodu sessizce kaydetmiyor: emin olamadığı yerde reddediyor ve nedenini gösteriyor."
+Projenin sınırlarını ayrı bir dokümanda topladık, çünkü güvenlik iddiası olan bir aracın neyi garanti *etmediğini* de söylemesi gerekir. Sınırların bir kısmı bilinçli kapsam tercihi: tek dosya, yalnızca C#, on iki kuraldan sekizinde otomatik düzeltme, yapay zekâ yok. Bir kısmı bağımsız incelemede bulunan ve düzeltmek yerine belgelemeyi seçtiğimiz durumlar; her biri için gerçek çözümün ne olacağını da yazdık. Hiçbirinde araç yanlış kodu sessizce kaydetmiyor: emin olamadığı yerde reddediyor ve nedenini gösteriyor.

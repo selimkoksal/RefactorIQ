@@ -2,7 +2,7 @@
 
 ## Bu doküman ne işe yarar?
 
-Bu doküman RefactorIQ'nun kaynak kodunu **akış akış** gezdirir: bir istek hangi dosyadan girer, hangi sınıfın hangi metodundan geçer, nerede biter. Amaç ezber değil; her adımın **ne işe yaradığını** ve neden o katmanda durduğunu anlamaktır. Hoca ekranda herhangi bir sınıfı açtığında "bu sınıf şu akışın şu adımıdır" diyebilmeniz için yazılmıştır.
+Bu doküman RefactorIQ'nun kaynak kodunu **akış akış** gezdirir: bir istek hangi dosyadan girer, hangi sınıfın hangi metodundan geçer, nerede biter. Amaç ezber değil; her adımın **ne işe yaradığını** ve neden o katmanda durduğunu anlamaktır. Her sınıf için "bu sınıf şu akışın şu adımıdır" denebilmesi hedeflenmiştir.
 
 Okuma önerisi: bir bölümü okurken adı geçen dosyayı IDE'de açın. Satır numarası bilerek verilmemiştir; `Sınıf.Metot` adıyla arayın. Mimarinin genel resmi [02_ARCHITECTURE.md](02_ARCHITECTURE.md), dosya dosya rehber [20_FILE_GUIDE.md](20_FILE_GUIDE.md) içindedir.
 
@@ -758,7 +758,7 @@ Durum değiştiren servis metotlarının hepsi ayrıca `IAuditLogService.WriteAs
 
 ---
 
-## Hocaya nasıl anlatırım?
+## Özet
 
 > "Bir analiz isteğini baştan sona izleyeyim. Tarayıcıda Analyze'a basınca `useAnalyzerWorkspace.analyze`, `http.ts` üzerinden Bearer token'la `POST /api/analyses` gönderir. `AnalysesController.Create` tek satırdır; işi `ICodeAnalysisService`'e devreder, çünkü controller yalnızca HTTP çevirisi yapar. `CodeAnalysisService` girdiyi denetler, `LanguageRegistry`'den dil modülünü alır ve Roslyn'i hiç tanımadan `ICodeAnalyzer.Analyze`'ı `AnalysisRunner`'ın eşzamanlılık ve süre sınırı altında çağırır.
 >
@@ -766,4 +766,4 @@ Durum değiştiren servis metotlarının hepsi ayrıca `IAuditLogService.WriteAs
 >
 > Sonuç tek bir `Analysis` grafiği olarak repository'ye eklenir ve `UnitOfWork.SaveChangesAsync` ile tek işlemde PostgreSQL'e yazılır; varlık dışarı çıkmaz, `AnalysisMapper` DTO üretir. Tarayıcı DTO'yu Monaco işaretlerine çevirir ve kural metinlerini `rules.<RuleId>` anahtarlarıyla kendi dilinde gösterir.
 >
-> Düzeltmelerde sonuç her zaman değişmez özgün koddan sunucuda yeniden hesaplanır; her adım ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmış olur, başarısız adım atılır. Bunun bir eşdeğerlik kanıtı olmadığını özellikle belirtirim. Sürüm denetimi sayesinde bayat istekler 409 alır; `OwnedAnalysisReader` sayesinde de başka kullanıcının analizi 404 döner ve denetim kaydına düşer."
+> Düzeltmelerde sonuç her zaman değişmez özgün koddan sunucuda yeniden hesaplanır; her adım ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmış olur, başarısız adım atılır. Bunun bir eşdeğerlik kanıtı olmadığını özellikle belirtirim. Sürüm denetimi sayesinde bayat istekler 409 alır; `OwnedAnalysisReader` sayesinde de başka kullanıcının analizi 404 döner ve denetim kaydına düşer.

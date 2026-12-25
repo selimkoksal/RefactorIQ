@@ -279,7 +279,7 @@ Motorun kendi doğrulamasını sınamak için testlerde bilerek hatalı kurallar
 | API üzerinden iki kez "tümünü uygula": ikincisi hiçbir şey yazmıyor | `Integration/RefactoringApiTests.cs` `Applying_everything_twice_changes_nothing_the_second_time` |
 | Tek tek seçerek uygulamak = tümünü uygulamak | ENG `Selecting_both_overlapping_findings_gives_the_same_result_as_apply_all` |
 
-Canlı gösterimde `Samples/IdempotenceExample.cs` kullanılır (bkz. [12_DEMO_SCRIPT.md](12_DEMO_SCRIPT.md)). Güncel test sonuçları: [13_TEST_REPORT.md](13_TEST_REPORT.md).
+Bu davranış `Samples/IdempotenceExample.cs` örneğiyle denenebilir. Güncel test sonuçları: [13_TEST_REPORT.md](13_TEST_REPORT.md).
 
 ---
 
@@ -411,6 +411,6 @@ Bu, güçlü bir **denetimdir**, matematiksel bir **kanıt** değildir. `Semanti
 
 ---
 
-## Hocaya nasıl anlatırım?
+## Özet
 
-"Kod kokusunu tespit etmek bir gözlem, refactoring ise bir müdahaledir; bu yüzden on iki kuralın yalnızca sekizi düzeltme yapar ve onlar da yalnızca güvenliği doğrulanabilen durumlarda. Düzeltebilen her kural `IRefactoringRule` arayüzünü uygular: `IsMatch` biçime bakar, `Evaluate` anlamsal modelle ön koşulları denetler, `CreateEdit` düzeltmeyi tarif eder. `bool?`, `dynamic`, kullanıcı tanımlı operatör, expression tree ya da `CallerArgumentExpression` gibi durumlarda bulgu raporlanır ama bir gerekçe koduyla düzeltilmeden bırakılır. Motor her düzeltmeyi tek başına uygular: düğümü işaretinden bulur, ön koşulları güncel anlamsal modelde yeniden denetler, yeniden yazar, sonra yapıyı, anlamı ve derlemeyi doğrular; biri başarısız olursa ağaçlar değiştirilemez olduğu için eski ağacı tutmak geri almanın kendisidir. 'Tümünü uygula' sabit noktaya kadar yinelenir, bu yüzden ikinci çalıştırma hiçbir şeyi değiştirmez. Servis katmanında sonuç her zaman değişmez özgün koddan yeniden hesaplanır; istemciden gelen koda güvenilmez, eski sürüm ya da eski önizleme 409 ile reddedilir. İddiam davranış eşdeğerliğini kanıtladığım değil; her düzeltmenin ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmış olduğudur — kullanıcı kodu hiçbir zaman çalıştırılmaz."
+Kod kokusunu tespit etmek bir gözlem, refactoring ise bir müdahaledir; bu yüzden on iki kuralın yalnızca sekizi düzeltme yapar ve onlar da yalnızca güvenliği doğrulanabilen durumlarda. Düzeltebilen her kural `IRefactoringRule` arayüzünü uygular: `IsMatch` biçime bakar, `Evaluate` anlamsal modelle ön koşulları denetler, `CreateEdit` düzeltmeyi tarif eder. `bool?`, `dynamic`, kullanıcı tanımlı operatör, expression tree ya da `CallerArgumentExpression` gibi durumlarda bulgu raporlanır ama bir gerekçe koduyla düzeltilmeden bırakılır. Motor her düzeltmeyi tek başına uygular: düğümü işaretinden bulur, ön koşulları güncel anlamsal modelde yeniden denetler, yeniden yazar, sonra yapıyı, anlamı ve derlemeyi doğrular; biri başarısız olursa ağaçlar değiştirilemez olduğu için eski ağacı tutmak geri almanın kendisidir. 'Tümünü uygula' sabit noktaya kadar yinelenir, bu yüzden ikinci çalıştırma hiçbir şeyi değiştirmez. Servis katmanında sonuç her zaman değişmez özgün koddan yeniden hesaplanır; istemciden gelen koda güvenilmez, eski sürüm ya da eski önizleme 409 ile reddedilir. İddiam davranış eşdeğerliğini kanıtladığım değil; her düzeltmenin ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmış olduğudur — kullanıcı kodu hiçbir zaman çalıştırılmaz.

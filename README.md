@@ -202,7 +202,7 @@ Arayüzdeki kayıt sayfasından yeni hesap da açılabilir; kayıt olan kişi ro
 4. **Uygula** (`POST /api/analyses/{id}/refactor/apply`): sonuç sunucuda özgün koddan yeniden hesaplanır, doğrulanır ve kaydedilir. Aynı işlemi ikinci kez istemek kodu değiştirmez.
 5. **Geri al** (`POST /api/analyses/{id}/refactor/undo`): en son uygulama işlemi geri alınır.
 
-Güvenliği doğrulanamayan düzeltmelerin nasıl reddedildiğini görmek için `UnsafeRefactoringExample.cs`, sözdizimi hatalı kodun davranışı için `InvalidSyntaxExample.cs` örneği kullanılabilir. Adım adım sunum senaryosu: [Documentation/12_DEMO_SCRIPT.md](Documentation/12_DEMO_SCRIPT.md).
+Güvenliği doğrulanamayan düzeltmelerin nasıl reddedildiğini görmek için `UnsafeRefactoringExample.cs`, sözdizimi hatalı kodun davranışı için `InvalidSyntaxExample.cs` örneği kullanılabilir.
 
 ## Proje yapısı
 
@@ -235,7 +235,6 @@ Dosya dosya açıklama: [Documentation/20_FILE_GUIDE.md](Documentation/20_FILE_G
 
 | Doküman | İçerik |
 |---|---|
-| [00_START_HERE](Documentation/00_START_HERE.md) | Sunuma hazırlık: çalıştırma ve sunum rehberi, iki günlük çalışma planı |
 | [01_PROJECT_OVERVIEW](Documentation/01_PROJECT_OVERVIEW.md) | Projenin amacı, kapsamı ve genel görünümü |
 | [02_ARCHITECTURE](Documentation/02_ARCHITECTURE.md) | Katmanlar, proje referansları, bağımlılık kuralları |
 | [03_DATABASE](Documentation/03_DATABASE.md) | PostgreSQL kümesi, roller, tablolar, EF Core ve migration |
@@ -246,10 +245,7 @@ Dosya dosya açıklama: [Documentation/20_FILE_GUIDE.md](Documentation/20_FILE_G
 | [08_REFACTORING](Documentation/08_REFACTORING.md) | Düzeltme kuralları, güvenlik ön koşulları, doğrulama, geri alma |
 | [09_SECURITY](Documentation/09_SECURITY.md) | Kimlik doğrulama, yetkilendirme, gizli bilgiler, girdi sınırları |
 | [10_CODE_WALKTHROUGH](Documentation/10_CODE_WALKTHROUGH.md) | Bir isteğin katmanlar boyunca adım adım izlenmesi |
-| [11_EXAM_QUESTIONS](Documentation/11_EXAM_QUESTIONS.md) | Olası sınav / sunum soruları ve yanıtları |
-| [12_DEMO_SCRIPT](Documentation/12_DEMO_SCRIPT.md) | Sunum sırasında izlenecek demo senaryosu |
 | [13_TEST_REPORT](Documentation/13_TEST_REPORT.md) | Gerçek test sonuçları ve kanıt dosyaları |
-| [14_TEACHER_COMPARISON](Documentation/14_TEACHER_COMPARISON.md) | Hocanın örnek projesindeki kavramlarla karşılaştırma |
 | [15_API_REFERENCE](Documentation/15_API_REFERENCE.md) | Uç noktalar (endpoint), istek / yanıt biçimleri, hata kodları |
 | [16_TROUBLESHOOTING](Documentation/16_TROUBLESHOOTING.md) | Kurulum ve çalıştırma sorunlarının çözümü |
 | [17_DESIGN_DECISIONS](Documentation/17_DESIGN_DECISIONS.md) | Tasarım kararları ve gerekçeleri |
@@ -257,7 +253,7 @@ Dosya dosya açıklama: [Documentation/20_FILE_GUIDE.md](Documentation/20_FILE_G
 | [19_CONCEPTS](Documentation/19_CONCEPTS.md) | Temel kavramlar sözlüğü |
 | [20_FILE_GUIDE](Documentation/20_FILE_GUIDE.md) | Klasör ve dosya rehberi |
 | [21_DELIVERY_CHECKLIST](Documentation/21_DELIVERY_CHECKLIST.md) | Teslim kontrol listesi: her maddenin gerçek durumu ve kanıtı |
-| [22_ADVANCED_RULES](Documentation/22_ADVANCED_RULES.md) | Yeni kurallar RF008–RF012: mantık, sınıflar, Roslyn mekanizmaları, SOLID ilişkisi, olası sorular |
+| [22_ADVANCED_RULES](Documentation/22_ADVANCED_RULES.md) | Yeni kurallar RF008–RF012: mantık, sınıflar, Roslyn mekanizmaları, SOLID ilişkisi, sık sorulan sorular |
 | [RefactorIQ_Sunum.pptx](Documentation/RefactorIQ_Sunum.pptx) | Türkçe sunum (konuşmacı notlarıyla) |
 
 ### Üretilen dokümanları yeniden oluşturmak

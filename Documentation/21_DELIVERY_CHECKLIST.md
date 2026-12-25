@@ -103,12 +103,12 @@ Sınır: davranış eşdeğerliği **kanıtlanmaz**. İddia "ön koşulu denetle
 | README hazır | Evet | [README.md](../README.md) |
 | Türkçe kod eğitim rehberi hazır | Evet | [10_CODE_WALKTHROUGH.md](10_CODE_WALKTHROUGH.md), [19_CONCEPTS.md](19_CONCEPTS.md), [20_FILE_GUIDE.md](20_FILE_GUIDE.md) |
 | SOLID rehberi hazır | Evet | [06_SOLID.md](06_SOLID.md) |
-| En az 50 soru-cevap hazır | Evet | [11_EXAM_QUESTIONS.md](11_EXAM_QUESTIONS.md): 80 soru, 14 kod senaryosu, 8 tuzak soru |
+| En az 50 soru-cevap hazır | Evet | 80 soru, 14 kod senaryosu, 8 tuzak soru (kişisel çalışma notu; depoda tutulmuyor) |
 | UML Class Diagram hazır | Evet | `diagrams/02-class-analysis-engine`, `diagrams/03-class-services-repositories` |
 | ER Diagram hazır | Evet | `diagrams/04-er-diagram` |
 | Sequence Diagram hazır | Evet | `diagrams/05-sequence-analyze`, `06-sequence-refactor`, `07-sequence-login` |
 | PowerPoint hazır | Evet | [RefactorIQ_Sunum.pptx](RefactorIQ_Sunum.pptx); PowerPoint'te açılarak her slayt görsel olarak denetlendi; `Scripts\GenerateDocs.ps1` ile depodan yeniden üretilebilir. **Kapağa ad ve numara eklenmelidir** |
-| Demo script hazır | Evet | [12_DEMO_SCRIPT.md](12_DEMO_SCRIPT.md) |
+| Demo script hazır | Evet | Kişisel çalışma notu; depoda tutulmuyor |
 | Örnek C# dosyaları hazır | Evet | `Samples/` altında on iki dosya; `SampleCatalogTests` |
 | Tek komutla başlatma mekanizması hazır | Evet | `Start.cmd` / `Scripts\Start.ps1` (elle denendi) |
 | Bilinen sınırlamalar belirtilmiş | Evet | [18_KNOWN_LIMITATIONS.md](18_KNOWN_LIMITATIONS.md) |
@@ -121,6 +121,6 @@ Sınır: davranış eşdeğerliği **kanıtlanmaz**. İddia "ön koşulu denetle
 - Diyagramlar gerçek sınıf ve ilişkileri gösterir, ama okunabilir kalmaları için her sınıfın her üyesini ve her kurucu parametresini içermez.
 - Ürünün bilinen sınırları ayrıca [18_KNOWN_LIMITATIONS.md](18_KNOWN_LIMITATIONS.md) içindedir.
 
-## Hocaya nasıl anlatırım?
+## Özet
 
-"Teslim listesindeki her maddenin yanında onu kanıtlayan test ya da dosya yazıyor. Otomatik testle değil elle doğruladığım maddeleri ve pgAdmin gibi denemediğim maddeyi gizlemedim; listede açıkça işaretli."
+Teslim listesindeki her maddenin yanında onu kanıtlayan test ya da dosya yazıyor. Otomatik testle değil elle doğruladığım maddeleri ve pgAdmin gibi denemediğim maddeyi gizlemedim; listede açıkça işaretli.

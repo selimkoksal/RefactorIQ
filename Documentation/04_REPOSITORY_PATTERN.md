@@ -2,7 +2,7 @@
 
 ## Bu doküman ne işe yarar?
 
-`RefactorIQ.DataAccess` projesindeki her arayüzü ve sınıfı tek tek açıklar: generic repository'nin yedi metodu, tabloya özel repository'ler, `IUnitOfWork` ve kuralın tek istisnası olan `AuditLogRepository`. Hoca "SaveChanges nerede?", "bu metodu kim çağırıyor?" ya da "generic repository neden bu kadar küçük?" diye sorduğunda kod üzerinden yanıt verebilmeniz için yazılmıştır. Tabloların kendisi [03_DATABASE.md](03_DATABASE.md), bu sınıfların kapsayıcıya nasıl kaydedildiği [05_DEPENDENCY_INJECTION.md](05_DEPENDENCY_INJECTION.md) dokümanındadır.
+`RefactorIQ.DataAccess` projesindeki her arayüzü ve sınıfı tek tek açıklar: generic repository'nin yedi metodu, tabloya özel repository'ler, `IUnitOfWork` ve kuralın tek istisnası olan `AuditLogRepository`. "SaveChanges nerede?", "bu metodu kim çağırıyor?" ve "generic repository neden bu kadar küçük?" sorularını kod üzerinden yanıtlar. Tabloların kendisi [03_DATABASE.md](03_DATABASE.md), bu sınıfların kapsayıcıya nasıl kaydedildiği [05_DEPENDENCY_INJECTION.md](05_DEPENDENCY_INJECTION.md) dokümanındadır.
 
 ## 1. Repository nedir, neden var?
 
@@ -23,7 +23,7 @@ RefactorIQ.DataAccess/
 └── DataAccessServiceCollectionExtensions.cs
 ```
 
-`Interfaces` klasörü sözleşmeleri (ne yapılır), `Concrete` klasörü EF Core ile yazılmış gerçekleştirimleri (nasıl yapılır) tutar. Bu ayrım hocanın derste gösterdiği örnek projedeki `DataAccess/Interfaces` – `DataAccess/Concrete` düzeniyle aynı fikre dayanır. `docs/IMPLEMENTATION_PLAN.md` hangi kavramların o örnekten alındığını (bu klasör düzeni, `IGenericRepository<T>`, açık generic kayıt, kurucu enjeksiyonu), hangilerinin bilerek alınmadığını (her metotta `SaveChanges`, `DeleteAll` türü toplu silme metotları, denetleyicinin repository'yi doğrudan çağırması) kaydeder; kod kopyalanmamıştır. Ayrıntılı karşılaştırma [14_TEACHER_COMPARISON.md](14_TEACHER_COMPARISON.md) dokümanındadır.
+`Interfaces` klasörü sözleşmeleri (ne yapılır), `Concrete` klasörü EF Core ile yazılmış gerçekleştirimleri (nasıl yapılır) tutar. Bu ayrım derste gösterilen örnek projedeki `DataAccess/Interfaces` – `DataAccess/Concrete` düzeniyle aynı fikre dayanır. `docs/IMPLEMENTATION_PLAN.md` hangi kavramların o örnekten alındığını (bu klasör düzeni, `IGenericRepository<T>`, açık generic kayıt, kurucu enjeksiyonu), hangilerinin bilerek alınmadığını (her metotta `SaveChanges`, `DeleteAll` türü toplu silme metotları, denetleyicinin repository'yi doğrudan çağırması) kaydeder; kod kopyalanmamıştır.
 
 ## 3. `IGenericRepository<TEntity>`: yedi metot
 
@@ -192,7 +192,7 @@ Sınıf, isteğin `RefactorDbContext`'ini değil `IDbContextFactory<RefactorDbCo
 | `Update` | **Yok** |
 | `ListAsync` | **Yok** |
 
-`Update`'e gerek kalmamasının nedeni tasarımın kendisidir: servisler varlığı repository'den okur, izlenen nesneyi değiştirir ve yalnızca `SaveChangesAsync` çağırır (örneğin `RefactoringService.UndoAsync` analizin, bulguların ve önerilerin birçok alanını değiştirir ama hiç `Update` çağırmaz). `ListAsync`'in yerini ise sıralama, süzme ve sayfalama yapan özel sorgular almıştır. İkisi yine de sözleşmenin parçasıdır, çünkü generic repository "bir varlık için temel işlemlerin tam kümesi"dir: özel sorgusu olmayan bir varlık yalnızca bu yedi metotla kullanılabilmelidir ve kopuk bir varlığı güncellemenin tanımlı bir yolu olmalıdır. İkisi de ölü kod değildir; gerçek PostgreSQL üzerinde `RepositoryTests.Generic_repository_reads_updates_and_removes_entities` testiyle sınanır. Hoca sorarsa doğru yanıt budur: "Bu iki metodu şu an hiçbir servis çağırmıyor; sözleşmeyi tam tutmak için varlar ve testleri var."
+`Update`'e gerek kalmamasının nedeni tasarımın kendisidir: servisler varlığı repository'den okur, izlenen nesneyi değiştirir ve yalnızca `SaveChangesAsync` çağırır (örneğin `RefactoringService.UndoAsync` analizin, bulguların ve önerilerin birçok alanını değiştirir ama hiç `Update` çağırmaz). `ListAsync`'in yerini ise sıralama, süzme ve sayfalama yapan özel sorgular almıştır. İkisi yine de sözleşmenin parçasıdır, çünkü generic repository "bir varlık için temel işlemlerin tam kümesi"dir: özel sorgusu olmayan bir varlık yalnızca bu yedi metotla kullanılabilmelidir ve kopuk bir varlığı güncellemenin tanımlı bir yolu olmalıdır. İkisi de ölü kod değildir; gerçek PostgreSQL üzerinde `RepositoryTests.Generic_repository_reads_updates_and_removes_entities` testiyle sınanır. Kısacası: bu iki metodu şu an hiçbir servis çağırmıyor; sözleşmeyi tam tutmak için varlar ve testleri var.
 
 ## 9. Repository testleri nasıl çalışır?
 
@@ -216,6 +216,6 @@ Testlerin kanıtladıkları:
 
 Son test repository'yi elle kurmaz; gerçek kapsayıcıdan `IAuditLogRepository` ister, yani DI kaydını da sınamış olur. Gerçek koşu sonuçları [13_TEST_REPORT.md](13_TEST_REPORT.md) dokümanındadır.
 
-## Hocaya nasıl anlatırım?
+## Özet
 
-"Veri erişimini `DataAccess` projesinde, `Interfaces` ve `Concrete` klasörleriyle ayırdım. `IGenericRepository<TEntity>` yalnızca yedi temel metot içerir; `DeleteAll` gibi tehlikeli bir metot ve `SaveChanges` bilerek yoktur. Her tablonun özel arayüzü generic olanı devralır ve yalnızca o tabloya özgü sorguları ekler; servisler bu özel arayüzleri kurucudan alır. Repository'ler değişikliği yalnızca hazırlar, kaydetmeyi `IUnitOfWork` yapar: bir iş operasyonu tek `SaveChangesAsync`, yani tek transaction'dır; `UnitOfWork` ayrıca eşzamanlılık ve benzersizlik hatalarını uygulamanın kendi istisnasına çevirir, o da 409 olur. Tek istisna denetim kaydıdır: iş operasyonu geri alınsa bile kalması gerektiği için kendi bağlamını açar ve arayüzünde güncelleme ya da silme yoktur. `Update` ve `ListAsync` metotlarını şu an hiçbir servis çağırmıyor; sözleşmenin tam olması için varlar ve gerçek PostgreSQL üzerinde testleri var."
+Veri erişimini `DataAccess` projesinde, `Interfaces` ve `Concrete` klasörleriyle ayırdım. `IGenericRepository<TEntity>` yalnızca yedi temel metot içerir; `DeleteAll` gibi tehlikeli bir metot ve `SaveChanges` bilerek yoktur. Her tablonun özel arayüzü generic olanı devralır ve yalnızca o tabloya özgü sorguları ekler; servisler bu özel arayüzleri kurucudan alır. Repository'ler değişikliği yalnızca hazırlar, kaydetmeyi `IUnitOfWork` yapar: bir iş operasyonu tek `SaveChangesAsync`, yani tek transaction'dır; `UnitOfWork` ayrıca eşzamanlılık ve benzersizlik hatalarını uygulamanın kendi istisnasına çevirir, o da 409 olur. Tek istisna denetim kaydıdır: iş operasyonu geri alınsa bile kalması gerektiği için kendi bağlamını açar ve arayüzünde güncelleme ya da silme yoktur. `Update` ve `ListAsync` metotlarını şu an hiçbir servis çağırmıyor; sözleşmenin tam olması için varlar ve gerçek PostgreSQL üzerinde testleri var.

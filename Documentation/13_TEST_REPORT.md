@@ -169,6 +169,6 @@ Bütünleşik ve mimari testlerin bir bölümü veritabanına bağlanır; bu yü
 
 `.trx` dosyaları da aynı klasöre yazılır ama depoya eklenmez (`.gitignore`).
 
-## Hocaya nasıl anlatırım?
+## Özet
 
-"Testleri dört düzeyde yazdım. Birim testleri analiz motorunu, özellikle sekiz düzeltme kuralının güvenli ve güvensiz durumlarını sınıyor. Bütünleşik testler gerçek PostgreSQL üzerinde çalışıyor; sahte bellek içi veritabanı kullanmadım, çünkü kısıtları ve eşzamanlılığı ancak gerçek veritabanı gösterir. Mimari testleri katman kurallarını derlenmiş assembly'ler üzerinden denetliyor. Uçtan uca testler de tarayıcıda gerçek kullanıcı senaryolarını yürütüyor. Hepsi tek komutla çalışıyor ve ham çıktılar tarih damgalı bir klasöre yazılıyor; bu rapordaki sayılar o klasörden üretildi."
+Testleri dört düzeyde yazdım. Birim testleri analiz motorunu, özellikle sekiz düzeltme kuralının güvenli ve güvensiz durumlarını sınıyor. Bütünleşik testler gerçek PostgreSQL üzerinde çalışıyor; sahte bellek içi veritabanı kullanmadım, çünkü kısıtları ve eşzamanlılığı ancak gerçek veritabanı gösterir. Mimari testleri katman kurallarını derlenmiş assembly'ler üzerinden denetliyor. Uçtan uca testler de tarayıcıda gerçek kullanıcı senaryolarını yürütüyor. Hepsi tek komutla çalışıyor ve ham çıktılar tarih damgalı bir klasöre yazılıyor; bu rapordaki sayılar o klasörden üretildi.

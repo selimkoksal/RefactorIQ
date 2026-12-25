@@ -2,7 +2,7 @@
 
 ## Bu doküman ne işe yarar?
 
-RefactorIQ'nun verisinin hangi tablolarda, hangi kurallarla saklandığını ve bu şemanın koddan nasıl üretildiğini anlatır. Hoca `RefactorIQ.Data` projesini ya da pgAdmin'i açtığında her tabloyu, her ilişkiyi, her indeksi ve "çalışan uygulama neden şemayı değiştiremez?" sorusunu açıklayabilmeniz için yazılmıştır. Veriye *kimin* eriştiği [04_REPOSITORY_PATTERN.md](04_REPOSITORY_PATTERN.md), nesnelerin nasıl birbirine bağlandığı [05_DEPENDENCY_INJECTION.md](05_DEPENDENCY_INJECTION.md) dokümanındadır.
+RefactorIQ'nun verisinin hangi tablolarda, hangi kurallarla saklandığını ve bu şemanın koddan nasıl üretildiğini anlatır. Her tabloyu, her ilişkiyi, her indeksi ve "çalışan uygulama neden şemayı değiştiremez?" sorusunu açıklar. Veriye *kimin* eriştiği [04_REPOSITORY_PATTERN.md](04_REPOSITORY_PATTERN.md), nesnelerin nasıl birbirine bağlandığı [05_DEPENDENCY_INJECTION.md](05_DEPENDENCY_INJECTION.md) dokümanındadır.
 
 ## 1. Neden PostgreSQL, Npgsql nedir?
 
@@ -293,6 +293,6 @@ Bütünleşme testleri (integration tests) sahte bir sağlayıcıyla değil, ger
 
 Ters yönde de koruma vardır: `Scripts\ResetDemoData.ps1` yalnızca adı `refactoriq` olan veritabanında ve 5433 portunda çalışır, yalnızca `IsDemoAccount` işaretli hesapların analizlerini siler, önce neyin silineceğini gösterir ve `RESET` yazılmasını bekler; `Scripts/sql/10-reset-demo-data.sql` aynı ad denetimini işlemin (transaction) içinde yineler. Test sonuçları için [13_TEST_REPORT.md](13_TEST_REPORT.md), bilinen sınırlar için [18_KNOWN_LIMITATIONS.md](18_KNOWN_LIMITATIONS.md) dokümanına bakın (örneğin küme `C` yerel ayarıyla kurulduğu için geçmiş araması yalnızca ASCII harflerde büyük-küçük harf duyarsızdır).
 
-## Hocaya nasıl anlatırım?
+## Özet
 
-"Veritabanı PostgreSQL 18; şemayı elle değil Code First ile ürettim: varlıklar `Common/Entities` içinde yalın sınıflar, eşleme kuralları `Data/Configurations` altında her varlık için ayrı bir Fluent API sınıfı. Beş tablom var; kullanıcıdan analize Restrict, analizden bulgulara ve önerilere Cascade, denetim kayıtlarına SetNull silme davranışı tanımladım ve her birinin gerekçesi var. Aynı analize iki istek aynı anda yazarsa PostgreSQL'in `xmin` sütunu sayesinde ikincisi 409 alır, veri ezilmez. Şemayı yalnızca `refactoriq_migrator` rolü `--migrate` kipinde değiştirir; çalışan uygulama `refactoriq_app` rolüyle bağlanır, tablo oluşturamaz ve açılışta yalnızca bekleyen migration var mı diye bakar. Testler gerçek PostgreSQL'de ayrı bir veritabanında koşar ve şemayı düşürmeden önce veritabanı adını hem yapılandırmadan hem sunucudan doğrular."
+Veritabanı PostgreSQL 18; şemayı elle değil Code First ile ürettim: varlıklar `Common/Entities` içinde yalın sınıflar, eşleme kuralları `Data/Configurations` altında her varlık için ayrı bir Fluent API sınıfı. Beş tablom var; kullanıcıdan analize Restrict, analizden bulgulara ve önerilere Cascade, denetim kayıtlarına SetNull silme davranışı tanımladım ve her birinin gerekçesi var. Aynı analize iki istek aynı anda yazarsa PostgreSQL'in `xmin` sütunu sayesinde ikincisi 409 alır, veri ezilmez. Şemayı yalnızca `refactoriq_migrator` rolü `--migrate` kipinde değiştirir; çalışan uygulama `refactoriq_app` rolüyle bağlanır, tablo oluşturamaz ve açılışta yalnızca bekleyen migration var mı diye bakar. Testler gerçek PostgreSQL'de ayrı bir veritabanında koşar ve şemayı düşürmeden önce veritabanı adını hem yapılandırmadan hem sunucudan doğrular.

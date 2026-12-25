@@ -6,7 +6,7 @@ RefactorIQ'da hiçbir servis ihtiyaç duyduğu nesneyi `new` ile kendisi oluştu
 
 ## 1. İlke ile teknik aynı şey değildir
 
-Hocaların sevdiği ayrım şudur:
+Önemli ayrım şudur:
 
 - **Bağımlılıkların tersine çevrilmesi (Dependency Inversion Principle, DIP)** bir *tasarım ilkesidir*: üst düzey kod alt düzey ayrıntıya değil, soyutlamaya bağlı olmalıdır. `AuthService` "PostgreSQL'e EF Core ile giden `UserRepository`"ye değil, `IUserRepository` arayüzüne bağlıdır.
 - **Bağımlılık enjeksiyonu (Dependency Injection, DI)** bir *tekniktir*: sınıf, bağımlılığını kendisi yaratmaz; dışarıdan verilir. Bu projede hep kurucu üzerinden verilir.
@@ -239,6 +239,6 @@ Tek bir örnek istendiğinde kapsayıcı aynı arayüz için **son** kaydı veri
 | `ITokenService` | `JwtTokenService` | Singleton | Durumsuz; yalnızca `IOptions<JwtOptions>` okur |
 | `IExceptionHandler` | `GlobalExceptionHandler` | Singleton (çerçeve belirler) | Scoped servisi kurucudan değil istek kapsamından alır |
 
-## Hocaya nasıl anlatırım?
+## Özet
 
-"Dependency Inversion ilkedir: servislerim somut sınıflara değil arayüzlere bağlıdır. Dependency Injection tekniktir: bu arayüzleri kurucudan alırım; kodda gördüğünüz parantezli sınıf tanımı C#'ın birincil kurucu sözdizimidir. Bağlamaların yapıldığı tek yer `Program.cs`'tir; her katman kendi kayıtlarını `AddRefactorIqData`, `AddDataAccess`, `AddBusiness` ve `AddCSharpLanguage` metotlarında yapar. `DbContext`, repository'ler ve servisler Scoped'dur, çünkü bir istek tek bir iş birimidir; dedektörler, kurallar ve `LanguageRegistry` durum tutmadığı için, `AnalysisRunner` ise eşzamanlılık sınırını paylaşmak zorunda olduğu için Singleton'dır. `ValidateScopes` ve `ValidateOnBuild` açık olduğundan bir Singleton'ın Scoped bir servisi tutsak alması açılışta hata verir. Yeni bir kural ya da dil eklemek tek bir kayıt satırıdır, çünkü analizci ve kayıt defteri `IEnumerable` olarak hepsini alır; testte sahte bir dil sağlayıcısını tek satırla gerçek uygulamaya ekleyerek bunu kanıtlıyorum."
+Dependency Inversion ilkedir: servislerim somut sınıflara değil arayüzlere bağlıdır. Dependency Injection tekniktir: bu arayüzleri kurucudan alırım; kodda gördüğünüz parantezli sınıf tanımı C#'ın birincil kurucu sözdizimidir. Bağlamaların yapıldığı tek yer `Program.cs`'tir; her katman kendi kayıtlarını `AddRefactorIqData`, `AddDataAccess`, `AddBusiness` ve `AddCSharpLanguage` metotlarında yapar. `DbContext`, repository'ler ve servisler Scoped'dur, çünkü bir istek tek bir iş birimidir; dedektörler, kurallar ve `LanguageRegistry` durum tutmadığı için, `AnalysisRunner` ise eşzamanlılık sınırını paylaşmak zorunda olduğu için Singleton'dır. `ValidateScopes` ve `ValidateOnBuild` açık olduğundan bir Singleton'ın Scoped bir servisi tutsak alması açılışta hata verir. Yeni bir kural ya da dil eklemek tek bir kayıt satırıdır, çünkü analizci ve kayıt defteri `IEnumerable` olarak hepsini alır; testte sahte bir dil sağlayıcısını tek satırla gerçek uygulamaya ekleyerek bunu kanıtlıyorum.

@@ -144,13 +144,12 @@ Demo hesaplarının parolaları hiçbir dosyada yazmaz; `Scripts\Setup.ps1 -Show
 | 2 | [02_ARCHITECTURE.md](02_ARCHITECTURE.md) | Katmanlar ve bağımlılık yönü |
 | 3 | [20_FILE_GUIDE.md](20_FILE_GUIDE.md) · [10_CODE_WALKTHROUGH.md](10_CODE_WALKTHROUGH.md) | Hangi dosya ne yapar; bir isteğin uçtan uca izi |
 | 4 | [03_DATABASE.md](03_DATABASE.md) · [04_REPOSITORY_PATTERN.md](04_REPOSITORY_PATTERN.md) | Tablolar, EF Core, depolar ve Unit of Work |
-| 5 | [05_DEPENDENCY_INJECTION.md](05_DEPENDENCY_INJECTION.md) · [06_SOLID.md](06_SOLID.md) | Hocanın en çok soracağı iki konu |
+| 5 | [05_DEPENDENCY_INJECTION.md](05_DEPENDENCY_INJECTION.md) · [06_SOLID.md](06_SOLID.md) | Nesnelerin nasıl bağlandığı ve SOLID ilkelerinin koddaki karşılığı |
 | 6 | [07_ROSLYN.md](07_ROSLYN.md) · [08_REFACTORING.md](08_REFACTORING.md) | Projenin özgün kısmı: analiz ve güvenli dönüşüm |
 | 7 | [09_SECURITY.md](09_SECURITY.md) · [15_API_REFERENCE.md](15_API_REFERENCE.md) | Kimlik doğrulama, yetki, uç noktalar |
-| 8 | [17_DESIGN_DECISIONS.md](17_DESIGN_DECISIONS.md) · [18_KNOWN_LIMITATIONS.md](18_KNOWN_LIMITATIONS.md) · [14_TEACHER_COMPARISON.md](14_TEACHER_COMPARISON.md) | "Neden böyle yaptınız?" sorularının cevabı |
+| 8 | [17_DESIGN_DECISIONS.md](17_DESIGN_DECISIONS.md) · [18_KNOWN_LIMITATIONS.md](18_KNOWN_LIMITATIONS.md) | Tasarım kararlarının gerekçeleri ve bilinen sınırlar |
 | 9 | [13_TEST_REPORT.md](13_TEST_REPORT.md) | Gerçek test sonuçları ve kanıt dosyaları |
-| 10 | [11_EXAM_QUESTIONS.md](11_EXAM_QUESTIONS.md) · [12_DEMO_SCRIPT.md](12_DEMO_SCRIPT.md) | Sunumdan önceki son prova |
 
-## Hocaya nasıl anlatırım?
+## Özet
 
-"RefactorIQ, C# kodunu çalıştırmadan Roslyn ile analiz eden, on iki kod kokusunu bulan ve bunlardan sekizini güvenli biçimde kendisi düzelten yerel bir web uygulaması. Kod bir metin gibi değil, sözdizimi ağacı ve anlam modeli olarak işleniyor; bu yüzden `bool?` ya da kullanıcı tanımlı operatör gibi durumlarda araç düzeltmeyi reddedip nedenini söylüyor. Mimari katmanlı: Common, Data, DataAccess, Business ve WebApi; Roslyn'i yalnızca ayrı bir dil modülü tanıyor ve bu kural mimari testleriyle denetleniyor. Aynı girdi her zaman aynı çıktıyı veriyor ve düzeltilmiş kodu yeniden düzeltmek hiçbir şeyi değiştirmiyor. Davranışın korunduğunu *kanıtladığımızı* söylemiyoruz; söylediğimiz şey, her dönüşümün ön koşulunun denetlendiği, anlamsal olarak karşılaştırıldığı ve derleyiciyle doğrulandığıdır."
+RefactorIQ, C# kodunu çalıştırmadan Roslyn ile analiz eden, on iki kod kokusunu bulan ve bunlardan sekizini güvenli biçimde kendisi düzelten yerel bir web uygulaması. Kod bir metin gibi değil, sözdizimi ağacı ve anlam modeli olarak işleniyor; bu yüzden `bool?` ya da kullanıcı tanımlı operatör gibi durumlarda araç düzeltmeyi reddedip nedenini söylüyor. Mimari katmanlı: Common, Data, DataAccess, Business ve WebApi; Roslyn'i yalnızca ayrı bir dil modülü tanıyor ve bu kural mimari testleriyle denetleniyor. Aynı girdi her zaman aynı çıktıyı veriyor ve düzeltilmiş kodu yeniden düzeltmek hiçbir şeyi değiştirmiyor. Davranışın korunduğunu *kanıtladığımızı* söylemiyoruz; söylediğimiz şey, her dönüşümün ön koşulunun denetlendiği, anlamsal olarak karşılaştırıldığı ve derleyiciyle doğrulandığıdır.

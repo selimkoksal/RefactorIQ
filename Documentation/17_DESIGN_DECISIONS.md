@@ -2,7 +2,7 @@
 
 ## Bu doküman ne işe yarar?
 
-`docs/ARCHITECTURE.md` dosyasının 3. bölümünde kayıtlı 29 mimari kararı (D1–D29) Türkçe anlatır ve konularına göre gruplar. Her karar için dört şey yazılıdır: ne kararlaştırıldı, neden, hangi yol seçilmedi ve kodda nerede görülür. Hoca "neden böyle yaptınız?" diye sorduğunda açılacak sayfa budur.
+`docs/ARCHITECTURE.md` dosyasının 3. bölümünde kayıtlı 29 mimari kararı (D1–D29) Türkçe anlatır ve konularına göre gruplar. Her karar için dört şey yazılıdır: ne kararlaştırıldı, neden, hangi yol seçilmedi ve kodda nerede görülür. "Neden böyle yapıldı?" sorusunun cevabı bu sayfadadır.
 
 Numaralar `docs/ARCHITECTURE.md` ile aynıdır; burada konu sırasına göre dizildikleri için atlayarak ilerler. "Seçilmeyen yol", o kararın doğal alternatifidir; ölçümle reddedilenler (D18, D19) ayrıca belirtilmiştir.
 
@@ -21,13 +21,13 @@ Numaralar `docs/ARCHITECTURE.md` ile aynıdır; burada konu sırasına göre diz
 
 ### D1 — Klasik N-katmanlı mimari
 - **Karar:** `Common ← Data ← DataAccess ← Business ← WebApi`. Business projesi DataAccess'e başvurur, ama yalnızca `RefactorIQ.DataAccess.Interfaces` altındaki arayüzleri kullanır.
-- **Gerekçe:** Ders notlarındaki ve hocanın örneğindeki yapıyla aynıdır; anlatması kolaydır.
+- **Gerekçe:** Ders notlarındaki ve derste gösterilen örnek projedeki yapıyla aynıdır; anlatması kolaydır.
 - **Seçilmeyen yol:** Depo arayüzlerini Business'a taşıyıp bağımlılık yönünü ters çeviren Onion / Clean Architecture. Ders kapsamının dışında ek kavram getirirdi.
 - **Kodda:** `RefactorIQ.Business/RefactorIQ.Business.csproj`; testler: `LayerDependencyTests.Project_references_form_the_agreed_chain_without_cycles` ve `Business_services_receive_abstractions_never_concrete_repositories_or_a_db_context`.
 
 ### D2 — Varlıklar Common'da sade sınıf, eşleme Data'da Fluent API
 - **Karar:** Varlıklar (entity) `RefactorIQ.Common/Entities` altında öznitelik taşımayan sade sınıflardır (POCO). Tablo eşlemesi `RefactorIQ.Data/Configurations` altındaki `IEntityTypeConfiguration` sınıflarındadır.
-- **Gerekçe:** Business, EF Core'a başvurmadan varlıkları kullanır; Common hiçbir pakete bağlanmaz. Hocanın örneğindeki `Common/Model` yerleşimiyle de uyumludur.
+- **Gerekçe:** Business, EF Core'a başvurmadan varlıkları kullanır; Common hiçbir pakete bağlanmaz. Derste gösterilen örnek projedeki `Common/Model` yerleşimiyle de uyumludur.
 - **Seçilmeyen yol:** Varlık üzerinde Data Annotations (Common'u EF Core'a bağlardı) ya da varlıkları Data projesine koymak (Business'ın Data'ya başvurması gerekirdi).
 - **Kodda:** `RefactorIQ.Common/Entities/Analysis.cs`, `RefactorIQ.Data/Configurations/AnalysisConfiguration.cs`, `RefactorDbContext.OnModelCreating`.
 
@@ -148,7 +148,7 @@ Numaralar `docs/ARCHITECTURE.md` ile aynıdır; burada konu sırasına göre diz
 ### D12 — Bir iş işlemi = bir `SaveChangesAsync`; depolar kaydetmez
 - **Karar:** Depolar yalnızca ekler, değiştirir, sorgular. İş işleminin sonunda servis bir kez `IUnitOfWork.SaveChangesAsync` çağırır. Denetim kayıtları kendi kısa ömürlü `DbContext`'inde yazılır.
 - **Gerekçe:** Analiz + bulgular + öneriler ya birlikte yazılır ya hiç yazılmaz. Denetim kaydı ise, anlattığı işlem geri alınsa bile kalmalıdır.
-- **Seçilmeyen yol:** Her depo metodunda `SaveChanges` (hocanın örneğindeki sade biçim; bkz. [14_TEACHER_COMPARISON.md](14_TEACHER_COMPARISON.md)).
+- **Seçilmeyen yol:** Her depo metodunda `SaveChanges` (derste gösterilen örnek projedeki sade biçim).
 - **Kodda:** `IUnitOfWork`, `UnitOfWork`, `AuditLogRepository.AppendAsync`, `DataServiceCollectionExtensions.AddRefactorIqData` (`AddDbContextFactory`); test: `SourceRuleTests.Repositories_leave_saving_to_the_unit_of_work`.
 
 ### D13 — İyimser eşzamanlılık (optimistic concurrency): `xmin` + `expectedVersion`
@@ -248,6 +248,6 @@ builder.Services.AddAuthorizationBuilder()
 
 ---
 
-## Hocaya nasıl anlatırım?
+## Özet
 
-"Her mimari kararımızı numarasıyla ve gerekçesiyle kaydettik; `docs/ARCHITECTURE.md` içinde D1'den D29'a kadar duruyor. Kararların çoğu aynı soruya verilmiş cevaptır: bu kural kâğıtta mı kalacak, yoksa kod onu zorlayacak mı? Örneğin 'çekirdek Roslyn'i tanımaz' demek yerine Roslyn'i ayrı bir projeye koyduk ve bunu bir mimari testi denetliyor. Güvenlik tarafındaki kararların ikisi ölçüme dayanıyor: ayrıştırıcının yığın taşması ve iptal edilemeyen derleyici işleri yüzünden analiz sınırlarını ara katmana değil Business'taki `AnalysisRunner`'a koyduk. Veritabanında da çalışan uygulama şema değiştiremiyor; migration ayrı bir rolle, ayrı bir çalıştırmada uygulanıyor. Hangi kararı sorarsanız, seçmediğimiz yolu ve kodda nerede görüldüğünü gösterebilirim."
+Her mimari kararımızı numarasıyla ve gerekçesiyle kaydettik; `docs/ARCHITECTURE.md` içinde D1'den D29'a kadar duruyor. Kararların çoğu aynı soruya verilmiş cevaptır: bu kural kâğıtta mı kalacak, yoksa kod onu zorlayacak mı? Örneğin 'çekirdek Roslyn'i tanımaz' demek yerine Roslyn'i ayrı bir projeye koyduk ve bunu bir mimari testi denetliyor. Güvenlik tarafındaki kararların ikisi ölçüme dayanıyor: ayrıştırıcının yığın taşması ve iptal edilemeyen derleyici işleri yüzünden analiz sınırlarını ara katmana değil Business'taki `AnalysisRunner`'a koyduk. Veritabanında da çalışan uygulama şema değiştiremiyor; migration ayrı bir rolle, ayrı bir çalıştırmada uygulanıyor. Hangi kararı sorarsanız, seçmediğimiz yolu ve kodda nerede görüldüğünü gösterebilirim.

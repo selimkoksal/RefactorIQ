@@ -42,6 +42,8 @@ Single source of truth for where the project stands. Updated at the end of every
 
 - **8** (2026-12-14) `Documentation/SRS/RefactorIQ_SRS.docx`, `.pdf` and `.md`: 15 sections and 4 appendices, 69 functional and 35 non-functional requirements, 18 use cases, 22 diagrams (`Diagrams/`, Mermaid sources + one generated use case diagram), 30 screenshots of the running application (`Screenshots/`, taken by `RefactorIQ.Presentation/e2e/screenshots/srs.shots.ts` against the test database), 69 captioned tables, a traceability matrix checked by the generator (`Sources/consistency-report.txt`: 94 Verified, 2 Partially Verified, 8 Manually Verified, 0 Not Verified). Word reports 176 pages, 0 field errors; the PDF has 176 pages. Produced by `Scripts/GenerateSrs.ps1` (`Scripts/DocTools/srs/`); the database section comes from catalogue queries (`Scripts/sql/30-schema-metadata.sql`), not from pgAdmin. No application source code was changed; the test figures are those of `Evidence/20261214-083558` (no new full test run). `Documentation/diagrams/02-class-analysis-engine` was corrected to 12 detectors / 8 rules.
 
+- **Publication** (2026-12-25) The repository is public at `github.com/selimkoksal/RefactorIQ`. Four personal rehearsal notes (`Documentation/00_START_HERE`, `11_EXAM_QUESTIONS`, `12_DEMO_SCRIPT`, `14_TEACHER_COMPARISON`) are kept locally and no longer tracked; the closing section of every other document is now a neutral summary (`Özet`).
+
 ## Remaining tasks
 
 - For the student: fill in **Student ID** and **Instructor** on the cover and in the document information table of the SRS (`meta` in `Documentation/SRS/Sources/content.js`, then `Scripts/GenerateSrs.ps1 -SkipDiagrams`), or directly in the Word file.

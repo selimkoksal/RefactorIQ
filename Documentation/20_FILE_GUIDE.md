@@ -2,7 +2,7 @@
 
 ## Bu doküman ne işe yarar?
 
-Hoca kaynak kodu açıp bir dosyayı gösterdiğinde sorabileceği soruların cevabını dosya bazında verir: *bu dosya nedir, neden var, neden bu katmanda, neye bağlı, hangi metotları var, kaldırılırsa ne olur, neden başka türlü tasarlanmadı?* Her dosya aynı on bir satırlık tabloyla anlatılır; böylece aradığınız cevabın yeri hep aynıdır. Sonda, sunumdan önce **ilk bakılacak on dosya** sırasıyla listelenmiştir.
+Kaynak koddaki her dosya için şu soruların cevabını verir: *bu dosya nedir, neden var, neden bu katmanda, neye bağlı, hangi metotları var, kaldırılırsa ne olur, neden başka türlü tasarlanmadı?* Her dosya aynı on bir satırlık tabloyla anlatılır; böylece aradığınız cevabın yeri hep aynıdır. Sonda **ilk bakılacak on dosya** sırasıyla listelenmiştir.
 
 Bu doküman tek tek dosyaları anlatır. Kavramların tanımı için [19_CONCEPTS.md](19_CONCEPTS.md), bir isteğin baştan sona izlenmesi için [10_CODE_WALKTHROUGH.md](10_CODE_WALKTHROUGH.md), katmanların genel resmi için [02_ARCHITECTURE.md](02_ARCHITECTURE.md), tasarım kararlarının gerekçeleri için [17_DESIGN_DECISIONS.md](17_DESIGN_DECISIONS.md) dosyasına bakın.
 
@@ -641,6 +641,6 @@ Zaman azsa dosyaları bu sırayla açın. Sıra bir isteğin yolunu izler: önce
 
 Vakit kalırsa sıradaki üç dosya: `RefactoringService.cs` (durum yönetimi ve geri alma), `OwnedAnalysisReader.cs` (kaynak sahipliği), `GlobalExceptionHandler.cs` (hata biçimi).
 
-## Hocaya nasıl anlatırım?
+## Özet
 
-"Hocam, herhangi bir dosyayı açtığınızda önce hangi katmanda olduğunu söylerim, çünkü katman o dosyanın neyi bilip neyi bilmediğini belirler: controller yalnızca iş arayüzlerini, servis yalnızca repository arayüzlerini ve dil sözleşmesini, repository yalnızca `DbContext`'i bilir. Sonra kurucusuna bakarım; aldığı bağımlılıkların hepsi arayüzdür ve nesneleri DI kabı verir. Her sınıfın tek bir işi var: `AnalysesController` çevirir, `CodeAnalysisService` senaryoyu sıralar, `AnalysisRepository` sorgular, `UnitOfWork` kaydeder, `CSharpRefactoringEngine` dönüştürür. Bir dedektörü ya da kuralı silersem yalnızca o kural kaybolur, başka hiçbir sınıf değişmez; bu da açık/kapalı ilkesinin koddaki kanıtıdır. Bu kuralların yalnızca belgede kalmadığını mimari testler gösterir: yasak bir başvuru eklenirse test kırılır."
+Herhangi bir dosyada önce hangi katmanda olduğuna bakarım, çünkü katman o dosyanın neyi bilip neyi bilmediğini belirler: controller yalnızca iş arayüzlerini, servis yalnızca repository arayüzlerini ve dil sözleşmesini, repository yalnızca `DbContext`'i bilir. Sonra kurucusuna bakarım; aldığı bağımlılıkların hepsi arayüzdür ve nesneleri DI kabı verir. Her sınıfın tek bir işi var: `AnalysesController` çevirir, `CodeAnalysisService` senaryoyu sıralar, `AnalysisRepository` sorgular, `UnitOfWork` kaydeder, `CSharpRefactoringEngine` dönüştürür. Bir dedektörü ya da kuralı silersem yalnızca o kural kaybolur, başka hiçbir sınıf değişmez; bu da açık/kapalı ilkesinin koddaki kanıtıdır. Bu kuralların yalnızca belgede kalmadığını mimari testler gösterir: yasak bir başvuru eklenirse test kırılır.

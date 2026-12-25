@@ -2,9 +2,9 @@
 
 ## Bu doküman ne işe yarar?
 
-Hocanın sorabileceği her temel kavramı önce sade bir Türkçe tanımla, sonra **RefactorIQ'nun gerçek kodundaki yeriyle** anlatır. Amaç ezber değil: ekranda açılan dosyada "bu kavram işte şu satırlarda" diyebilmektir. Kavramların derin anlatımı diğer dokümanlardadır; burada her başlık kısa tutulmuş ve ilgili dokümana bağlantı verilmiştir.
+Projede kullanılan her temel kavramı önce sade bir Türkçe tanımla, sonra **RefactorIQ'nun gerçek kodundaki yeriyle** anlatır. Amaç ezber değil: ekranda açılan dosyada "bu kavram işte şu satırlarda" diyebilmektir. Kavramların derin anlatımı diğer dokümanlardadır; burada her başlık kısa tutulmuş ve ilgili dokümana bağlantı verilmiştir.
 
-Dosya dosya açıklama için [20_FILE_GUIDE.md](20_FILE_GUIDE.md), akış anlatımı için [10_CODE_WALKTHROUGH.md](10_CODE_WALKTHROUGH.md), soru-cevap provası için [11_EXAM_QUESTIONS.md](11_EXAM_QUESTIONS.md) dosyasına bakın.
+Dosya dosya açıklama için [20_FILE_GUIDE.md](20_FILE_GUIDE.md), akış anlatımı için [10_CODE_WALKTHROUGH.md](10_CODE_WALKTHROUGH.md) dosyasına bakın.
 
 ---
 
@@ -686,6 +686,6 @@ Uygulamayı gerçek bir kullanıcı gibi, tarayıcı üzerinden baştan sona sı
 
 ---
 
-## Hocaya nasıl anlatırım?
+## Özet
 
-"Projede her kavramın somut bir karşılığı var. Arayüz dediğimde `ICodeSmellDetector`'ı, soyut sınıf dediğimde `FixableRuleBase`'i gösteririm: dedektörlerin yalnızca sözleşmesi ortak olduğu için arayüz, sekiz düzeltme kuralının tespit döngüsü de ortak olduğu için soyut sınıf kullandık. Bağımlılık enjeksiyonu teknik, bağımlılıkların tersine çevrilmesi ilkedir; örneğin `ITokenService` iş katmanında tanımlı, JWT'yi bilen `JwtTokenService` ise Web API'de. Veri tarafında repository sorguyu, `UnitOfWork` işlemi (transaction) sahiplenir; servis bir operasyonda tek kez `SaveChangesAsync` çağırır. Analiz tarafında sözdizim ağacı kodun biçimini, anlamsal model anlamını verir; güvenli düzeltme kararını anlamsal modelle veririz ve kullanıcı kodunu hiçbir zaman çalıştırmayız. Davranışın aynı kaldığını kanıtladığımızı söylemiyoruz; düzeltmelerimiz ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmıştır."
+Projede her kavramın somut bir karşılığı var. Arayüz dediğimde `ICodeSmellDetector`'ı, soyut sınıf dediğimde `FixableRuleBase`'i gösteririm: dedektörlerin yalnızca sözleşmesi ortak olduğu için arayüz, sekiz düzeltme kuralının tespit döngüsü de ortak olduğu için soyut sınıf kullandık. Bağımlılık enjeksiyonu teknik, bağımlılıkların tersine çevrilmesi ilkedir; örneğin `ITokenService` iş katmanında tanımlı, JWT'yi bilen `JwtTokenService` ise Web API'de. Veri tarafında repository sorguyu, `UnitOfWork` işlemi (transaction) sahiplenir; servis bir operasyonda tek kez `SaveChangesAsync` çağırır. Analiz tarafında sözdizim ağacı kodun biçimini, anlamsal model anlamını verir; güvenli düzeltme kararını anlamsal modelle veririz ve kullanıcı kodunu hiçbir zaman çalıştırmayız. Davranışın aynı kaldığını kanıtladığımızı söylemiyoruz; düzeltmelerimiz ön koşulu denetlenmiş, anlamsal olarak karşılaştırılmış ve derleyiciyle doğrulanmıştır.

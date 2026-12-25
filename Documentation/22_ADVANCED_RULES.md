@@ -2,7 +2,7 @@
 
 ## Bu doküman ne işe yarar?
 
-Projeye sonradan eklenen beş kuralı başlangıç düzeyinde anlatır: her kuralın **ne aradığı**, **hangi sınıfta** yazıldığı, **hangi Roslyn mekanizmasını** kullandığı, **ne zaman düzeltmediği** ve **SOLID ile ilişkisi**. Sonunda hocanın sorabileceği sorular ve kısa cevapları vardır. İlk yedi kural ve motorun genel çalışması burada yeniden anlatılmaz; önce [07_ROSLYN.md](07_ROSLYN.md) ve [08_REFACTORING.md](08_REFACTORING.md) okunmalıdır.
+Projeye sonradan eklenen beş kuralı başlangıç düzeyinde anlatır: her kuralın **ne aradığı**, **hangi sınıfta** yazıldığı, **hangi Roslyn mekanizmasını** kullandığı, **ne zaman düzeltmediği** ve **SOLID ile ilişkisi**. Sonunda sık sorulan sorular ve kısa cevapları vardır. İlk yedi kural ve motorun genel çalışması burada yeniden anlatılmaz; önce [07_ROSLYN.md](07_ROSLYN.md) ve [08_REFACTORING.md](08_REFACTORING.md) okunmalıdır.
 
 Bu beş kuralla birlikte araç **12 kuralı tespit eder, 8'ini otomatik düzeltir** (RF001–RF003 ve RF008–RF012). RF004–RF007 eskisi gibi yalnızca tespit eder ve öneri verir.
 
@@ -295,7 +295,7 @@ Her yeni kural için pozitif, negatif, güvenli düzeltme, güvensiz düzeltme v
 
 ---
 
-## 11. Hocanın sorabileceği sorular
+## 11. Sık sorulan sorular
 
 **S1. Beş yeni kural eklerken motoru yeniden mi yazdın?**
 Hayır. Motorun adımları aynı: işaretle, ön koşulu güncel modelde yeniden denetle, uygula, doğrula, gerekirse geri al. Yalnızca "düzeltme" kavramını `CodeEdit` kaydıyla genişlettim; artık bir düğüm silinebiliyor ya da birkaç deyime açılabiliyor. Dosya: `Refactoring/CodeEdit.cs`, `CSharpRefactoringEngine.ApplyEdit`.
@@ -359,6 +359,6 @@ Hayır, ve öyle söylemiyorum. Kullanıcı kodu hiçbir zaman çalıştırılma
 
 ---
 
-## Hocaya nasıl anlatırım?
+## Özet
 
-"İlk yedi kurala beş kural daha ekledim; araç artık on iki kokuyu buluyor ve sekizini otomatik düzeltiyor. Eklerken analizciye, servislere ve veritabanına dokunmadım: her kural ayrı bir sınıf ve DI'da tek satır. Motoru yeniden yazmadım; yalnızca 'düzeltme' kavramını `CodeEdit` ile genişlettim, çünkü yeni kurallar bir satırı silebiliyor ya da bir if-else'i birkaç deyime açabiliyor. Her kural kararını derleyiciye sorarak veriyor: kullanılmayan değişkeni sembol başvurularıyla, gereksiz else'i kontrol akışı analiziyle, gereksiz cast'i tür ve dönüşüm bilgisiyle, kullanılmayan using'i derleyicinin kendi CS8019 tanısıyla buluyor. En önemli kısım düzeltmediği durumlar: başlangıç değeri bir metot çağıran değişkeni silmiyor, `using var` tanımına dokunmuyor, struct kopyalayan cast'i bırakıyor, `global using`'i kaldırmıyor, isim çakışması doğuracak else bloğunu açmıyor. Bu durumlarda bulguyu gerekçesiyle gösteriyor ve kodu olduğu gibi bırakıyor."
+İlk yedi kurala beş kural daha ekledim; araç artık on iki kokuyu buluyor ve sekizini otomatik düzeltiyor. Eklerken analizciye, servislere ve veritabanına dokunmadım: her kural ayrı bir sınıf ve DI'da tek satır. Motoru yeniden yazmadım; yalnızca 'düzeltme' kavramını `CodeEdit` ile genişlettim, çünkü yeni kurallar bir satırı silebiliyor ya da bir if-else'i birkaç deyime açabiliyor. Her kural kararını derleyiciye sorarak veriyor: kullanılmayan değişkeni sembol başvurularıyla, gereksiz else'i kontrol akışı analiziyle, gereksiz cast'i tür ve dönüşüm bilgisiyle, kullanılmayan using'i derleyicinin kendi CS8019 tanısıyla buluyor. En önemli kısım düzeltmediği durumlar: başlangıç değeri bir metot çağıran değişkeni silmiyor, `using var` tanımına dokunmuyor, struct kopyalayan cast'i bırakıyor, `global using`'i kaldırmıyor, isim çakışması doğuracak else bloğunu açmıyor. Bu durumlarda bulguyu gerekçesiyle gösteriyor ve kodu olduğu gibi bırakıyor.

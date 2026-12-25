@@ -2,7 +2,7 @@
 
 ## Bu doküman ne işe yarar?
 
-RefactorIQ'nun katmanlı mimarisini (N-tier architecture) gerçek projeler üzerinden anlatır: hangi proje neye sahip, hangi projeyi asla referans etmez, bir HTTP isteği çalışma anında hangi sınıflardan geçer ve bu kuralları hangi testler korur. Yedi diyagramın nasıl okunacağı da buradadır. Hoca kodu açıp "Bu katman neden burada?" diye sorduğunda cevabın tamamı bu sayfada olmalıdır.
+RefactorIQ'nun katmanlı mimarisini (N-tier architecture) gerçek projeler üzerinden anlatır: hangi proje neye sahip, hangi projeyi asla referans etmez, bir HTTP isteği çalışma anında hangi sınıflardan geçer ve bu kuralları hangi testler korur. Yedi diyagramın nasıl okunacağı da buradadır. "Bu katman neden burada?" sorusunun cevabı bu sayfadadır.
 
 İngilizce mühendislik kaynağı [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) dosyasıdır; oradaki D1–D29 kararlarının Türkçe açıklaması [17_DESIGN_DECISIONS.md](17_DESIGN_DECISIONS.md) içindedir.
 
@@ -194,11 +194,11 @@ Tüm diyagramlar `Documentation/diagrams/` klasöründedir. Her PNG'nin yanında
 
 **Nasıl okunur:** **A** bölümünde `AuthService.LoginAsync`, kullanıcıyı `FindByLoginAsync` ile bulur, parolayı `PasswordHasher` ile doğrular ve `JwtTokenService` imzalı bir JWT üretir; bilinmeyen kullanıcı ve yanlış parola aynı 401 cevabını alır. **B** bölümü sonraki her isteği gösterir: JWT Bearer ara katmanı yayıncı (issuer), hedef kitle (audience), süre ve imza anahtarını doğrular; `HttpCurrentUser`, `sub` talebinden (claim) kullanıcı kimliğini okur. Ayrıntı: [09_SECURITY.md](09_SECURITY.md).
 
-## 8. Hocaya nasıl anlatırım?
+## 8. Özet
 
 1. **Zinciri çizin:** "Common ← Data ← DataAccess ← Business ← WebApi; Common ← Languages.CSharp ← WebApi. Döngü yok." Sonra `RefactorIQ.Business.csproj` dosyasını açıp yalnızca DataAccess ve Common referanslarını gösterin.
-2. **DIP'i tek bir kurucuyla gösterin:** `CodeAnalysisService` kurucusunu açın; parametrelerin hepsi arayüzdür (`ILanguageRegistry`, `IAnalysisRunner`, `IAnalysisRepository`, `IUnitOfWork`, ...). "Business EF Core'u bilmiyor; veritabanı hatası bile `UnitOfWork` içinde bizim istisnamıza çevriliyor."
-3. **Data ile DataAccess farkı:** "Data şemayı (`RefactorDbContext`, migration), DataAccess sorguları (repository, unit of work) yönetir."
-4. **Roslyn sınırı:** "Roslyn yalnızca `RefactorIQ.Languages.CSharp` içinde; Business C#'ı `ILanguageProvider` üzerinden tanır. Yeni dil = yeni proje + bir kayıt satırı."
-5. **Kanıt:** `LayerDependencyTests` dosyasını açıp `Roslyn_is_known_to_the_csharp_language_module_only` ve `Controllers_depend_only_on_business_interfaces` testlerini gösterin: "Kural bozulursa build değil test kırılır; mimari kâğıtta değil kodda."
-6. **View katmanı:** "WebApi + Presentation birlikte View'dır; controller yalnızca HTTP'yi çevirir, React yalnızca `http.ts` üzerinden API ile konuşur."
+2. **DIP'i tek bir kurucuyla gösterin:** `CodeAnalysisService` kurucusunu açın; parametrelerin hepsi arayüzdür (`ILanguageRegistry`, `IAnalysisRunner`, `IAnalysisRepository`, `IUnitOfWork`, ...). "Business EF Core'u bilmiyor; veritabanı hatası bile `UnitOfWork` içinde bizim istisnamıza çevriliyor.
+3. **Data ile DataAccess farkı:** "Data şemayı (`RefactorDbContext`, migration), DataAccess sorguları (repository, unit of work) yönetir.
+4. **Roslyn sınırı:** "Roslyn yalnızca `RefactorIQ.Languages.CSharp` içinde; Business C#'ı `ILanguageProvider` üzerinden tanır. Yeni dil = yeni proje + bir kayıt satırı.
+5. **Kanıt:** `LayerDependencyTests` dosyasını açıp `Roslyn_is_known_to_the_csharp_language_module_only` ve `Controllers_depend_only_on_business_interfaces` testlerini gösterin: "Kural bozulursa build değil test kırılır; mimari kâğıtta değil kodda.
+6. **View katmanı:** "WebApi + Presentation birlikte View'dır; controller yalnızca HTTP'yi çevirir, React yalnızca `http.ts` üzerinden API ile konuşur.
